@@ -25,7 +25,7 @@ E se desse pra fazer 100% local, no próprio servidor, sem pagar nada?
 
 ## A solução: embeddings + similaridade por cosseno
 
-O [Med Unificando](https://med.unificando.com.br) é uma plataforma que consulta medicamentos intercambiáveis da ANVISA. São **32.585 medicamentos** com nome, princípio ativo, categoria, indicações, sinônimos e mais.
+O [Med Unificando](https://github.com/renatojuniordw/med-unificando) (plataforma desativada em dez/2026; código no GitHub) era uma plataforma que consulta medicamentos intercambiáveis da ANVISA. São **32.585 medicamentos** com nome, princípio ativo, categoria, indicações, sinônimos e mais.
 
 Cada medicamento foi convertido em um vetor numérico de **384 dimensões** — um embedding. Quando o usuário faz uma busca em linguagem natural, a query também é convertida em embedding, e o servidor calcula a similaridade por cosseno com todos os 32 mil vetores.
 

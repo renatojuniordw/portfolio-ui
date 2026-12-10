@@ -42,12 +42,9 @@ const TOOLS: Tool[] = [
   {
     id: "mcp-med-unificando",
     name: "MCP Med Unificando",
-    tagline: "Servidor MCP aberto em produção",
+    tagline: "Servidor MCP (desativado) — código aberto no GitHub",
     description:
-      "A base ANVISA/CMED exposta como 12 ferramentas read-only para agentes de IA (Claude, Cursor, opencode) via Model Context Protocol — a mesma busca híbrida do site, sem scraping.",
-    endpoint: "https://med.unificando.com.br/api/mcp",
-    docsUrl: "https://med.unificando.com.br/mcp",
-    docsLabel: "Página MCP",
+      "A base ANVISA/CMED exposta, até dez/2026, como 12 ferramentas read-only para agentes de IA (Claude, Cursor, opencode) via Model Context Protocol — a mesma busca híbrida do site, sem scraping.",
     casePath: "/projetos/unificando/med",
     githubUrl: "https://github.com/renatojuniordw/med-unificando",
   },

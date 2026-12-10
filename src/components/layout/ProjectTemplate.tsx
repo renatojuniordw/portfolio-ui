@@ -77,6 +77,11 @@ export function ProjectTemplate({ project }: ProjectTemplateProps) {
                     Em desenvolvimento
                   </span>
                 )}
+                {project.card.status === "desativado" && (
+                  <span className="inline-block px-4 py-1.5 border border-border text-text-secondary text-xs font-medium rounded-full uppercase tracking-wider">
+                    Desativado
+                  </span>
+                )}
                 {project.card.group === "unificando" && (
                   <Link
                     href="/unificando"

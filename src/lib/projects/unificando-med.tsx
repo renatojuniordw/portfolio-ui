@@ -9,13 +9,19 @@ import {
   Bot,
 } from "lucide-react";
 
-import { SOCIALS } from "@/lib/constants";
 import type { ProjectCase } from "@/types/project";
 import { breadcrumbs, card, UNIFICANDO_AUTHORIAL_ROLE } from "./helpers";
 
 function Overview() {
   return (
     <div className="space-y-4">
+      <p role="note" className="border-l-2 border-border pl-4 text-text-secondary">
+        <strong>Plataforma desativada em dezembro de 2026</strong>, em caráter
+        preventivo, após comunicação da ANVISA. O projeto tinha finalidade
+        exclusivamente informativa, usava apenas dados públicos e nunca
+        comercializou, ofertou ou intermediou a venda de medicamentos. O
+        código-fonte segue disponível no GitHub.
+      </p>
       <p>
         Os dados abertos da <strong>ANVISA</strong> sobre medicamentos
         intercambiáveis são extensos, mas tecnicamente difíceis de navegar —
@@ -24,7 +30,7 @@ function Overview() {
         ativo e classificação terapêutica correspondentes.
       </p>
       <p>
-        O <strong>Med Unificando</strong> resolve isso com{" "}
+        O <strong>Med Unificando</strong> resolvia isso com{" "}
         <strong>busca semântica em linguagem natural</strong>, rodando sobre
         um modelo de embeddings executado localmente no servidor — sem
         chamadas a APIs externas de IA. Os dados de medicamentos e preços
@@ -32,10 +38,11 @@ function Overview() {
         abertos da ANVISA.
       </p>
       <p>
-        O mesmo domínio de busca também é exposto como{" "}
+        O mesmo domínio de busca também era exposto como{" "}
         <strong>MCP Server</strong> — 12 ferramentas read-only em{" "}
         <code>/api/mcp</code> para agentes de IA (Claude, Cursor, opencode)
         consultarem a base pública via Model Context Protocol, sem scraping.
+        O endpoint também foi desativado.
       </p>
     </div>
   );
@@ -81,7 +88,7 @@ function ArchitectureContent() {
   );
 }
 
-const LIVE_URL = SOCIALS.unificando.med;
+const GITHUB_URL = "https://github.com/renatojuniordw/med-unificando";
 
 export const unificandoMedCase: ProjectCase = {
   id: "unificando-med",
@@ -96,12 +103,13 @@ export const unificandoMedCase: ProjectCase = {
     {
       group: "unificando",
       areas: ["ia"],
+      status: "desativado",
       thumbnail: {
         src: "/projetos/med-unificando.jpg",
         width: 1280,
         height: 640,
         alt: "Página inicial do Med Unificando com a busca de medicamentos intercambiáveis por descrição",
-        source: "Captura da página pública https://med.unificando.com.br/ (1280×640, tema claro, sem login), 29/09/2026",
+        source: "Captura da página pública da plataforma, hoje desativada (1280×640, tema claro, sem login), 29/09/2026",
       },
     },
   ),
@@ -109,7 +117,7 @@ export const unificandoMedCase: ProjectCase = {
     name: "Med Unificando",
     description:
       "Plataforma de consulta de medicamentos intercambiáveis da ANVISA com busca semântica por IA local e MCP Server para agentes de IA.",
-    url: LIVE_URL,
+    url: GITHUB_URL,
   },
   breadcrumbs: breadcrumbs(
     { name: "Unificando", item: "/projetos/unificando/med" },
@@ -126,8 +134,7 @@ export const unificandoMedCase: ProjectCase = {
     </>
   ),
   themeColor: "ia",
-  liveUrl: LIVE_URL,
-  githubUrl: "https://github.com/renatojuniordw/med-unificando",
+  githubUrl: GITHUB_URL,
   overviewTitle: "O Desafio",
   overviewContent: <Overview />,
   featuresTitle: "Funcionalidades Principais",

@@ -13,7 +13,7 @@ export const generateMetadata = () =>
   buildMetadata({
     title: "Unificando — Laboratório de Produtos",
     description:
-      "Unificando é o laboratório de produtos e P&D de Renato Bezerra: ferramentas de IA aplicada, automação e utilitários — Radar (vagas com IA), Med (busca semântica local), PDF (suíte de documentos) e pacotes open source no npm.",
+      "Unificando é o laboratório de produtos e P&D de Renato Bezerra: ferramentas de IA aplicada, automação e utilitários — Radar (vagas com IA), Med (busca semântica local, desativado), PDF (suíte de documentos) e pacotes open source no npm.",
     path: "/unificando",
     keywords: [
       "Unificando",
@@ -49,7 +49,7 @@ export default function UnificandoPage() {
         <p className="text-lg font-light leading-relaxed text-text-secondary">
           O <strong>Unificando</strong> nasceu de organizar repositórios soltos
           em um lugar só: uma organização no GitHub e um site que reúne{" "}
-          <strong>{tools.length} ferramentas</strong> em produção. É onde eu
+          <strong>{tools.length} ferramentas</strong> (uma delas já desativada, com código aberto). É onde eu
           desenho arquitetura, integro sistemas e opero produtos autorais de
           ponta a ponta — de agentes e RAG a automações com n8n.
         </p>

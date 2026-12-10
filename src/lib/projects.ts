@@ -16,7 +16,7 @@ export const PROJECTS: Project[] = PROJECT_CASES.map(({ card, pathSegments }) =>
 export const FEATURED_PROJECT_IDS = [
   "radar-unificando",
   "unificando-pdf",
-  "unificando-med",
+  "unificando-automacao",
 ] as const;
 
 export function getFeaturedProjects(): Project[] {

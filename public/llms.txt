@@ -23,7 +23,7 @@ Engenheiro de Software com +7 anos de experiência. Foco atual em IA aplicada à
 ### Unificando — laboratório de produtos
 - Hub: https://renatobezerra.com.br/unificando — Visão geral do laboratório, site (unificando.com.br) e organização no GitHub (github.com/Unificando)
 - Radar Unificando: https://renatobezerra.com.br/projetos/unificando/radar — Busca de vagas em tempo real com assistente de carreira por IA (score ATS, currículo adaptado). Extensão Chrome publicada e disponível na Chrome Web Store.
-- Med Unificando: https://renatobezerra.com.br/projetos/unificando/med — Busca semântica de medicamentos intercambiáveis da ANVISA com IA 100% local
+- Med Unificando (desativado em dez/2026; código no GitHub): https://renatobezerra.com.br/projetos/unificando/med — Busca semântica de medicamentos intercambiáveis da ANVISA com IA 100% local
 - PDF Unificando: https://renatobezerra.com.br/projetos/unificando/pdf — Suíte de ferramentas de documentos com privacidade por design
 - Unificando: IA & Automação: https://renatobezerra.com.br/projetos/unificando/automacao — Camada de IA aplicada do laboratório: embeddings locais, RAG, servidores MCP e defesas contra prompt injection
 - Unificando: Vitrine Digital: https://renatobezerra.com.br/projetos/unificando/vitrine — Site do laboratório Unificando: vitrine dos produtos com IA, ferramentas abertas e frentes de P&D

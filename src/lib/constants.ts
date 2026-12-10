@@ -23,7 +23,6 @@ export const SOCIALS = {
     site: "https://unificando.com.br",
     github: "https://github.com/Unificando",
     pdf: "https://pdf.unificando.com.br",
-    med: "https://med.unificando.com.br",
     radar: "https://radar.unificando.com.br",
     radarExtensao:
       "https://chromewebstore.google.com/detail/radar-unificando-%E2%80%94-an%C3%A1lis/kcbfealbhifapbhnlbajfgefafjiobdh",

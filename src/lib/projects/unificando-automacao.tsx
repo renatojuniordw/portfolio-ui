@@ -27,7 +27,7 @@ function DecisionIntelligenceContent() {
           Busca Semântica 100% Local
         </h3>
         <p>
-          No Med Unificando, os embeddings (ONNX) rodam no próprio servidor:
+          No Med Unificando (desativado), os embeddings (ONNX) rodam no próprio servidor:
           a busca em linguagem natural funciona sem enviar dados a APIs
           externas de IA.
         </p>
@@ -140,9 +140,9 @@ export const unificandoAutomacaoCase: ProjectCase = {
     ),
     result: (
       <p>
-        Produtos no ar que demonstram a abordagem: o{" "}
-        <a href={projectPath("unificando", "med")}>Med Unificando</a>, com
-        busca 100% local e MCP próprio, e o{" "}
+        Produtos que demonstram a abordagem: o{" "}
+        <a href={projectPath("unificando", "med")}>Med Unificando</a> (desativado; código
+        no GitHub), com busca 100% local e MCP próprio, e o{" "}
         <a href={projectPath("unificando", "radar")}>Radar Unificando</a>, com
         assistente de carreira por IA.
       </p>
