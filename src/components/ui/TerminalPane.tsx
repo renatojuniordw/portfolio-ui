@@ -292,6 +292,7 @@ export function TerminalPane({
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
+          name="terminal-command"
           aria-label="Terminal de comandos"
           autoComplete="off"
           spellCheck={false}

@@ -63,7 +63,7 @@ const Header = memo(function Header() {
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-2.5 md:px-8">
           <Link
             href="/"
-            aria-label="Renato Bezerra — página inicial"
+            aria-label="RB. Renato Bezerra — página inicial"
             className="inline-flex min-h-11 shrink-0 items-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
           >
             <Logo />
@@ -274,7 +274,7 @@ const Footer = memo(function Footer() {
           <div className="flex flex-col gap-1.5">
             <Link
               href="/"
-              aria-label="Renato Bezerra — página inicial"
+              aria-label="RB. Renato Bezerra — página inicial"
               className="inline-flex w-max items-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
             >
               RB<span className="text-tech">.</span>
