@@ -26,9 +26,11 @@ const ACCENT_HOVER = {
   tech: "group-hover:bg-tech",
   barraco: "group-hover:bg-barraco",
 } as const;
+// Em colunas, parágrafos não se partem e o título fica com o texto; listas fluem item a item.
+const COLUMN_FLOW = "[&>*:not(ul):not(ol)]:break-inside-avoid [&>h3]:break-after-avoid [&_li]:break-inside-avoid";
 const COLUMNS = {
-  2: "md:columns-2 md:gap-8 [&>*]:break-inside-avoid",
-  3: "md:columns-3 md:gap-8 [&>*]:break-inside-avoid",
+  2: `md:columns-2 md:gap-8 ${COLUMN_FLOW}`,
+  3: `md:columns-3 md:gap-8 ${COLUMN_FLOW}`,
 } as const;
 const LINK_ICON: Record<string, LucideIcon> = { site: Globe, github: Github, external: ExternalLink };
 const SCHEMAS = { organization: organizationJsonLd, service: serviceJsonLd } as const;
@@ -278,7 +280,7 @@ export function ProjectTemplate({ project, nextProject }: ProjectTemplateProps) 
                   </h2>
 
                   <div
-                    className={`text-text-secondary text-lg font-light leading-relaxed space-y-4 ${section.columns ? COLUMNS[section.columns] : ""}`}
+                    className={`text-text-secondary font-light leading-relaxed space-y-4 ${section.columns ? `text-sm ${COLUMNS[section.columns]}` : "text-lg"}`}
                   >
                     {section.widget === "videos" && <VideoGallery urls={project.videos} />}
                     {section.body && <CaseMarkdown>{section.body}</CaseMarkdown>}
