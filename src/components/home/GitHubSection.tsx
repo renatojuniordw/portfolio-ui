@@ -21,9 +21,9 @@ export async function GitHubSection() {
   const stats = await fetchGitHubStats();
 
   return (
-    <section aria-labelledby="github-heading" className="section-wrapper bg-bg">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+    <section aria-labelledby="github-heading" className="section-wrapper bg-surface-1/60">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
             <span className="section-label">GitHub</span>
             <h2 id="github-heading" className="section-title">
@@ -41,58 +41,63 @@ export async function GitHubSection() {
           </p>
         ) : (
           <>
-            <ScrollReveal>
-              <dl className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {[
-                  { icon: Code2, label: "Repositórios públicos", value: stats.publicRepos },
-                  { icon: Star, label: "Estrelas", value: stats.totalStars },
-                  { icon: Users, label: "Seguidores", value: stats.followers },
-                ].map(({ icon: Icon, label, value }) => (
-                  <div
-                    key={label}
-                    className="p-8 project-card flex flex-col-reverse items-center text-center"
-                  >
-                    <dt className="text-sm text-text-secondary mt-1">{label}</dt>
-                    <dd className="flex flex-col items-center text-4xl font-display font-bold text-text">
-                      <Icon aria-hidden="true" className="w-6 h-6 text-text-secondary mb-3" />
-                      {value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </ScrollReveal>
-
-            {stats.topLanguages.length > 0 && (
-              <ScrollReveal delay={300}>
-                <div className="mt-8 p-8 project-card">
-                  <h3 className="text-sm font-medium text-muted uppercase tracking-widest mb-4">
-                    Linguagens principais dos repositórios
-                  </h3>
-                  <div aria-hidden="true" className="flex h-3 rounded-full overflow-hidden">
-                    {stats.topLanguages.map((lang) => (
-                      <div
-                        key={lang.name}
-                        style={{ width: `${lang.percentage}%`, backgroundColor: lang.color }}
-                        className="first:rounded-l-full last:rounded-r-full"
-                      />
-                    ))}
-                  </div>
-                  <ul className="flex flex-wrap gap-x-5 gap-y-2 mt-4">
-                    {stats.topLanguages.map((lang) => (
-                      <li key={lang.name} className="flex items-center gap-2 text-sm text-text-secondary">
-                        <span
-                          aria-hidden="true"
-                          className="w-3 h-3 rounded-full"
-                          style={{ backgroundColor: lang.color }}
-                        />
-                        {lang.name}
-                        <span className="text-muted">{lang.percentage}%</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-stretch">
+              <ScrollReveal className="flex">
+                <dl className="grid w-full grid-cols-3 gap-3 sm:gap-4">
+                  {[
+                    { icon: Code2, label: "Repositórios", value: stats.publicRepos },
+                    { icon: Star, label: "Estrelas", value: stats.totalStars },
+                    { icon: Users, label: "Seguidores", value: stats.followers },
+                  ].map(({ icon: Icon, label, value }) => (
+                    <div
+                      key={label}
+                      className="flex flex-col-reverse items-center justify-center rounded-2xl border border-border bg-bg p-5 sm:p-6 text-center"
+                    >
+                      <dt className="mt-1 text-xs sm:text-sm text-text-secondary">{label}</dt>
+                      <dd className="flex flex-col items-center text-3xl sm:text-4xl font-display font-bold tabular-nums text-text">
+                        <Icon aria-hidden="true" className="mb-2.5 h-5 w-5 text-text-secondary" />
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </ScrollReveal>
-            )}
+
+              {stats.topLanguages.length > 0 && (
+                <ScrollReveal delay={150} className="flex">
+                  <div className="flex w-full flex-col justify-center rounded-2xl border border-border bg-bg p-6 sm:p-8">
+                    <h3 className="mb-4 text-xs font-medium uppercase tracking-widest text-muted">
+                      Linguagens principais dos repositórios
+                    </h3>
+                    <div aria-hidden="true" className="flex h-3 overflow-hidden rounded-full">
+                      {stats.topLanguages.map((lang) => (
+                        <div
+                          key={lang.name}
+                          style={{ width: `${lang.percentage}%`, backgroundColor: lang.color }}
+                          className="first:rounded-l-full last:rounded-r-full"
+                        />
+                      ))}
+                    </div>
+                    <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                      {stats.topLanguages.map((lang) => (
+                        <li
+                          key={lang.name}
+                          className="flex items-center gap-2 text-sm text-text-secondary"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: lang.color }}
+                          />
+                          {lang.name}
+                          <span className="tabular-nums text-muted">{lang.percentage}%</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </ScrollReveal>
+              )}
+            </div>
 
             <p className="mt-6 text-sm text-text-secondary">
               {stats.sampledRepos < stats.publicRepos

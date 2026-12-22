@@ -908,7 +908,7 @@ export function ChatWidget() {
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-haspopup="dialog"
-          aria-controls="tinho-chat-dialog"
+          aria-controls={open ? "tinho-chat-dialog" : undefined}
           aria-label={open ? "Fechar assistente de IA" : "Abrir assistente de IA"}
           className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-ia text-on-accent shadow-[var(--shadow-1)] transition-transform hover:scale-105 active:scale-95 motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
         >

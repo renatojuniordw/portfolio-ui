@@ -3,7 +3,8 @@
 import { memo, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { ArrowUpRight, Menu } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Menu } from "lucide-react";
+import { SOCIALS } from "@/lib/constants";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useActiveNavLink } from "@/hooks/useActiveNavLink";
@@ -258,10 +259,75 @@ const Header = memo(function Header() {
   );
 });
 
+const FOOTER_LINKS = [
+  { label: "Projetos", href: "/projetos" },
+  { label: "Blog", href: "/blog" },
+  { label: "Currículo", href: "/curriculo" },
+  { label: "Contato", href: "/contato" },
+] as const;
+
 const Footer = memo(function Footer() {
   return (
-    <footer className="mt-20 border-t border-border bg-surface-1 px-6 pt-10 pb-28 text-center text-sm text-text-secondary flex flex-col items-center gap-4 transition-colors duration-300">
-      <p>© {new Date().getFullYear()} Renato Bezerra.</p>
+    <footer className="border-t border-border bg-surface-1 transition-colors duration-300">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 pt-12 pb-28 md:px-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-1.5">
+            <Link
+              href="/"
+              aria-label="Renato Bezerra — página inicial"
+              className="inline-flex w-max items-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
+            >
+              RB<span className="text-tech">.</span>
+            </Link>
+            <span className="text-sm text-text-secondary">
+              Engenheiro de Software · IA aplicada &amp; Automação
+            </span>
+          </div>
+
+          <nav aria-label="Rodapé" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {FOOTER_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary transition-colors hover:text-text"
+              >
+                {item.label}
+              </Link>
+            ))}
+            <a
+              href={SOCIALS.personal.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-text-secondary transition-colors hover:text-text"
+            >
+              GitHub
+              <ArrowUpRight size={14} aria-hidden="true" />
+              <span className="sr-only"> (abre em nova aba)</span>
+            </a>
+            <a
+              href={SOCIALS.personal.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-text-secondary transition-colors hover:text-text"
+            >
+              LinkedIn
+              <ArrowUpRight size={14} aria-hidden="true" />
+              <span className="sr-only"> (abre em nova aba)</span>
+            </a>
+          </nav>
+        </div>
+
+        <div className="flex flex-col-reverse items-start justify-between gap-4 border-t border-border/80 pt-6 text-sm text-text-secondary sm:flex-row sm:items-center">
+          <p>© {new Date().getFullYear()} Renato Bezerra.</p>
+          <a
+            href="#main-content"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-text"
+          >
+            Voltar ao topo
+            <ArrowUp size={15} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
     </footer>
   );
 });

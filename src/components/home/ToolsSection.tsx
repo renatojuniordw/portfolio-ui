@@ -85,9 +85,9 @@ export function ToolsSection() {
     <section
       id="ferramentas"
       aria-labelledby="ferramentas-heading"
-      className="section-wrapper bg-surface-2"
+      className="section-wrapper bg-bg"
     >
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <ScrollReveal>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
@@ -116,7 +116,7 @@ export function ToolsSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {TOOLS.map((tool, index) => (
             <ScrollReveal key={tool.id} delay={index * 100} className="min-w-0">
-              <article className="group p-6 sm:p-8 rounded-2xl bg-bg border border-border hover:border-text transition-colors duration-300 flex flex-col h-full">
+              <article className="group p-6 sm:p-8 rounded-2xl bg-surface-1/70 border border-border hover:border-text transition-colors duration-300 flex flex-col h-full">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <span className="text-xs font-medium text-muted uppercase tracking-widest">
