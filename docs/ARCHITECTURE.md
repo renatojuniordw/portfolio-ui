@@ -58,7 +58,7 @@ A página segue contexto (`overviewContent`) → participação (`role`) → des
 2. Em `card(...)`, informe `areas` com base no conteúdo do case; `group: "unificando"` quando fizer parte do laboratório.
 3. `pathSegments` define a URL (`["unificando", "radar"]` → `/projetos/unificando/radar`); sem ele, usa o `id`.
 4. Seções extras: dê um `id` estável (vira âncora pública); o heading recebe `<id>-heading`. Sem `id`, o template gera `<projeto>-secao-<n>`.
-5. Registre em `PROJECT_CASES`. Rotas, catálogo, sitemap e filtros se atualizam sozinhos. Atualize `public/llms.txt`.
+5. Registre em `PROJECT_CASES`. Rotas, catálogo, sitemap e filtros se atualizam sozinhos. Atualize a parte fixa em `src/lib/llms.ts`.
 6. Thumbnail: só captura real (página pública do produto, sem login e sem dados pessoais), em `public/projetos/`, com `alt` e `source`. Nunca imagem gerada simulando interface.
 7. Para destacar na home, adicione o `id` em `FEATURED_PROJECT_IDS`.
 
@@ -114,12 +114,12 @@ Validar uma atualização: `npm run test:e2e -- --project=offline` (instalação
 - `buildMetadata()` (`src/lib/seo.ts`): título, descrição, canonical, Open Graph, Twitter, robots. `noIndex` em `/links`.
 - JSON-LD: Person e WebSite na home; BreadcrumbList nas páginas; CreativeWork nos cases; Article nos posts; Organization/Service onde aplicável. Não há FAQPage (não existe FAQ visível).
 - Sitemap: páginas, artigos (com `lastModified` = data do artigo) e cases; sem data inventada para o que não tem data editorial; `/links` fica de fora.
-- `public/llms.txt` resume o site para agentes; mantenha-o em sincronia com o catálogo.
+- `/llms.txt` resume o site para agentes. É uma rota (`src/app/llms.txt/route.ts`, revalida a cada 5 min): a parte fixa (páginas, projetos, contato) fica em `src/lib/llms.ts` e a seção "Artigos" vem do cortex, então artigo novo entra sozinho. Mantenha a parte fixa em sincronia com o catálogo.
 
 ## Checklist de publicação
 
 1. `npm run lint`, `npx tsc --noEmit --incremental false`, `npm test`
 2. `npm run test:e2e` (com rede para baixar as fontes no build)
 3. Se `sw.js` ou `offline.html` mudaram, `VERSION` foi incrementada
-4. Novo case/artigo: `llms.txt` atualizado; thumbnails com origem registrada
+4. Novo case: parte fixa de `src/lib/llms.ts` atualizada (artigo novo entra sozinho); thumbnails com origem registrada
 5. `docker compose up --build` e conferência manual de home, um case e um artigo

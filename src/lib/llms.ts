@@ -1,4 +1,11 @@
-# Renato Bezerra — Engenheiro de Software
+import { SOCIALS } from "./constants";
+import type { BlogPostSummary } from "@/types/blog";
+
+/**
+ * Parte fixa do /llms.txt. A seção de artigos vem do cortex (fonte única dos posts),
+ * então `{{ARTIGOS}}` é substituído em `buildLlmsTxt`. Ao criar um case, atualize este texto.
+ */
+const LLMS_BASE = `# Renato Bezerra — Engenheiro de Software
 
 > Portfólio profissional com projetos, artigos e experiências em engenharia de software: IA aplicada e automação (agentes, RAG, n8n), arquitetura e front-end (React, Angular, Next.js).
 
@@ -41,6 +48,8 @@ Engenheiro de Software com +7 anos de experiência. Foco atual em IA aplicada à
 - [Ariano Suassuna](https://renatobezerra.com.br/projetos/ariano-suassuna): Site educacional sobre a vida e obra de Ariano Suassuna
 - [Diego Sheik - Mídia Kit](https://renatobezerra.com.br/projetos/sheik): Mídia kit interativo com insights de audiência para marcas
 
+{{ARTIGOS}}
+
 ## Redes Sociais
 - [LinkedIn](https://linkedin.com/in/renato-bezerra)
 - [GitHub](https://github.com/renatojuniordw)
@@ -49,3 +58,18 @@ Engenheiro de Software com +7 anos de experiência. Foco atual em IA aplicada à
 ## Contato
 - [Email](mailto:renato-bgs@live.com)
 - [WhatsApp](https://wa.me/5581986986332)
+`;
+
+/** Seção de artigos; sem posts (hub fora do ar), some e o link geral do Blog continua na parte fixa. */
+function articlesSection(posts: BlogPostSummary[]): string {
+  if (posts.length === 0) return "";
+  const lines = posts.map((post) => {
+    const link = `[${post.title}](${SOCIALS.personal.site}/blog/${post.slug})`;
+    return post.description ? `- ${link}: ${post.description}` : `- ${link}`;
+  });
+  return `## Artigos\n${lines.join("\n")}`;
+}
+
+export function buildLlmsTxt(posts: BlogPostSummary[]): string {
+  return LLMS_BASE.replace("{{ARTIGOS}}\n\n", posts.length ? `${articlesSection(posts)}\n\n` : "");
+}
