@@ -1,0 +1,58 @@
+import type { ChatSource } from "@/lib/hub/types";
+
+export const TINHO_OPEN_EVENT = "tinho:open";
+
+export interface TinhoOpenDetail {
+  question?: string;
+}
+
+const STATIC_SOURCE_ROUTES: Record<string, string> = {
+  "projetos.md": "/projetos",
+  "sobre.md": "/#sobre",
+  "perfil.md": "/#sobre",
+  "profile.md": "/#sobre",
+  "experiencia.md": "/experiencia",
+  "contato.md": "/contato",
+  "blog.md": "/blog",
+};
+
+/** Só as fontes que a resposta realmente cita ([n]); os demais trechos recuperados ficam de fora. */
+export function citedSources(text: string, sources: ChatSource[]): ChatSource[] {
+  const cited = new Set([...text.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])));
+  return sources.filter((s) => cited.has(s.n));
+}
+
+/** O heading vem como "Título > Seção > Subseção": mostra só o último nível, sem repetir o título. */
+export function sourceLabel(s: ChatSource): string {
+  const last = s.heading?.split(">").pop()?.trim();
+  return last && last !== s.title ? `${s.title} › ${last}` : s.title;
+}
+
+/** Resolve o caminho de uma fonte do hub para uma rota pública do site quando possível. */
+export function sourceHref(source: ChatSource): string | null {
+  const normalized = source.path.replace(/^\/+/, "");
+  const blogMatch = normalized.match(/(?:^|\/)content\/blog\/([^/]+)\.md$/i);
+  if (blogMatch) return `/blog/${blogMatch[1]}`;
+  const projectMatch = normalized.match(/(?:^|\/)projetos\/([^/]+)\.md$/i);
+  if (projectMatch) return `/projetos/${projectMatch[1]}`;
+  const file = normalized.split("/").pop()?.toLowerCase() ?? "";
+  return STATIC_SOURCE_ROUTES[file] ?? null;
+}
+
+let pendingOpen: TinhoOpenDetail | null = null;
+
+/** Abre o widget do Tinho (opcionalmente enviando uma pergunta logo ao abrir). */
+export function openChatWidget(question?: string): void {
+  if (typeof window === "undefined") return;
+  const trimmed = question?.trim();
+  const detail: TinhoOpenDetail = trimmed ? { question: trimmed } : {};
+  pendingOpen = detail;
+  window.dispatchEvent(new CustomEvent<TinhoOpenDetail>(TINHO_OPEN_EVENT, { detail }));
+}
+
+/** Consome uma abertura pendente caso o evento tenha sido disparado antes do ChatWidget montar. */
+export function consumePendingChatOpen(): TinhoOpenDetail | null {
+  const next = pendingOpen;
+  pendingOpen = null;
+  return next;
+}

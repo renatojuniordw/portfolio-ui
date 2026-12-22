@@ -5,7 +5,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Check, Copy } from "lucide-react";
 import type { ChatSource } from "@/lib/hub/types";
-import { sourceLabel } from "./TerminalPane";
+import { sourceLabel } from "@/lib/chat/sources";
 
 interface ChatMarkdownProps {
   text: string;

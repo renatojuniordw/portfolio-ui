@@ -24,7 +24,14 @@ import {
 } from "lucide-react";
 import { CHAT_LIMITS, type ChatSource, type ChatTurn } from "@/lib/hub/types";
 import { ChatRequestError, sendChatFeedback, streamChat } from "@/lib/chat/stream";
-import { citedSources, sourceLabel } from "./TerminalPane";
+import {
+  citedSources,
+  consumePendingChatOpen,
+  sourceHref,
+  sourceLabel,
+  TINHO_OPEN_EVENT,
+  type TinhoOpenDetail,
+} from "@/lib/chat/sources";
 import { ChatMarkdown } from "./ChatMarkdown";
 
 interface Message {
@@ -49,16 +56,6 @@ const DEFAULT_PROMPTS = [
   "Como funciona a arquitetura do Unificando?",
   "Quais artigos recentes ele escreveu?",
 ];
-
-const STATIC_SOURCE_ROUTES: Record<string, string> = {
-  "projetos.md": "/projetos",
-  "sobre.md": "/#sobre",
-  "perfil.md": "/#sobre",
-  "profile.md": "/#sobre",
-  "experiencia.md": "/experiencia",
-  "contato.md": "/contato",
-  "blog.md": "/blog",
-};
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
@@ -110,17 +107,6 @@ function getSuggestedPrompts(pathname: string | null): string[] {
     ];
   }
   return DEFAULT_PROMPTS;
-}
-
-/** Resolve o caminho de uma fonte do hub para uma rota pública do site quando possível. */
-function sourceHref(source: ChatSource): string | null {
-  const normalized = source.path.replace(/^\/+/, "");
-  const blogMatch = normalized.match(/(?:^|\/)content\/blog\/([^/]+)\.md$/i);
-  if (blogMatch) return `/blog/${blogMatch[1]}`;
-  const projectMatch = normalized.match(/(?:^|\/)projetos\/([^/]+)\.md$/i);
-  if (projectMatch) return `/projetos/${projectMatch[1]}`;
-  const file = normalized.split("/").pop()?.toLowerCase() ?? "";
-  return STATIC_SOURCE_ROUTES[file] ?? null;
 }
 
 function errorText(e: unknown): string {
@@ -203,6 +189,7 @@ export function ChatWidget() {
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const shouldStickToBottomRef = React.useRef(true);
   const wasOpenRef = React.useRef(false);
+  const askRef = React.useRef<(question: string) => Promise<void>>(async () => {});
 
   const reduceMotion = useReducedMotion();
   const isMobile = useIsMobileViewport();
@@ -215,6 +202,26 @@ export function ChatWidget() {
 
   // Cancela stream em andamento ao desmontar.
   React.useEffect(() => () => abortRef.current?.abort(), []);
+
+  // Permite abrir o Tinho a partir do terminal (`ask [pergunta]`),
+  // inclusive se o comando rodar antes do chunk dinâmico do ChatWidget montar.
+  React.useEffect(() => {
+    function openWith(detail: TinhoOpenDetail) {
+      setOpen(true);
+      if (detail.question) {
+        void askRef.current(detail.question);
+      }
+    }
+    const pending = consumePendingChatOpen();
+    if (pending) openWith(pending);
+
+    function handleExternalOpen(e: Event) {
+      const detail = consumePendingChatOpen() ?? (e as CustomEvent<TinhoOpenDetail>).detail ?? {};
+      openWith(detail);
+    }
+    window.addEventListener(TINHO_OPEN_EVENT, handleExternalOpen);
+    return () => window.removeEventListener(TINHO_OPEN_EVENT, handleExternalOpen);
+  }, []);
 
   // Persiste histórico apenas quando fora de streaming para evitar escrita por token.
   React.useEffect(() => {
@@ -391,6 +398,7 @@ export function ChatWidget() {
       inputRef.current?.focus();
     }
   }
+  askRef.current = ask;
 
   async function rate(id: string, rating: 1 | -1) {
     const target = messages.find((m) => m.id === id);
