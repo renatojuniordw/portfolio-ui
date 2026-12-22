@@ -1,11 +1,12 @@
 import { SplitText } from "@/components/fx/SplitText";
 import { Button } from "@/components/ui/button";
 import { CaseStudyBlock } from "@/components/ui/CaseStudyBlock";
-import { ExternalLink, Github, Code2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ExternalLink, Github, Code2 } from "lucide-react";
 import Link from "next/link";
 import { projectJsonLd, breadcrumbJsonLd } from "@/lib/structured-data";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ProjectCase } from "@/types/project";
+import { PROJECTS } from "@/lib/projects";
 import { extraSectionIds } from "@/lib/projects/helpers";
 
 interface ProjectTemplateProps {
@@ -40,10 +41,10 @@ export function ProjectTemplate({ project }: ProjectTemplateProps) {
         <JsonLd key={`${id}-schema-${index}`} data={schema} />
       ))}
 
-      <nav aria-label="Breadcrumb" className="mb-8 text-sm font-medium">
-        <ol className="flex flex-wrap items-center gap-2 text-text-secondary">
+      <nav aria-label="Breadcrumb" className="mb-6 text-sm font-medium">
+        <ol className="flex flex-wrap items-center gap-1.5 text-text-secondary">
           <li>
-            <Link href="/" className="hover:text-text transition-colors">
+            <Link href="/" className="inline-flex min-h-11 items-center hover:text-text transition-colors">
               Home
             </Link>
           </li>
@@ -51,7 +52,7 @@ export function ProjectTemplate({ project }: ProjectTemplateProps) {
             ›
           </li>
           <li>
-            <Link href="/projetos" className="hover:text-text transition-colors">
+            <Link href="/projetos" className="inline-flex min-h-11 items-center hover:text-text transition-colors">
               Projetos
             </Link>
           </li>
@@ -280,7 +281,77 @@ export function ProjectTemplate({ project }: ProjectTemplateProps) {
             ))}
           </aside>
         </div>
+
+        <ProjectCaseFooter currentId={id} />
       </article>
     </div>
+  );
+}
+
+function ProjectCaseFooter({ currentId }: { currentId: string }) {
+  const currentIndex = PROJECTS.findIndex((p) => p.id === currentId);
+  const nextProject =
+    currentIndex >= 0 ? PROJECTS[(currentIndex + 1) % PROJECTS.length] : null;
+
+  return (
+    <section
+      aria-label="Próximos passos"
+      className="mt-20 border-t border-border pt-12 grid grid-cols-1 md:grid-cols-2 gap-6"
+    >
+      {nextProject && nextProject.id !== currentId && (
+        <Link
+          href={nextProject.link}
+          className="group flex flex-col justify-between gap-4 rounded-3xl border border-border bg-surface-1 p-7 transition-colors hover:border-text"
+        >
+          <span className="text-xs font-medium uppercase tracking-widest text-muted">
+            Próximo case
+          </span>
+          <div>
+            <p className="font-display text-xl font-medium text-text group-hover:text-text-secondary transition-colors">
+              {nextProject.title}
+            </p>
+            <p className="mt-1 text-sm text-text-secondary line-clamp-2">
+              {nextProject.description}
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-text">
+            Ver case
+            <ArrowRight
+              aria-hidden="true"
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+            />
+          </span>
+        </Link>
+      )}
+
+      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-surface-1/60 p-7">
+        <span className="text-xs font-medium uppercase tracking-widest text-muted">
+          Contato
+        </span>
+        <div>
+          <p className="font-display text-xl font-medium text-text">
+            Quer conversar sobre uma arquitetura parecida?
+          </p>
+          <p className="mt-1 text-sm text-text-secondary">
+            Disponível para projetos de IA aplicada, automação e engenharia front-end.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link
+            href="/contato"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-text px-5 py-2.5 text-sm font-medium text-bg transition-opacity hover:opacity-90"
+          >
+            Vamos conversar
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+          <Link
+            href="/projetos"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary hover:text-text transition-colors"
+          >
+            Todos os projetos
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

@@ -253,6 +253,20 @@
   }
 }
 
+@keyframes reading-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.reading-progress-bar {
+  animation: reading-progress linear;
+  animation-timeline: scroll(root);
+}
+
 .fx-rise {
   animation: fx-rise 600ms var(--ease-out) both;
   animation-delay: var(--fx-delay, 0ms);

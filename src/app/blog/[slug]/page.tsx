@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import { Tag } from "@/components/ui/Tag";
 import { CodeBlock } from "@/components/blog/CodeBlock";
+import { CopyLinkButton } from "@/components/blog/CopyLinkButton";
 import { TableOfContents } from "@/components/blog/TableOfContents";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/seo";
@@ -78,19 +79,7 @@ function ShareButton({
 function ReadingProgress() {
   return (
     <div aria-hidden="true" className="fixed top-0 left-0 right-0 z-[60] h-0.5 bg-border motion-reduce:hidden">
-      <div
-        className="h-full bg-tech origin-left scale-x-0 transition-transform duration-150"
-        style={{
-          animation: "reading-progress linear",
-          animationTimeline: "scroll(root)",
-        }}
-      />
-      <style>{`
-        @keyframes reading-progress {
-          0% { transform: scaleX(0); }
-          100% { transform: scaleX(1); }
-        }
-      `}</style>
+      <div className="reading-progress-bar h-full bg-tech origin-left scale-x-0 transition-transform duration-150" />
     </div>
   );
 }
@@ -239,7 +228,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               <span className="text-sm text-muted uppercase tracking-widest font-medium">
                 Compartilhe
               </span>
-              <div className="flex gap-3 mt-3">
+              <div className="flex flex-wrap gap-3 mt-3">
                 <ShareButton
                   href={linkedinShareUrl(postUrl)}
                   icon={Linkedin}
@@ -250,12 +239,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   icon={MessageCircle}
                   label="WhatsApp"
                 />
+                <CopyLinkButton url={postUrl} />
               </div>
             </div>
 
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text transition-colors group shrink-0"
+              className="inline-flex min-h-11 items-center gap-2 text-sm text-text-secondary hover:text-text transition-colors group shrink-0"
             >
               <ArrowLeft aria-hidden="true" className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
               Voltar para o blog
