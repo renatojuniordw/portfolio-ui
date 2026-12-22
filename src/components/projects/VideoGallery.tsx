@@ -6,24 +6,37 @@ import { useIsClient } from "@/hooks/useIsClient";
 export function VideoGallery({ urls }: { urls: string[] }) {
   const isMounted = useIsClient();
 
+  if (urls.length === 0) return null;
+
   return (
     <div className="space-y-4">
-      <span className="text-xs text-muted uppercase font-bold tracking-widest block mb-4">Vídeos & Reels</span>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {isMounted &&
-          urls.map((url, i) => (
-            <div
-              key={url}
-              className="aspect-[9/16] rounded-lg overflow-hidden bg-surface-1 border border-border group relative"
-            >
+      <span className="block text-xs font-medium uppercase tracking-widest text-muted">
+        Vídeos &amp; Reels
+      </span>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {urls.map((url, i) => (
+          <div
+            key={url}
+            className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-border bg-surface-1"
+          >
+            {isMounted ? (
               <iframe
                 src={`${url}${url.endsWith("/") ? "" : "/"}embed/`}
-                className="w-full h-full border-0"
+                className="h-full w-full border-0"
                 allow="encrypted-media"
+                loading="lazy"
                 title={`Demonstração ${i + 1}`}
               />
-            </div>
-          ))}
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex h-full w-full items-center justify-center text-xs text-muted"
+              >
+                Carregando vídeo…
+              </div>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );

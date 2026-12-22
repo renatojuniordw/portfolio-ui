@@ -65,11 +65,12 @@ function Catalog({
   const areaLabel = AREA_FILTERS.find((f) => f.value === area)?.label;
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-14">
       <div className="space-y-4">
         <div role="group" aria-label="Filtrar projetos por área" className="flex flex-wrap gap-2">
           {AREA_FILTERS.map((filter) => {
             const pressed = filter.value === area;
+            const count = filterByArea(projects, filter.value).length;
             return (
               <button
                 key={filter.value}
@@ -77,13 +78,21 @@ function Catalog({
                 aria-pressed={pressed}
                 onClick={() => onSelect?.(filter.value)}
                 className={cn(
-                  "min-h-11 rounded-full border px-5 text-sm font-medium transition-colors",
+                  "inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-medium transition-all active:scale-[0.98]",
                   pressed
                     ? "border-text bg-text text-bg"
                     : "border-border bg-bg text-text-secondary hover:border-text hover:text-text",
                 )}
               >
-                {filter.label}
+                <span>{filter.label}</span>
+                <span
+                  className={cn(
+                    "font-mono text-xs tabular-nums",
+                    pressed ? "text-bg/75" : "text-muted",
+                  )}
+                >
+                  {count}
+                </span>
               </button>
             );
           })}
@@ -95,12 +104,12 @@ function Catalog({
       </div>
 
       {visible.length === 0 && (
-        <div className="rounded-3xl border border-border p-8 text-center">
+        <div className="rounded-3xl border border-border bg-surface-1 p-10 text-center">
           <p className="text-text-secondary">Nenhum projeto nesta área por enquanto.</p>
           <button
             type="button"
             onClick={() => onSelect?.("todos")}
-            className="mt-4 min-h-11 rounded-full border border-border px-5 text-sm font-medium text-text hover:border-text"
+            className="mt-4 min-h-11 rounded-full border border-border bg-bg px-5 text-sm font-medium text-text transition-colors hover:border-text"
           >
             Limpar filtro
           </button>
@@ -109,14 +118,20 @@ function Catalog({
 
       {unificando.length > 0 && (
         <section aria-labelledby="grupo-unificando" className="space-y-6">
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-surface-1 p-8 md:p-10 shadow-soft-2">
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-text/[0.04] via-transparent to-text/[0.02]" />
+          <div className="relative overflow-hidden rounded-3xl border border-ia/20 bg-surface-1 p-8 md:p-10 shadow-soft-1">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-br from-ia/[0.05] via-transparent to-transparent"
+            />
             <div className="relative flex flex-col gap-4">
               <span className="inline-flex w-max items-center gap-1.5 rounded-full border border-ia/30 bg-ia/5 px-3 py-1 text-xs font-medium text-ia">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ia" />
                 Laboratório de produtos
               </span>
-              <h2 id="grupo-unificando" className="max-w-xl text-3xl font-semibold leading-tight text-text md:text-4xl">
+              <h2
+                id="grupo-unificando"
+                className="max-w-xl font-display text-3xl font-medium leading-tight tracking-tight text-text md:text-4xl"
+              >
                 Unificando
               </h2>
               <p className="max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
@@ -126,7 +141,7 @@ function Catalog({
               </p>
               <Link
                 href="/unificando"
-                className="inline-flex min-h-11 w-max items-center gap-2 rounded-full bg-text px-5 text-sm font-medium text-bg transition-opacity hover:opacity-90"
+                className="inline-flex min-h-11 w-max items-center gap-2 rounded-full bg-text px-5 text-sm font-medium text-bg transition-all hover:opacity-90 active:scale-[0.98]"
               >
                 Conheça o laboratório
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -139,12 +154,15 @@ function Catalog({
 
       {standalone.length > 0 && (
         <section aria-labelledby="grupo-independentes" className="space-y-6">
-          <div>
-            <p className="text-xs uppercase tracking-widest text-muted">Fora do Unificando</p>
-            <h2 id="grupo-independentes" className="mt-2 text-2xl font-semibold text-text">
+          <div className="border-t border-border pt-10">
+            <p className="text-xs font-medium uppercase tracking-widest text-muted">Fora do Unificando</p>
+            <h2
+              id="grupo-independentes"
+              className="mt-2 font-display text-2xl font-medium tracking-tight text-text md:text-3xl"
+            >
               Projetos independentes
             </h2>
-            <p className="mt-1 text-sm text-text-secondary">
+            <p className="mt-1.5 text-sm text-text-secondary">
               Freelas, tributos e produtos pontuais — cada um com seu case completo.
             </p>
           </div>
@@ -154,12 +172,15 @@ function Catalog({
 
       {inDevelopment.length > 0 && (
         <section aria-labelledby="grupo-em-desenvolvimento" className="space-y-6">
-          <div>
-            <p className="text-xs uppercase tracking-widest text-muted">Ainda sem versão pública</p>
-            <h2 id="grupo-em-desenvolvimento" className="mt-2 text-2xl font-semibold text-text">
+          <div className="border-t border-border pt-10">
+            <p className="text-xs font-medium uppercase tracking-widest text-muted">Ainda sem versão pública</p>
+            <h2
+              id="grupo-em-desenvolvimento"
+              className="mt-2 font-display text-2xl font-medium tracking-tight text-text md:text-3xl"
+            >
               Em desenvolvimento
             </h2>
-            <p className="mt-1 text-sm text-text-secondary">
+            <p className="mt-1.5 text-sm text-text-secondary">
               Produtos em construção, apresentados como case enquanto não são lançados.
             </p>
           </div>
