@@ -14,7 +14,7 @@ export function ArticlesSection({ posts = [] }: ArticlesSectionProps) {
     <section
       id="artigos"
       aria-labelledby="artigos-heading"
-      className="section-wrapper bg-bg"
+      className="section-wrapper bg-surface-1/60"
     >
       <div className="max-w-6xl mx-auto">
         <ScrollReveal>

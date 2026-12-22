@@ -1,5 +1,6 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Github, Package, Puzzle, Server } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Github, Package, Puzzle, Server } from "lucide-react";
 import { ScrollReveal } from "@/components/fx/ScrollReveal";
 import { SOCIALS } from "@/lib/constants";
 
@@ -80,7 +81,7 @@ function EndpointBlock({ endpoint }: { endpoint: string }) {
   );
 }
 
-export function ToolsSection() {
+export function ToolsSection({ footerSlot }: { footerSlot?: ReactNode }) {
   return (
     <section
       id="ferramentas"
@@ -93,22 +94,22 @@ export function ToolsSection() {
             <div>
               <span className="section-label">Open Source</span>
               <h2 id="ferramentas-heading" className="section-title">
-                Ferramentas & Open Source
+                Ferramentas &amp; Código Aberto
               </h2>
-              <p className="text-xl text-text-secondary font-light mt-4">
-                Pacotes no npm, um servidor MCP aberto e uma extensão Chrome —
-                para LLMs via <code>npx</code>, agentes de IA via Model Context
-                Protocol e análise de vagas direto no navegador.
+              <p className="max-w-2xl text-lg sm:text-xl text-text-secondary font-light mt-4">
+                Pacotes no npm, servidor MCP aberto e extensão Chrome — para LLMs
+                via <code>npx</code>, agentes de IA e análise de vagas no navegador.
               </p>
             </div>
             <a
               href="https://www.npmjs.com/~renatojunior"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 border border-border text-text rounded-full text-sm font-medium hover:border-text transition-colors shrink-0"
+              className="inline-flex min-h-11 w-max items-center gap-2 px-6 py-2.5 border border-border text-text rounded-full text-sm font-medium hover:border-text transition-colors shrink-0"
             >
-              Ver no npm <span aria-hidden="true">→</span>
-              <span className="sr-only">(abre em nova aba)</span>
+              Ver no npm
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              <span className="sr-only"> (abre em nova aba)</span>
             </a>
           </div>
         </ScrollReveal>
@@ -155,23 +156,23 @@ export function ToolsSection() {
                   </p>
                 )}
 
-                <div className="flex flex-wrap gap-4 mt-6 pt-6 border-t border-border">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mt-6 pt-4 border-t border-border">
                   <Link
                     href={tool.casePath ?? `/projetos/${tool.id}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-text hover:text-text-secondary transition-colors"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-text hover:text-text-secondary transition-colors"
                   >
-                    Ver case<span className="sr-only"> de {tool.name}</span>{" "}
-                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                    Ver case<span className="sr-only"> de {tool.name}</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                   {tool.npmUrl && (
                     <a
                       href={tool.npmUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text transition-colors"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text transition-colors"
                     >
                       npm
-                      <span className="sr-only"> de {tool.name} (abre em nova aba)</span>{" "}
+                      <span className="sr-only"> de {tool.name} (abre em nova aba)</span>
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </a>
                   )}
@@ -180,10 +181,10 @@ export function ToolsSection() {
                       href={tool.docsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text transition-colors"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text transition-colors"
                     >
                       {tool.docsLabel ?? "Docs"}
-                      <span className="sr-only"> de {tool.name} (abre em nova aba)</span>{" "}
+                      <span className="sr-only"> de {tool.name} (abre em nova aba)</span>
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </a>
                   )}
@@ -192,9 +193,11 @@ export function ToolsSection() {
                       href={tool.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text transition-colors"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text transition-colors"
                     >
-                      <Github className="w-4 h-4" aria-hidden="true" /> GitHub
+                      <Github className="w-4 h-4" aria-hidden="true" />
+                      GitHub
+                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                       <span className="sr-only"> de {tool.name} (abre em nova aba)</span>
                     </a>
                   )}
@@ -203,6 +206,8 @@ export function ToolsSection() {
             </ScrollReveal>
           ))}
         </div>
+
+        {footerSlot}
       </div>
     </section>
   );

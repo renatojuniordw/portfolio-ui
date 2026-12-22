@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowUp, ArrowUpRight, Menu } from "lucide-react";
 import { SOCIALS } from "@/lib/constants";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { CommandPaletteLoader } from "@/components/ui/CommandPaletteLoader";
 import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useActiveNavLink } from "@/hooks/useActiveNavLink";
 import { cn } from "@/lib/utils";
@@ -109,16 +110,15 @@ const Header = memo(function Header() {
                 <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             </nav>
-
-            <ThemeToggle size={18} />
           </div>
 
-          <div className="flex lg:hidden items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <CommandPaletteLoader />
             <ThemeToggle size={19} />
             <button
               type="button"
               onClick={() => setIsMenuOpen(true)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface-1/80 text-text transition-colors hover:bg-surface-2 active:scale-[0.97]"
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-full border border-border bg-surface-1/80 text-text transition-colors hover:bg-surface-2 active:scale-[0.97]"
               aria-label="Abrir menu"
               aria-expanded={isMenuOpen}
               aria-controls="mobile-nav"

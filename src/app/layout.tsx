@@ -10,7 +10,6 @@ import LayoutWrapper from "@/components/layout/LayoutWrapper";
 import Script from "next/script";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { EasterEgg } from "@/components/fx/EasterEgg";
-import { CommandPaletteLoader } from "@/components/ui/CommandPaletteLoader";
 import { ChatWidgetLoader } from "@/components/ui/ChatWidgetLoader";
 import { MotionProvider } from "@/components/fx/MotionProvider";
 
@@ -92,7 +91,6 @@ export default function RootLayout({
           <MotionProvider>
             <EasterEgg />
             <LayoutWrapper>{children}</LayoutWrapper>
-            <CommandPaletteLoader />
             <ChatWidgetLoader />
           </MotionProvider>
         </ThemeProvider>

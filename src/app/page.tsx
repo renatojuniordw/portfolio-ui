@@ -38,8 +38,7 @@ export default async function Home() {
       <FeaturedProjectsSection />
       <AboutSection />
       <DifferentialsSection />
-      <ToolsSection />
-      <GitHubSection />
+      <ToolsSection footerSlot={<GitHubSection embedded />} />
       <ArticlesSection posts={recentPosts} />
       <ContactSection />
     </div>

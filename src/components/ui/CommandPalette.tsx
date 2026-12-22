@@ -53,34 +53,25 @@ export function CommandPalette() {
 
   return (
     <>
-      <div
-        className="fixed z-40 flex items-center gap-3 print:hidden"
-        style={{
-          right: "max(1.5rem, env(safe-area-inset-right))",
-          bottom: "max(1.5rem, env(safe-area-inset-bottom))",
-        }}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-surface-1/80 px-3 text-text transition-colors hover:bg-surface-2 active:scale-[0.97] print:hidden"
+        aria-label={`Abrir terminal interativo (${shortcut})`}
+        aria-haspopup="dialog"
+        aria-controls="terminal-dialog"
+        aria-expanded={open}
       >
+        <span className="text-xs font-mono font-bold" aria-hidden="true">
+          &gt;_
+        </span>
         <span
           aria-hidden="true"
-          className="hidden lg:block text-xs text-text-secondary bg-surface-2 border border-border px-2.5 py-1 rounded-lg"
+          className="hidden xl:inline text-[11px] font-medium text-text-secondary"
         >
           {shortcut}
         </span>
-
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="flex h-12 w-12 items-center justify-center rounded-xl bg-text text-bg shadow-lg transition-transform hover:scale-105 motion-reduce:hover:scale-100"
-          aria-label={`Abrir terminal interativo (${shortcut})`}
-          aria-haspopup="dialog"
-          aria-controls="terminal-dialog"
-          aria-expanded={open}
-        >
-          <span className="text-xs font-mono font-bold" aria-hidden="true">
-            &gt;_
-          </span>
-        </button>
-      </div>
+      </button>
 
       <ModalDialog
         id="terminal-dialog"

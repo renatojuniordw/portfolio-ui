@@ -885,12 +885,12 @@ export function ChatWidget() {
         )}
       </AnimatePresence>
 
-      {/* Botão flutuante (FAB) alinhado ao CommandPalette logo abaixo */}
+      {/* Botão flutuante único (FAB) do assistente de IA */}
       <div
         className="fixed z-40 flex items-center gap-3"
         style={{
           right: "max(1.5rem, env(safe-area-inset-right))",
-          bottom: "calc(max(1.5rem, env(safe-area-inset-bottom)) + 3.75rem)",
+          bottom: "max(1.5rem, env(safe-area-inset-bottom))",
         }}
       >
         {!open && (
