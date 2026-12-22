@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
         destination: "/projetos/unificando/automacao",
         permanent: true,
       },
+      {
+        source: "/projetos/loja-doces",
+        destination: "/projetos/mundo-do-chocolate",
+        permanent: true,
+      },
     ];
   },
 };

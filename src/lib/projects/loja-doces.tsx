@@ -39,10 +39,10 @@ function LinksCard() {
 }
 
 export const lojaDocesCase: ProjectCase = {
-  id: "loja-doces",
-  pathSegments: ["loja-doces"],
+  id: "mundo-do-chocolate",
+  pathSegments: ["mundo-do-chocolate"],
   card: card(
-    "loja-doces",
+    "mundo-do-chocolate",
     "Mundo do Chocolate",
     "Full Stack / E-commerce",
     "Loja de encomendas de doces e chocolates com agenda de retirada, painel administrativo e sinal por Pix.",
@@ -58,7 +58,7 @@ export const lojaDocesCase: ProjectCase = {
   },
   breadcrumbs: breadcrumbs({
     name: "Mundo do Chocolate",
-    item: "/projetos/loja-doces",
+    item: "/projetos/mundo-do-chocolate",
   }),
   categoryBadge: "Full Stack / Encomendas",
   title: "Mundo do Chocolate",
