@@ -1,10 +1,8 @@
 import { getHubDecisions, getHubProjectSummary } from "@/lib/hub/data";
-import { HUB_SLUG } from "@/lib/projects";
 import { formatPostDate } from "@/lib/dates";
 
 /** Dados vivos do cortex para um projeto: resumo da base e decisões (ADRs). Sem dados, não renderiza. */
-export async function ProjectHubInsights({ projectId }: { projectId: string }) {
-  const slug = HUB_SLUG[projectId] ?? projectId;
+export async function ProjectHubInsights({ slug }: { slug: string }) {
   const [summary, decisions] = await Promise.all([getHubProjectSummary(slug), getHubDecisions(slug)]);
   const hasDocs = (summary?.counts.documents ?? 0) > 0;
   if (!hasDocs && decisions.length === 0) return null;

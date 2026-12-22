@@ -36,6 +36,68 @@ export interface HubProject {
   counts: HubCounts;
 }
 
+/** Case de projeto (padrão único, `knowledge/portfolio-ui/src/content/projects/<slug>.md` no cortex). */
+export interface HubCaseCard {
+  slug: string;
+  /** Rota sob /projetos (ex.: "unificando/radar"). */
+  path: string;
+  order: number;
+  title: string;
+  shortName: string;
+  cardTitle: string;
+  category: string;
+  summary: string;
+  accent: "ia" | "tech" | "barraco";
+  areas: ("ia" | "automacao" | "frontend")[];
+  techs: string[];
+  group: "unificando" | null;
+  thumbnail: { src: string; width: number; height: number; alt: string; source: string } | null;
+  /** Status do projeto no hub: live | development | disabled. */
+  status: string;
+  featured: boolean;
+  counts: HubCounts;
+}
+
+export interface HubCaseLink {
+  href: string;
+  label: string;
+}
+
+export interface HubCase extends HubCaseCard {
+  badge: string;
+  seoDescription: string;
+  /** Markdown inline. */
+  tagline: string;
+  liveUrl: string | null;
+  githubUrl: string | null;
+  role: string | null;
+  schemas: ("organization" | "service")[];
+  overviewTitle: string;
+  /** Markdown. */
+  overview: string;
+  featuresTitle: string;
+  features: { icon: string | null; title: string; description: string; link: HubCaseLink | null }[];
+  caseStudy: { challenge: string; solution: string; result: string } | null;
+  sections: {
+    id: string | null;
+    title: string;
+    icon: string | null;
+    widget: "videos" | null;
+    columns: 2 | 3 | null;
+    body: string;
+  }[];
+  sidebarTitle: string;
+  sidebar: { label: string; name: string }[];
+  cards: {
+    icon: string | null;
+    title: string;
+    body: string | null;
+    link: HubCaseLink | null;
+    links: { href: string; label: string; kind: "site" | "github" | "external" }[];
+  }[];
+  videos: string[];
+}
+
 export interface HubDecision {
   id: string;
   title: string;

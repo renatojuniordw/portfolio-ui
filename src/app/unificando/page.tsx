@@ -6,7 +6,7 @@ import { PageLayout } from "@/components/layout/PageLayout";
 import { ProjectGrid } from "@/components/ui/ProjectGrid";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd, organizationJsonLd } from "@/lib/structured-data";
-import { getProjectsWithHubStatus } from "@/lib/projects";
+import { getProjects } from "@/lib/projects";
 import { getHubCategories } from "@/lib/hub/data";
 import { SOCIALS } from "@/lib/constants";
 import { hubJson, isHubConfigured } from "@/lib/hub/client";
@@ -47,7 +47,7 @@ export default async function UnificandoPage() {
     { name: "Unificando", item: "/unificando" },
   ];
 
-  const [allProjects, categories] = await Promise.all([getProjectsWithHubStatus(), getHubCategories()]);
+  const [allProjects, categories] = await Promise.all([getProjects(), getHubCategories()]);
   const tools = allProjects.filter((project) => project.group === "unificando");
   const topCategories = categories
     .filter((c) => (c.documentCount ?? 0) > 0)

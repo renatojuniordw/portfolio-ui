@@ -25,7 +25,7 @@ Rotas desconhecidas de projetos e artigos retornam 404.
 
 - Páginas, `ProjectTemplate`, `FeaturedProjectsSection`, `ProjectGrid`, `BlogCard`, `SplitText`, `ArticlesSection`, `GitHubSection` e `ToolsSection` são componentes de servidor.
 - `src/lib/blog.ts` consulta o hub (cortex) e só roda no servidor; sem o hub a lista fica vazia. Componentes client recebem `BlogPostSummary` (metadados, **sem** o Markdown).
-- `PROJECT_CASES` (`src/lib/project-cases.ts`) contém JSX e ícones e só é importado no servidor. O catálogo client (`ProjectsClient`) recebe `Project[]`, o DTO serializável do card (`src/lib/projects.ts`). Um teste unitário impede que componentes client importem os cases completos.
+- Os projetos vêm do hub (`src/lib/projects.ts`, `src/lib/project-cases.ts`) e só são buscados no servidor. O catálogo client (`ProjectsClient`) recebe `Project[]`, o DTO serializável do card. Um teste unitário impede que componentes client busquem dados ou importem os cases.
 - Módulos puros e seguros para o client: `project-areas.ts` (taxonomia e filtro), `search.ts` (normalização e busca), `dates.ts`, `share.ts`.
 - Componentes client: `LayoutWrapper` (cabeçalho e menu), `ModalDialog`, `CommandPalette`/`TerminalPane` (carregados sob demanda, sem SSR), `ThemeToggle`, `ProjectsClient`, `BlogIndex`, `CodeBlock`, `DifferentialsSection`, `ScrollReveal`, `ParticleField`, `MagneticButton`, `ParallaxSection`.
 - Filtros e busca leem a URL com `useSearchParams` dentro de `Suspense`; o fallback do Suspense é o catálogo/listagem completo, então o HTML estático (e a página sem JS) mostra todo o conteúdo e as páginas continuam estáticas.
@@ -36,31 +36,24 @@ Rotas desconhecidas de projetos e artigos retornam 404.
 | --- | --- |
 | `src/lib/constants.ts` | Perfil, redes, `getYearsOfExperience()` (use em textos em vez de "+7 anos" fixo) |
 | `src/lib/experience.ts`, `education.ts` | Currículo |
-| `src/lib/project-cases.ts` | Registro único dos cases; gera as rotas, o catálogo, o sitemap e os destaques |
-| `src/lib/projects/*.tsx` | Um arquivo por case |
-| `src/lib/projects.ts` | `PROJECTS` (DTOs) e `FEATURED_PROJECT_IDS` (destaques da home, em ordem) |
+| `src/lib/project-cases.ts` | Rotas (`getCasePaths`) e case completo por rota (`getProjectCaseByPath`), do hub |
+| `src/lib/projects.ts` | `getProjects()` (DTOs dos cards, na ordem do hub) e `getFeaturedProjects()` (`featured` do hub) |
+| `src/components/projects/case-icons.ts` | Nomes de ícones Lucide que um case pode pedir; nome desconhecido não quebra (o ícone some) |
 | `src/lib/project-areas.ts` | Áreas: `ia` (IA), `automacao` (Automação), `frontend` (Front-end) |
 | `src/lib/blog.ts` | Artigos lidos do cortex (hub); os `.md` vivem em `knowledge/portfolio-ui/src/content/blog/` no repositório do cortex |
 
-### Modelo do card (`ProjectCard`)
+### Projetos: fonte única no cortex
 
-`id`, `title`, `category`, `description`, `accent` (cor), `techs` (stack), `areas` (área funcional, uma ou mais, obrigatória), `group` (`unificando` ou independente) e `thumbnail` opcional (`src`, `width`, `height`, `alt`, `source` com a origem da captura). Área, stack, cor e grupo são independentes.
+Nenhum texto de projeto vive neste repositório. Cada projeto é **um arquivo de case** em `knowledge/portfolio-ui/src/content/projects/<slug>.md` no repositório do cortex, num [padrão único](../../cortex-unificando/docs/PROJECT-CASES.md) (frontmatter estruturado + Markdown). O hub valida, ingere e serve em `/api/v1/cases`; o site, o `sitemap.xml` e o `/llms.txt` leem dali, e o mesmo texto fica disponível para chat, MCP e agentes. Com o hub fora do ar, a lista de projetos fica vazia (o hub guarda cache de 5 min).
 
-### Case (`ProjectDetails`)
-
-A página segue contexto (`overviewContent`) → participação (`role`) → desafio/solução/resultado (`caseStudy`) → funcionalidades → seções extras → stack. `role` só é preenchido com informação explícita (hoje: produtos autorais do Unificando, `UNIFICANDO_AUTHORIAL_ROLE`); sem dado verificado, o campo é omitido. Não invente função, período, status ou métricas.
+- **Card (`ProjectCard`):** `id` (slug), `title`, `category`, `description`, `accent`, `techs`, `areas`, `group`, `thumbnail`, `status` e `featured`, todos do case/projeto no hub.
+- **Página:** `ProjectTemplate` segue visão geral → participação (`role`) → desafio/solução/resultado → funcionalidades → seções extras → stack e cartões laterais. O texto longo é Markdown (`CaseMarkdown`). `role` só é preenchido com informação explícita; não invente função, período, status ou métricas.
+- **O front só mapeia nomes:** ícones (`case-icons.ts`), JSON-LD `organization`/`service` (`ProjectTemplate`) e o widget `videos` (`VideoGallery`). Para um ícone, JSON-LD ou widget novo, acrescente aqui e use o nome no case.
+- **Status e destaque** (`live`/`development`/`disabled`, `featured`) são do projeto no registry do cortex, não do case.
 
 ## Adicionar conteúdo
 
-**Projeto**
-
-1. Crie `src/lib/projects/<id>.tsx` exportando um `ProjectCase` (use `card()`, `breadcrumbs()` e, se aplicável, `projectPath()` de `helpers.ts`).
-2. Em `card(...)`, informe `areas` com base no conteúdo do case; `group: "unificando"` quando fizer parte do laboratório.
-3. `pathSegments` define a URL (`["unificando", "radar"]` → `/projetos/unificando/radar`); sem ele, usa o `id`.
-4. Seções extras: dê um `id` estável (vira âncora pública); o heading recebe `<id>-heading`. Sem `id`, o template gera `<projeto>-secao-<n>`.
-5. Registre em `PROJECT_CASES`. Rotas, catálogo, sitemap e filtros se atualizam sozinhos. Atualize a parte fixa em `src/lib/llms.ts`.
-6. Thumbnail: só captura real (página pública do produto, sem login e sem dados pessoais), em `public/projetos/`, com `alt` e `source`. Nunca imagem gerada simulando interface.
-7. Para destacar na home, adicione o `id` em `FEATURED_PROJECT_IDS`.
+**Projeto:** siga [PROJECT-CASES.md](../../cortex-unificando/docs/PROJECT-CASES.md) no cortex (registrar no `REGISTRY` + criar o arquivo de case + `hub ingest --project portfolio-ui`). Rotas, catálogo, filtros, sitemap, `llms.txt` e destaques se atualizam sozinhos, sem deploy do front (revalidação de 5 min). Só o thumbnail fica aqui: captura real (página pública do produto, sem login e sem dados pessoais) em `public/projetos/`, com `alt` e `source` no case. Nunca imagem gerada simulando interface.
 
 **Artigo:** arquivo em `knowledge/portfolio-ui/src/content/blog/` **no repositório do cortex** (fonte única; ingerido com `hub ingest --project portfolio-ui`), com frontmatter `title`, `description`, `date: "AAAA-MM-DD"` (entre aspas, para não virar objeto Date), `tags`. Headings `##`/`###` alimentam o sumário (a partir de 3). A data é formatada em UTC para não mudar de dia com o fuso.
 
@@ -114,12 +107,12 @@ Validar uma atualização: `npm run test:e2e -- --project=offline` (instalação
 - `buildMetadata()` (`src/lib/seo.ts`): título, descrição, canonical, Open Graph, Twitter, robots. `noIndex` em `/links`.
 - JSON-LD: Person e WebSite na home; BreadcrumbList nas páginas; CreativeWork nos cases; Article nos posts; Organization/Service onde aplicável. Não há FAQPage (não existe FAQ visível).
 - Sitemap: páginas, artigos (com `lastModified` = data do artigo) e cases; sem data inventada para o que não tem data editorial; `/links` fica de fora.
-- `/llms.txt` resume o site para agentes. É uma rota (`src/app/llms.txt/route.ts`, revalida a cada 5 min): a parte fixa (páginas, projetos, contato) fica em `src/lib/llms.ts` e a seção "Artigos" vem do cortex, então artigo novo entra sozinho. Mantenha a parte fixa em sincronia com o catálogo.
+- `/llms.txt` resume o site para agentes. É uma rota (`src/app/llms.txt/route.ts`, revalida a cada 5 min): a parte fixa (identidade, páginas, redes, contato) fica em `src/lib/llms.ts`; as seções "Projetos" e "Artigos" vêm do cortex, então projeto ou artigo novo entra sozinho.
 
 ## Checklist de publicação
 
 1. `npm run lint`, `npx tsc --noEmit --incremental false`, `npm test`
 2. `npm run test:e2e` (com rede para baixar as fontes no build)
 3. Se `sw.js` ou `offline.html` mudaram, `VERSION` foi incrementada
-4. Novo case: parte fixa de `src/lib/llms.ts` atualizada (artigo novo entra sozinho); thumbnails com origem registrada
+4. Novo case ou artigo: nada a atualizar aqui (`/llms.txt`, sitemap e listagens leem do cortex); thumbnails com origem registrada
 5. `docker compose up --build` e conferência manual de home, um case e um artigo

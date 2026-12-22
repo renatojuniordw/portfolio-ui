@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
-import { PROJECT_CASES, getProjectCaseByPath } from "@/lib/project-cases";
+import { getCasePaths, getProjectCaseByPath } from "@/lib/project-cases";
+import { getProjects } from "@/lib/projects";
 import { ProjectTemplate } from "@/components/layout/ProjectTemplate";
 import { ProjectHubInsights } from "@/components/projects/ProjectHubInsights";
 
@@ -10,50 +11,39 @@ type ProjectPageProps = {
 };
 
 export async function generateStaticParams() {
-  return PROJECT_CASES.map((project) => ({
-    slug: project.pathSegments ?? [project.id],
-  }));
+  return (await getCasePaths()).map((slug) => ({ slug }));
 }
 
-export const dynamicParams = false;
+// Case novo no cortex ganha página sob demanda, sem novo deploy; o conteúdo revalida a cada 5 min.
+export const dynamicParams = true;
+export const revalidate = 300;
 
-export async function generateMetadata({
-  params,
-}: ProjectPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
+  const project = await getProjectCaseByPath(slug);
+  if (!project) return buildMetadata({ title: "Projeto", noIndex: true });
 
-  try {
-    const project = getProjectCaseByPath(slug);
-
-    return buildMetadata({
-      title: project.title,
-      description: project.jsonLd.description,
-      path: `/projetos/${slug.join("/")}`,
-    });
-  } catch {
-    return buildMetadata({
-      title: "Projeto",
-      noIndex: true,
-    });
-  }
-}
-
-function resolveProject(slug: string[]) {
-  try {
-    return getProjectCaseByPath(slug);
-  } catch {
-    notFound();
-  }
+  return buildMetadata({
+    title: project.title,
+    description: project.seoDescription,
+    path: `/projetos/${slug.join("/")}`,
+  });
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = resolveProject(slug);
+  const project = await getProjectCaseByPath(slug);
+  if (!project) notFound();
+
+  // "Próximo case": o seguinte na ordem editorial do cortex, voltando ao primeiro no fim.
+  const projects = await getProjects();
+  const index = projects.findIndex((p) => p.id === project.slug);
+  const next = index >= 0 ? projects[(index + 1) % projects.length] : null;
 
   return (
     <>
-      <ProjectTemplate project={project} />
-      <ProjectHubInsights projectId={project.id} />
+      <ProjectTemplate project={project} nextProject={next && next.id !== project.slug ? next : null} />
+      <ProjectHubInsights slug={project.slug} />
     </>
   );
 }

@@ -1,66 +1,84 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { FEATURED_PROJECT_IDS, PROJECTS, getFeaturedProjects } from "../projects";
-import { PROJECT_CASES } from "../project-cases";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getFeaturedProjects, getProjects, toProject } from "../projects";
 import { AREA_FILTERS, PROJECT_AREAS, filterByArea, parseAreaFilter } from "../project-areas";
-import { extraSectionIds } from "../projects/helpers";
+import { extraSectionIds } from "../project-sections";
+import { hubCard, stubHub } from "./hub-fixtures";
 
-describe("catálogo de projetos", () => {
-  it("cada projeto tem ao menos uma área válida e sem duplicatas", () => {
-    for (const project of PROJECTS) {
-      expect(project.areas.length, project.id).toBeGreaterThan(0);
-      expect(new Set(project.areas).size).toBe(project.areas.length);
-      for (const area of project.areas) expect(PROJECT_AREAS).toHaveProperty(area);
-    }
+const CASES = "/api/v1/cases?pageSize=100";
+
+describe("catálogo de projetos (fonte única: hub)", () => {
+  beforeEach(() => vi.stubEnv("HUB_API_URL", "http://hub.test"));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
-  it("links do catálogo coincidem com as rotas geradas", () => {
-    const routes = PROJECT_CASES.map((c) => `/projetos/${(c.pathSegments ?? [c.id]).join("/")}`);
-    expect(PROJECTS.map((p) => p.link)).toEqual(routes);
+  it("monta os cards a partir do hub, na ordem dele", async () => {
+    stubHub({
+      [CASES]: [
+        hubCard("b", { path: "unificando/b", group: "unificando", cardTitle: "Beta", summary: "Resumo B" }),
+        hubCard("a"),
+      ],
+    });
+    const projects = await getProjects();
+    expect(projects.map((p) => p.id)).toEqual(["b", "a"]);
+    expect(projects[0]).toMatchObject({
+      title: "Beta",
+      description: "Resumo B",
+      link: "/projetos/unificando/b",
+      group: "unificando",
+    });
   });
 
-  it("DTOs dos cards são serializáveis (sem ReactNode)", () => {
-    expect(JSON.parse(JSON.stringify(PROJECTS))).toEqual(PROJECTS);
+  it("status do hub vira o selo do card; contagens só aparecem com documentos", () => {
+    expect(toProject(hubCard("x", { status: "development" })).status).toBe("em-desenvolvimento");
+    expect(toProject(hubCard("x", { status: "disabled" })).status).toBe("desativado");
+    expect(toProject(hubCard("x", { status: "live" })).status).toBeUndefined();
+    expect(toProject(hubCard("x")).hubCounts).toBeUndefined();
+    const counts = { documents: 3, chunks: 9, decisions: 1 };
+    expect(toProject(hubCard("x", { counts })).hubCounts).toEqual(counts);
   });
 
-  it("thumbnails apontam para arquivos existentes e registram a origem", () => {
-    for (const project of PROJECTS.filter((p) => p.thumbnail)) {
-      const file = path.join(process.cwd(), "public", project.thumbnail!.src);
-      expect(fs.existsSync(file), file).toBe(true);
-      expect(project.thumbnail!.alt.length).toBeGreaterThan(10);
-      expect(project.thumbnail!.source.length).toBeGreaterThan(10);
-    }
+  it("destaques são os marcados no hub, sem reordenar", async () => {
+    stubHub({
+      [CASES]: [hubCard("a", { featured: true }), hubCard("b"), hubCard("c", { featured: true })],
+    });
+    expect((await getFeaturedProjects()).map((p) => p.id)).toEqual(["a", "c"]);
   });
 
-  it("seções extras têm âncora e heading únicos em cada case", () => {
-    for (const projectCase of PROJECT_CASES) {
-      const ids = (projectCase.extraSections ?? []).flatMap((section, i) => {
-        const { anchor, heading } = extraSectionIds(projectCase.id, section.id, i);
-        return [anchor, heading];
-      });
-      expect(new Set(ids).size, projectCase.id).toBe(ids.length);
-    }
+  it("hub fora do ar: catálogo vazio, sem lançar", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+    expect(await getProjects()).toEqual([]);
+    expect(await getFeaturedProjects()).toEqual([]);
   });
 
+  it("DTOs dos cards são serializáveis (sem ReactNode)", async () => {
+    stubHub({ [CASES]: [hubCard("a", { thumbnail: { src: "/x.jpg", width: 1, height: 1, alt: "a", source: "s" } })] });
+    const projects = await getProjects();
+    expect(JSON.parse(JSON.stringify(projects))).toEqual(projects);
+  });
+});
+
+describe("seções extras", () => {
   it("gera IDs determinísticos quando a seção não tem id", () => {
     expect(extraSectionIds("radar", undefined, 1)).toEqual({
       anchor: "radar-secao-2",
       heading: "radar-secao-2-heading",
     });
     expect(extraSectionIds("radar", "arquitetura", 0).heading).toBe("arquitetura-heading");
-  });
-});
-
-describe("projetos em destaque", () => {
-  it("resolve três projetos do catálogo na ordem definida", () => {
-    const featured = getFeaturedProjects();
-    expect(featured.map((p) => p.id)).toEqual([...FEATURED_PROJECT_IDS]);
-    expect(featured).toHaveLength(3);
+    expect(extraSectionIds("radar", null, 0).anchor).toBe("radar-secao-1");
   });
 });
 
 describe("filtro por área", () => {
+  const projects = [
+    toProject(hubCard("a", { areas: ["ia"] })),
+    toProject(hubCard("b", { areas: ["automacao"] })),
+    toProject(hubCard("c", { areas: ["ia", "automacao", "frontend"] })),
+  ];
+
   it("valor ausente ou inválido equivale a Todos", () => {
     expect(parseAreaFilter(null)).toBe("todos");
     expect(parseAreaFilter("")).toBe("todos");
@@ -70,9 +88,9 @@ describe("filtro por área", () => {
   });
 
   it("Todos devolve o catálogo inteiro; áreas filtram sem duplicar", () => {
-    expect(filterByArea(PROJECTS, "todos")).toHaveLength(PROJECTS.length);
+    expect(filterByArea(projects, "todos")).toHaveLength(projects.length);
     for (const { value } of AREA_FILTERS.filter((f) => f.value !== "todos")) {
-      const result = filterByArea(PROJECTS, value);
+      const result = filterByArea(projects, value);
       expect(result.length, value).toBeGreaterThan(0);
       expect(result.every((p) => p.areas.includes(value as never))).toBe(true);
       expect(new Set(result.map((p) => p.id)).size).toBe(result.length);
@@ -80,19 +98,21 @@ describe("filtro por área", () => {
   });
 
   it("projeto com mais de uma área aparece em cada filtro correspondente", () => {
-    const multi = PROJECTS.find((p) => p.areas.length > 1)!;
+    const multi = projects.find((p) => p.areas.length > 1)!;
     for (const area of multi.areas) {
-      expect(filterByArea(PROJECTS, area).map((p) => p.id)).toContain(multi.id);
+      expect(filterByArea(projects, area).map((p) => p.id)).toContain(multi.id);
     }
+    expect(Object.keys(PROJECT_AREAS)).toEqual(["ia", "automacao", "frontend"]);
   });
 });
 
 describe("fronteira server/client", () => {
-  it("componentes client do catálogo não importam os cases completos", () => {
+  it("componentes client do catálogo não buscam dados nem importam os cases", () => {
     for (const file of ["src/components/ui/ProjectsClient.tsx", "src/components/ui/ProjectGrid.tsx"]) {
       const source = fs.readFileSync(path.join(process.cwd(), file), "utf-8");
       expect(source, file).not.toMatch(/from "@\/lib\/project-cases"/);
-      expect(source, file).not.toMatch(/import \{[^}]*PROJECTS[^}]*\} from "@\/lib\/projects"/);
+      expect(source, file).not.toMatch(/from "@\/lib\/hub/);
+      expect(source, file).not.toMatch(/import \{[^}]*\bgetProjects\b[^}]*\} from "@\/lib\/projects"/);
     }
   });
 });

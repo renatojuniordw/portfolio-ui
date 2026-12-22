@@ -2,6 +2,8 @@
 // (null/[]) se o hub estiver fora do ar: o site nunca quebra por causa dele.
 import { hubJson, isHubConfigured } from "./client";
 import type {
+  HubCase,
+  HubCaseCard,
   HubCategory,
   HubDecision,
   HubMetrics,
@@ -26,6 +28,14 @@ async function safe<T>(fallback: T, load: () => Promise<T>): Promise<T> {
 export const getHubProjects = () =>
   safe<HubProject[]>([], () =>
     hubJson("/api/v1/projects?surface=portfolio&pageSize=100", { next: { revalidate: REVALIDATE } }),
+  );
+
+export const getHubCases = () =>
+  safe<HubCaseCard[]>([], () => hubJson("/api/v1/cases?pageSize=100", { next: { revalidate: REVALIDATE } }));
+
+export const getHubCase = (slug: string) =>
+  safe<HubCase | null>(null, () =>
+    hubJson(`/api/v1/cases/${encodeURIComponent(slug)}`, { next: { revalidate: REVALIDATE } }),
   );
 
 export const getHubDecisions = (slug: string) =>

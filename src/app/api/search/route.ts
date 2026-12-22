@@ -1,6 +1,6 @@
 import { HubError, hubJson } from "@/lib/hub/client";
 import type { HubSearchHit, SearchResult } from "@/lib/hub/types";
-import { HUB_SLUG, PROJECTS } from "@/lib/projects";
+import { getProjects, type Project } from "@/lib/projects";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,9 +20,9 @@ function blogSlug(hit: HubSearchHit): string | null {
 }
 
 /** Página pública do resultado: post do blog ou case do projeto. Sem página → o hit não é exibido. */
-function hrefFor(hit: HubSearchHit, slug: string | null): string | null {
+function hrefFor(hit: HubSearchHit, slug: string | null, projects: Project[]): string | null {
   if (hit.contentKind === "blog-post") return slug ? `/blog/${encodeURIComponent(slug)}` : null;
-  return PROJECTS.find((p) => (HUB_SLUG[p.id] ?? p.id) === hit.projectSlug)?.link ?? null;
+  return projects.find((p) => p.id === hit.projectSlug)?.link ?? null;
 }
 
 export async function GET(req: Request) {
@@ -47,13 +47,15 @@ export async function GET(req: Request) {
       headers,
       cache: "no-store",
     });
+    // O catálogo só é necessário para linkar hits de projeto (não para posts do blog).
+    const projects = hits.some((h) => h.contentKind !== "blog-post") ? await getProjects() : [];
     const seen = new Set<string>();
     const results: SearchResult[] = [];
     for (const hit of hits) {
       if (seen.has(hit.path)) continue; // hits vêm por trecho; fica o melhor de cada documento
       seen.add(hit.path);
       const slug = blogSlug(hit);
-      const href = hrefFor(hit, slug);
+      const href = hrefFor(hit, slug, projects);
       if (!href) continue;
       results.push({
         path: hit.path,

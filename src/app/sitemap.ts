@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 import { SOCIALS } from "@/lib/constants";
-import { PROJECTS } from "@/lib/projects";
+import { getProjects } from "@/lib/projects";
 import { getPostSummaries } from "@/lib/blog";
 import { isIsoDate } from "@/lib/dates";
 
@@ -35,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...PROJECTS.map((project) => ({
+    ...(await getProjects()).map((project) => ({
       url: `${baseUrl}${project.link}`,
       changeFrequency: "monthly" as const,
       priority: 0.8,

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { getFeaturedProjects, PROJECTS } from "@/lib/projects";
+import { getProjects } from "@/lib/projects";
 import { PROJECT_AREAS } from "@/lib/project-areas";
 
-export function FeaturedProjectsSection() {
-  const featured = getFeaturedProjects();
+export async function FeaturedProjectsSection() {
+  const projects = await getProjects();
+  const featured = projects.filter((p) => p.featured);
+  if (featured.length === 0) return null; // hub fora do ar: a home segue sem a seção
   const [leadProject, ...secondaryProjects] = featured;
 
   return (
@@ -21,7 +23,7 @@ export function FeaturedProjectsSection() {
               Projetos selecionados
             </h2>
             <p className="mt-4 max-w-xl text-lg text-text-secondary font-light">
-              Três cases entre {PROJECTS.length}: produtos com IA e automação
+              {featured.length} cases entre {projects.length}: produtos com IA e automação
               residencial com IoT.
             </p>
           </div>
