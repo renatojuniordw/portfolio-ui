@@ -4,7 +4,7 @@ import { PageLayout } from "@/components/layout/PageLayout";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ProjectsClient } from "@/components/ui/ProjectsClient";
-import { PROJECTS } from "@/lib/projects";
+import { getProjectsWithHubStatus } from "@/lib/projects";
 
 export const generateMetadata = () =>
   buildMetadata({
@@ -18,7 +18,8 @@ export const generateMetadata = () =>
     ],
   });
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getProjectsWithHubStatus();
   const breadcrumbs = [
     { name: "Home", item: "/" },
     { name: "Projetos", item: "/projetos" },
@@ -33,7 +34,7 @@ export default function ProjectsPage() {
         description={<>Uma seleção de trabalhos que unem código, design e impacto real no negócio — de <strong>IA aplicada com busca semântica local</strong> a <strong>interações web de alto desempenho</strong>.</>}
       />
 
-      <ProjectsClient projects={PROJECTS} />
+      <ProjectsClient projects={projects} />
     </PageLayout>
   );
 }

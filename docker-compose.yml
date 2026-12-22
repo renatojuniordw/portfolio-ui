@@ -18,6 +18,9 @@ services:
       - /app/.next/cache:uid=1001,gid=1001
     environment:
       - NODE_ENV=production
+      # URL do hub (cortex-unificando) acessível pelo container; vazio desativa o chat e o selo.
+      - HUB_API_URL=${HUB_API_URL:-}
+      - HUB_TIMEOUT_MS=${HUB_TIMEOUT_MS:-15000}
     networks:
       - portfolio-network
 

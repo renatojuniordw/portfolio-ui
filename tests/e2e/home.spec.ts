@@ -30,18 +30,16 @@ test.describe("home", () => {
     const hrefs = await cases.evaluateAll((links) => links.map((l) => l.getAttribute("href")));
     expect(hrefs).toEqual([
       "/projetos/unificando/radar",
-      "/projetos/unificando/med",
-      "/projetos/seu-barraco-esperto",
+      "/projetos/unificando/pdf",
+      "/projetos/unificando/automacao",
     ]);
     await expect(section.getByRole("link", { name: "Ver todos os projetos" })).toHaveAttribute(
       "href",
       "/projetos",
     );
 
-    // Imagens com proporção reservada e carregadas; fallback sem <img> quebrada.
-    const images = section.locator("img");
-    await expect(images).toHaveCount(2);
-    for (const img of await images.all()) {
+    // Os cards de destaque não usam imagem; se voltarem a usar, nenhuma pode estar quebrada.
+    for (const img of await section.locator("img").all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
     }

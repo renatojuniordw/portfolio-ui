@@ -8,6 +8,18 @@ import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd, organizationJsonLd } from "@/lib/structured-data";
 import { PROJECTS } from "@/lib/projects";
 import { SOCIALS } from "@/lib/constants";
+import { hubJson, isHubConfigured } from "@/lib/hub/client";
+import type { HubHealth } from "@/lib/hub/types";
+
+/** Selo opcional: qualquer falha do hub só esconde o selo, nunca quebra a página. */
+async function getHubHealth(): Promise<HubHealth | null> {
+  if (!isHubConfigured()) return null;
+  try {
+    return await hubJson<HubHealth>("/health", { next: { revalidate: 60 }, timeoutMs: 4_000 });
+  } catch {
+    return null;
+  }
+}
 
 export const generateMetadata = () =>
   buildMetadata({
@@ -27,7 +39,8 @@ export const generateMetadata = () =>
     ],
   });
 
-export default function UnificandoPage() {
+export default async function UnificandoPage() {
+  const health = await getHubHealth();
   const breadcrumbs = [
     { name: "Home", item: "/" },
     { name: "Unificando", item: "/unificando" },
@@ -58,6 +71,16 @@ export default function UnificandoPage() {
           independentes (freelas, tributos e produtos pontuais) ficam na página
           de projetos.
         </p>
+
+        {health && (
+          <p className="text-sm text-text-secondary">
+            <span aria-hidden="true">{health.status === "ok" ? "🟢" : "🟡"} </span>
+            Hub de conhecimento (IA do terminal):{" "}
+            {health.status === "ok" ? "operacional" : "degradado"}
+            {health.data?.embeddedChunks != null &&
+              ` · ${health.data.embeddedChunks} trechos indexados`}
+          </p>
+        )}
 
         <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center">
           <a
