@@ -3,22 +3,121 @@
 import * as React from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Check, Copy } from "lucide-react";
 import type { ChatSource } from "@/lib/hub/types";
-import { renderCitations } from "./TerminalPane";
+import { sourceLabel } from "./TerminalPane";
 
 interface ChatMarkdownProps {
   text: string;
   sources?: ChatSource[];
+  onCiteClick?: (n: number) => void;
 }
 
-function withCitations(children: React.ReactNode, sources?: ChatSource[]): React.ReactNode {
-  return React.Children.map(children, (child) =>
-    typeof child === "string" ? renderCitations(child, sources) : child,
+function CodeBlock({ children }: { children?: React.ReactNode }) {
+  const preRef = React.useRef<HTMLPreElement>(null);
+  const [copied, setCopied] = React.useState(false);
+
+  async function handleCopy() {
+    const code = preRef.current?.textContent?.trimEnd() ?? "";
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard indisponível no contexto atual.
+    }
+  }
+
+  return (
+    <div className="group relative my-2 first:mt-0 last:mb-0">
+      <button
+        type="button"
+        onClick={() => void handleCopy()}
+        aria-label={copied ? "Código copiado" : "Copiar código"}
+        title="Copiar código"
+        className="absolute top-2 right-2 flex h-7 items-center gap-1 rounded-md border border-border bg-bg/90 px-2 text-[0.7rem] font-medium text-text-secondary transition-colors hover:bg-surface-1 hover:text-text"
+      >
+        {copied ? (
+          <>
+            <Check className="h-3 w-3 text-success" strokeWidth={2} aria-hidden="true" />
+            <span className="text-success">Copiado</span>
+          </>
+        ) : (
+          <>
+            <Copy className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+            <span>Copiar</span>
+          </>
+        )}
+      </button>
+      <pre
+        ref={preRef}
+        className="overflow-x-auto rounded-lg border border-border bg-surface-2 px-3 pt-9 pb-3 font-mono text-xs leading-relaxed text-text"
+      >
+        {children}
+      </pre>
+    </div>
   );
 }
 
-function buildComponents(sources?: ChatSource[]): Components {
-  const cite = (children?: React.ReactNode) => withCitations(children, sources);
+function renderInteractiveCitations(
+  text: string,
+  sources: ChatSource[] = [],
+  onCiteClick?: (n: number) => void,
+): React.ReactNode[] {
+  return text.split(/((?:\[\d+\])+)/).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const nums = [...part.matchAll(/\d+/g)].map((m) => Number(m[0]));
+    const matched = nums
+      .map((n) => sources.find((s) => s.n === n))
+      .filter((s): s is ChatSource => Boolean(s));
+    const title = matched.map((s) => `[${s.n}] ${sourceLabel(s)}`).join("\n");
+
+    if (!onCiteClick) {
+      return (
+        <sup key={i} title={title || undefined} className="ml-0.5 text-[0.7em] font-semibold text-ia">
+          {nums.join(",")}
+        </sup>
+      );
+    }
+
+    return (
+      <sup key={i} title={title || undefined} className="ml-0.5 inline-flex items-center gap-0.5 align-super">
+        {nums.map((n, idx) => {
+          const src = sources.find((s) => s.n === n);
+          const label = src ? `Ver fonte ${n}: ${sourceLabel(src)}` : `Ver fonte ${n}`;
+          return (
+            <React.Fragment key={n}>
+              {idx > 0 && <span className="text-[0.7em] text-ia">,</span>}
+              <button
+                type="button"
+                onClick={() => onCiteClick(n)}
+                aria-label={label}
+                title={src ? `[${n}] ${sourceLabel(src)}` : undefined}
+                className="inline-flex h-4 min-w-4 items-center justify-center rounded bg-ia/12 px-1 font-mono text-[0.65rem] font-semibold text-ia transition-colors hover:bg-ia/25"
+              >
+                {n}
+              </button>
+            </React.Fragment>
+          );
+        })}
+      </sup>
+    );
+  });
+}
+
+function withCitations(
+  children: React.ReactNode,
+  sources?: ChatSource[],
+  onCiteClick?: (n: number) => void,
+): React.ReactNode {
+  return React.Children.map(children, (child) =>
+    typeof child === "string" ? renderInteractiveCitations(child, sources, onCiteClick) : child,
+  );
+}
+
+function buildComponents(sources?: ChatSource[], onCiteClick?: (n: number) => void): Components {
+  const cite = (children?: React.ReactNode) => withCitations(children, sources, onCiteClick);
 
   return {
     p: ({ children }) => <p className="my-2 leading-relaxed first:mt-0 last:mb-0">{cite(children)}</p>,
@@ -56,11 +155,7 @@ function buildComponents(sources?: ChatSource[]): Components {
         </a>
       );
     },
-    pre: ({ children }) => (
-      <pre className="my-2 overflow-x-auto rounded-lg border border-border bg-surface-2 p-2.5 font-mono text-xs leading-relaxed text-text first:mt-0 last:mb-0">
-        {children}
-      </pre>
-    ),
+    pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
     code: ({ className, children, ...props }) => {
       const isBlock = Boolean(className);
       if (isBlock) {
@@ -95,8 +190,8 @@ function buildComponents(sources?: ChatSource[]): Components {
   };
 }
 
-export const ChatMarkdown = React.memo(function ChatMarkdown({ text, sources }: ChatMarkdownProps) {
-  const components = React.useMemo(() => buildComponents(sources), [sources]);
+export const ChatMarkdown = React.memo(function ChatMarkdown({ text, sources, onCiteClick }: ChatMarkdownProps) {
+  const components = React.useMemo(() => buildComponents(sources, onCiteClick), [sources, onCiteClick]);
 
   return (
     <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>

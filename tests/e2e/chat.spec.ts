@@ -139,11 +139,11 @@ test.describe("chat no terminal (ask)", () => {
 
 const SSE_MARKDOWN =
   'event: sources\ndata: {"sources":[{"n":1,"path":"projetos.md","title":"Projetos","heading":"Projetos > Unificando"}]}\n\n' +
-  'event: token\ndata: {"t":"O **Unificando** usa `Next.js` e [documentação](https://example.com) [1].\\n\\n- Arquitetura modular\\n- Streaming SSE"}\n\n' +
+  'event: token\ndata: {"t":"O **Unificando** usa `Next.js` e [documentação](https://example.com) [1].\\n\\n```ts\\nconst ok = true;\\n```\\n\\n- Arquitetura modular\\n- Streaming SSE"}\n\n' +
   'event: done\ndata: {}\n\n';
 
 test.describe("ChatWidget (Tinho)", () => {
-  test("abre, envia sugestão, formata markdown, exibe fontes, aceita feedback e persiste na sessão sem axe violations", async ({
+  test("abre, envia sugestão, formata markdown, citações interativas, fontes navegáveis, feedback e sessão sem axe violations", async ({
     page,
   }) => {
     await page.route("**/api/chat", (route) =>
@@ -172,13 +172,13 @@ test.describe("ChatWidget (Tinho)", () => {
     const log = dialog.getByRole("log");
     await expect(log.locator("strong", { hasText: "Unificando" })).toBeVisible();
     await expect(log.locator("code", { hasText: "Next.js" })).toBeVisible();
+    await expect(log.getByRole("button", { name: "Copiar código" })).toBeVisible();
     await expect(log.locator("a", { hasText: "documentação" })).toHaveAttribute("rel", "noopener noreferrer");
-    await expect(log.locator("sup")).toHaveText("1");
 
-    // Fontes recolhidas e expansíveis.
-    await expect(log.getByText("Projetos › Unificando")).toBeHidden();
-    await log.getByText("Fontes (1)").click();
-    await expect(log.getByText("Projetos › Unificando")).toBeVisible();
+    // Clicar na citação [1] expande Fontes automaticamente e exibe link navegável.
+    await expect(log.getByRole("link", { name: /Projetos › Unificando/ })).toBeHidden();
+    await log.getByRole("button", { name: /Ver fonte 1/ }).click();
+    await expect(log.getByRole("link", { name: /Projetos › Unificando/ })).toHaveAttribute("href", "/projetos");
 
     // Feedback acessível com aria-pressed.
     const upBtn = dialog.getByRole("button", { name: "Resposta útil" });
@@ -197,6 +197,13 @@ test.describe("ChatWidget (Tinho)", () => {
     await page.reload();
     await page.getByRole("button", { name: "Abrir assistente de IA" }).click();
     await expect(page.getByRole("dialog", { name: "Tinho" }).getByRole("log")).toContainText("Unificando");
+  });
+
+  test("adapta sugestões ao contexto da página (/blog)", async ({ page }) => {
+    await page.goto("/blog");
+    await page.getByRole("button", { name: "Abrir assistente de IA" }).click();
+    const dialog = page.getByRole("dialog", { name: "Tinho" });
+    await expect(dialog.getByRole("button", { name: /IA aplicada à engenharia/i })).toBeVisible();
   });
 
   test("erro permite tentar novamente e limpar conversa", async ({ page }) => {

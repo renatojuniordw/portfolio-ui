@@ -1,11 +1,14 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   ArrowDown,
   ArrowUp,
+  ArrowUpRight,
   BookOpen,
   Check,
   ChevronDown,
@@ -40,15 +43,84 @@ const STORAGE_KEY = "tinho-chat-v1";
 const MAX_STORED_MESSAGES = 40;
 const CHAR_COUNTER_THRESHOLD = Math.floor(CHAT_LIMITS.message * 0.7);
 
-const SUGGESTED_PROMPTS = [
+const DEFAULT_PROMPTS = [
   "Quais são os principais projetos do Renato?",
   "Qual é a stack técnica e experiência dele?",
   "Como funciona a arquitetura do Unificando?",
   "Quais artigos recentes ele escreveu?",
-] as const;
+];
+
+const STATIC_SOURCE_ROUTES: Record<string, string> = {
+  "projetos.md": "/projetos",
+  "sobre.md": "/#sobre",
+  "perfil.md": "/#sobre",
+  "profile.md": "/#sobre",
+  "experiencia.md": "/experiencia",
+  "contato.md": "/contato",
+  "blog.md": "/blog",
+};
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
 function createId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function getSuggestedPrompts(pathname: string | null): string[] {
+  if (!pathname) return DEFAULT_PROMPTS;
+  if (/^\/blog\/[^/]+/.test(pathname)) {
+    return [
+      "Resuma os principais pontos deste artigo",
+      "Quais decisões técnicas o Renato destacou aqui?",
+      "Quais outros artigos parecidos ele escreveu?",
+      "Qual é a stack técnica principal do Renato?",
+    ];
+  }
+  if (pathname.startsWith("/blog")) {
+    return [
+      "Quais artigos recentes o Renato escreveu?",
+      "O que ele escreve sobre IA aplicada à engenharia?",
+      "Quais são os principais projetos do Renato?",
+      "Qual é a experiência profissional dele?",
+    ];
+  }
+  if (/^\/projetos\/[^/]+/.test(pathname)) {
+    return [
+      "Explique a arquitetura deste projeto",
+      "Quais problemas este projeto resolve?",
+      "Quais outros projetos do ecossistema Unificando existem?",
+      "Qual é a stack técnica do Renato?",
+    ];
+  }
+  if (pathname.startsWith("/projetos")) {
+    return [
+      "Quais são os principais projetos do Renato?",
+      "Como funciona o ecossistema Unificando?",
+      "Qual projeto melhor demonstra uso de IA em produção?",
+      "Qual é a experiência profissional dele?",
+    ];
+  }
+  if (pathname.startsWith("/experiencia") || pathname.startsWith("/curriculo")) {
+    return [
+      "Resuma a trajetória profissional do Renato",
+      "Qual é a stack técnica principal dele?",
+      "Quais são os principais projetos que ele construiu?",
+      "Como entrar em contato com o Renato?",
+    ];
+  }
+  return DEFAULT_PROMPTS;
+}
+
+/** Resolve o caminho de uma fonte do hub para uma rota pública do site quando possível. */
+function sourceHref(source: ChatSource): string | null {
+  const normalized = source.path.replace(/^\/+/, "");
+  const blogMatch = normalized.match(/(?:^|\/)content\/blog\/([^/]+)\.md$/i);
+  if (blogMatch) return `/blog/${blogMatch[1]}`;
+  const projectMatch = normalized.match(/(?:^|\/)projetos\/([^/]+)\.md$/i);
+  if (projectMatch) return `/projetos/${projectMatch[1]}`;
+  const file = normalized.split("/").pop()?.toLowerCase() ?? "";
+  return STATIC_SOURCE_ROUTES[file] ?? null;
 }
 
 function errorText(e: unknown): string {
@@ -113,6 +185,7 @@ function useIsMobileViewport(): boolean {
 }
 
 export function ChatWidget() {
+  const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
   const [messages, setMessages] = React.useState<Message[]>(loadStoredMessages);
   const [value, setValue] = React.useState("");
@@ -120,8 +193,11 @@ export function ChatWidget() {
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
   const [announcement, setAnnouncement] = React.useState("");
   const [showScrollBottom, setShowScrollBottom] = React.useState(false);
+  const [expandedSources, setExpandedSources] = React.useState<Record<string, boolean>>({});
+  const [highlightedSource, setHighlightedSource] = React.useState<{ messageId: string; n: number } | null>(null);
 
   const abortRef = React.useRef<AbortController | null>(null);
+  const dialogRef = React.useRef<HTMLElement>(null);
   const logRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
@@ -130,6 +206,7 @@ export function ChatWidget() {
 
   const reduceMotion = useReducedMotion();
   const isMobile = useIsMobileViewport();
+  const suggestedPrompts = React.useMemo(() => getSuggestedPrompts(pathname), [pathname]);
 
   const announce = React.useCallback((text: string) => {
     setAnnouncement("");
@@ -144,7 +221,7 @@ export function ChatWidget() {
     if (!busy) saveStoredMessages(messages);
   }, [messages, busy]);
 
-  // Gestão de foco ao abrir/fechar e trava de scroll no mobile sheet.
+  // Gestão de foco ao abrir/fechar.
   React.useEffect(() => {
     if (open) {
       wasOpenRef.current = true;
@@ -157,19 +234,41 @@ export function ChatWidget() {
     }
   }, [open]);
 
-  // Fecha com Escape mesmo se o foco momentaneamente estiver fora do diálogo.
+  // Fecha com Escape mesmo se o foco momentaneamente estiver fora do diálogo,
+  // e aplica focus trap (Tab / Shift+Tab) quando aberto como modal no mobile.
   React.useEffect(() => {
     if (!open) return;
-    function handleEscape(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
-      if (document.querySelector("dialog[open]")) return;
-      e.preventDefault();
-      setOpen(false);
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        if (document.querySelector("dialog[open]")) return;
+        e.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (e.key === "Tab" && isMobile && dialogRef.current) {
+        const focusables = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
+          (el) => el.offsetParent !== null,
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (e.shiftKey) {
+          if (!active || active === first || !dialogRef.current.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !dialogRef.current.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     }
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [open]);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open, isMobile]);
 
+  // Trava scroll de fundo no mobile sheet.
   React.useEffect(() => {
     if (!open || !isMobile) return;
     const prevOverflow = document.body.style.overflow;
@@ -214,6 +313,24 @@ export function ChatWidget() {
   const patchById = React.useCallback((id: string, patch: Partial<Message>) => {
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)));
   }, []);
+
+  const handleCitationClick = React.useCallback(
+    (messageId: string, n: number) => {
+      setExpandedSources((prev) => ({ ...prev, [messageId]: true }));
+      setHighlightedSource({ messageId, n });
+      announce(`Fonte ${n} destacada.`);
+      requestAnimationFrame(() => {
+        const target = document.getElementById(`tinho-source-${messageId}-${n}`);
+        target?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+      });
+      window.setTimeout(() => {
+        setHighlightedSource((current) =>
+          current?.messageId === messageId && current.n === n ? null : current,
+        );
+      }, 2400);
+    },
+    [announce, reduceMotion],
+  );
 
   async function ask(question: string) {
     const trimmed = question.trim();
@@ -304,6 +421,8 @@ export function ChatWidget() {
   function clearConversation() {
     if (busy) return;
     setMessages([]);
+    setExpandedSources({});
+    setHighlightedSource(null);
     setShowScrollBottom(false);
     shouldStickToBottomRef.current = true;
     saveStoredMessages([]);
@@ -335,7 +454,7 @@ export function ChatWidget() {
 
   return (
     <div className="print:hidden">
-      {/* Anúncios discretos para leitores de tela (cópia, feedback, limpeza). */}
+      {/* Anúncios discretos para leitores de tela (cópia, feedback, limpeza, citação). */}
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}
       </div>
@@ -350,7 +469,7 @@ export function ChatWidget() {
                 aria-hidden="true"
                 initial={reduceMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
+                exit={{ opacity: 0 }}
                 transition={{ duration: 0.18 }}
                 onClick={() => setOpen(false)}
                 className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] sm:hidden"
@@ -358,6 +477,7 @@ export function ChatWidget() {
             )}
 
             <motion.section
+              ref={dialogRef}
               key="tinho-dialog"
               id="tinho-chat-dialog"
               role="dialog"
@@ -472,7 +592,7 @@ export function ChatWidget() {
                       <div className="space-y-2">
                         <p className="text-xs font-medium text-muted">Sugestões para começar</p>
                         <div className="flex flex-col gap-1.5">
-                          {SUGGESTED_PROMPTS.map((prompt) => (
+                          {suggestedPrompts.map((prompt) => (
                             <button
                               key={prompt}
                               type="button"
@@ -495,6 +615,7 @@ export function ChatWidget() {
                       const isLast = index === messages.length - 1;
                       const isStreamingThis = busy && isLast && m.role === "assistant";
                       const isThinking = isStreamingThis && !m.text;
+                      const isSourcesOpen = Boolean(expandedSources[m.id]);
 
                       return (
                         <article
@@ -540,13 +661,26 @@ export function ChatWidget() {
                                 )}
                               </div>
                             ) : (
-                              <ChatMarkdown text={m.text} sources={m.sources} />
+                              <ChatMarkdown
+                                text={m.text}
+                                sources={m.sources}
+                                onCiteClick={m.sources?.length ? (n) => handleCitationClick(m.id, n) : undefined}
+                              />
                             )}
                           </div>
 
                           {/* Fontes citadas */}
                           {m.sources && m.sources.length > 0 && !isStreamingThis && (
-                            <details className="group mt-1.5 max-w-[90%] rounded-lg border border-border/80 bg-surface-2/60 px-2.5 py-1.5 text-xs text-text-secondary">
+                            <details
+                              open={isSourcesOpen}
+                              onToggle={(e) => {
+                                const nextOpen = (e.currentTarget as HTMLDetailsElement).open;
+                                setExpandedSources((prev) =>
+                                  prev[m.id] === nextOpen ? prev : { ...prev, [m.id]: nextOpen },
+                                );
+                              }}
+                              className="group mt-1.5 max-w-[90%] rounded-lg border border-border/80 bg-surface-2/60 px-2.5 py-1.5 text-xs text-text-secondary"
+                            >
                               <summary className="flex cursor-pointer list-none items-center gap-1.5 font-medium text-ia select-none [&::-webkit-details-marker]:hidden">
                                 <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                                 <span>Fontes ({m.sources.length})</span>
@@ -557,14 +691,38 @@ export function ChatWidget() {
                                 />
                               </summary>
                               <ul className="mt-2 space-y-1 border-t border-border/70 pt-2">
-                                {m.sources.map((s) => (
-                                  <li key={s.n} className="flex items-baseline gap-2 leading-snug">
-                                    <span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded bg-ia/15 px-1 font-mono text-[0.65rem] font-semibold text-ia">
-                                      {s.n}
-                                    </span>
-                                    <span className="text-text-secondary">{sourceLabel(s)}</span>
-                                  </li>
-                                ))}
+                                {m.sources.map((s) => {
+                                  const href = sourceHref(s);
+                                  const isHighlighted =
+                                    highlightedSource?.messageId === m.id && highlightedSource.n === s.n;
+                                  return (
+                                    <li
+                                      key={s.n}
+                                      id={`tinho-source-${m.id}-${s.n}`}
+                                      className={`flex items-baseline gap-2 rounded-md px-1.5 py-1 leading-snug transition-colors ${
+                                        isHighlighted ? "bg-ia/12 text-text" : ""
+                                      }`}
+                                    >
+                                      <span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded bg-ia/15 px-1 font-mono text-[0.65rem] font-semibold text-ia">
+                                        {s.n}
+                                      </span>
+                                      {href ? (
+                                        <Link
+                                          href={href}
+                                          onClick={() => {
+                                            if (isMobile) setOpen(false);
+                                          }}
+                                          className="inline-flex items-center gap-1 text-text underline decoration-border underline-offset-2 transition-colors hover:text-ia hover:decoration-ia"
+                                        >
+                                          <span>{sourceLabel(s)}</span>
+                                          <ArrowUpRight className="h-3 w-3 shrink-0 text-muted" strokeWidth={1.75} aria-hidden="true" />
+                                        </Link>
+                                      ) : (
+                                        <span className="text-text-secondary">{sourceLabel(s)}</span>
+                                      )}
+                                    </li>
+                                  );
+                                })}
                               </ul>
                             </details>
                           )}
@@ -719,14 +877,23 @@ export function ChatWidget() {
         )}
       </AnimatePresence>
 
-      {/* Botão flutuante (FAB) posicionado acima do botão do CommandPalette */}
+      {/* Botão flutuante (FAB) alinhado ao CommandPalette logo abaixo */}
       <div
-        className="fixed z-40 flex items-center justify-end"
+        className="fixed z-40 flex items-center gap-3"
         style={{
           right: "max(1.5rem, env(safe-area-inset-right))",
           bottom: "calc(max(1.5rem, env(safe-area-inset-bottom)) + 3.75rem)",
         }}
       >
+        {!open && (
+          <span
+            aria-hidden="true"
+            className="hidden rounded-lg border border-border bg-surface-2 px-2.5 py-1 text-xs text-text-secondary shadow-[var(--shadow-1)] lg:block"
+          >
+            Pergunte ao Tinho
+          </span>
+        )}
+
         <button
           ref={triggerRef}
           type="button"
