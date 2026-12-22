@@ -3,39 +3,20 @@
 import { memo, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import {
-  Home,
-  FolderOpen,
-  FileText,
-  PenLine,
-  Award,
-  FlaskConical,
-  Mail,
-  Menu,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight, Menu } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useActiveNavLink } from "@/hooks/useActiveNavLink";
 import { cn } from "@/lib/utils";
-import { DESKTOP_NAV_MIN_WIDTH, NAV_ROUTES, type NavHref } from "@/lib/navigation";
+import {
+  CONTACT_NAV_ROUTE,
+  DESKTOP_NAV_MIN_WIDTH,
+  DESKTOP_RAIL_ROUTES,
+  PRIMARY_NAV_ROUTES,
+  SECONDARY_NAV_ROUTES,
+} from "@/lib/navigation";
 
 const ROTAS_SEM_CHROME = ["/links"];
-
-const NAV_ICONS: Record<NavHref, LucideIcon> = {
-  "/": Home,
-  "/projetos": FolderOpen,
-  "/unificando": FlaskConical,
-  "/blog": PenLine,
-  "/curriculo": FileText,
-  "/certificacoes": Award,
-  "/contato": Mail,
-};
-
-const NAV_ITEMS = NAV_ROUTES.map((item) => ({
-  ...item,
-  icon: NAV_ICONS[item.href],
-}));
 
 function Logo() {
   return (
@@ -53,13 +34,13 @@ const Header = memo(function Header() {
   const [menuPathname, setMenuPathname] = useState(pathname);
   const { isActive } = useActiveNavLink();
 
-  // Fecha a gaveta quando a rota muda (inclusive voltar/avançar do navegador).
+  // Fecha o sheet quando a rota muda (inclusive voltar/avançar do navegador).
   if (menuPathname !== pathname) {
     setMenuPathname(pathname);
     setIsMenuOpen(false);
   }
 
-  // Fecha a gaveta ao chegar à largura em que a navegação desktop aparece,
+  // Fecha o sheet ao chegar à largura em que a navegação desktop aparece,
   // evitando um modal invisível bloqueando a página.
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -72,58 +53,79 @@ const Header = memo(function Header() {
     return () => query.removeEventListener("change", close);
   }, [isMenuOpen]);
 
+  const contactActive = isActive(CONTACT_NAV_ROUTE.href);
+
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between gap-6 px-6 md:px-10 py-2.5 bg-bg/90 backdrop-blur-md border-b border-border transition-colors duration-300">
-        <Link
-          href="/"
-          aria-label="Renato Bezerra — página inicial"
-          className="inline-flex min-h-11 items-center text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
-        >
-          <Logo />
-        </Link>
-
-        <div className="hidden lg:flex items-center gap-6">
-          <nav aria-label="Principal">
-            <ul className="flex items-center gap-6">
-              {NAV_ITEMS.map((item) => {
-                const active = isActive(item.href);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "inline-flex min-h-11 items-center border-b-2 text-sm font-medium transition-colors hover:text-text",
-                        active
-                          ? "border-text text-text font-semibold"
-                          : "border-transparent text-text-secondary",
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
-          <ThemeToggle size={18} />
-        </div>
-
-        <div className="flex lg:hidden items-center gap-2">
-          <ThemeToggle size={20} />
-          <button
-            type="button"
-            onClick={() => setIsMenuOpen(true)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-text transition-colors hover:bg-surface-1"
-            aria-label="Abrir menu"
-            aria-expanded={isMenuOpen}
-            aria-controls="mobile-nav"
-            aria-haspopup="dialog"
+      <header className="site-header fixed top-0 left-0 right-0 z-50 border-b border-border/80 bg-bg/85 backdrop-blur-md transition-colors duration-300">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-2.5 md:px-8">
+          <Link
+            href="/"
+            aria-label="Renato Bezerra — página inicial"
+            className="inline-flex min-h-11 shrink-0 items-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
           >
-            <Menu size={24} aria-hidden="true" />
-          </button>
+            <Logo />
+          </Link>
+
+          <div className="hidden lg:flex flex-1 items-center justify-end gap-3">
+            <nav
+              aria-label="Principal"
+              className="flex flex-1 items-center justify-between gap-4"
+            >
+              <ul className="mx-auto flex items-center gap-0.5 rounded-full border border-border bg-surface-1/80 p-1">
+                {DESKTOP_RAIL_ROUTES.map((item) => {
+                  const active = isActive(item.href);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "inline-flex min-h-9 items-center rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-200",
+                          active
+                            ? "bg-bg text-text font-semibold shadow-soft-1 ring-1 ring-border/70"
+                            : "text-text-secondary hover:bg-bg/60 hover:text-text",
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <Link
+                href={CONTACT_NAV_ROUTE.href}
+                aria-current={contactActive ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.98]",
+                  contactActive
+                    ? "bg-tech text-on-accent font-semibold ring-2 ring-tech/30 ring-offset-2 ring-offset-bg"
+                    : "bg-text text-bg hover:opacity-90",
+                )}
+              >
+                {CONTACT_NAV_ROUTE.label}
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            </nav>
+
+            <ThemeToggle size={18} />
+          </div>
+
+          <div className="flex lg:hidden items-center gap-2">
+            <ThemeToggle size={19} />
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen(true)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface-1/80 text-text transition-colors hover:bg-surface-2 active:scale-[0.97]"
+              aria-label="Abrir menu"
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-nav"
+              aria-haspopup="dialog"
+            >
+              <Menu size={20} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -131,22 +133,32 @@ const Header = memo(function Header() {
         id="mobile-nav"
         open={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
+        sheetHandle
         title={
-          <>
-            <span aria-hidden="true" className="text-xl font-bold tracking-tighter">
+          <span className="flex items-center gap-2.5">
+            <span aria-hidden="true" className="font-display text-xl font-bold tracking-tighter">
               RB<span className="text-tech">.</span>
             </span>
+            <span
+              aria-hidden="true"
+              className="text-xs font-medium uppercase tracking-widest text-muted"
+            >
+              Navegação
+            </span>
             <span className="sr-only">Menu de navegação</span>
-          </>
+          </span>
         }
         closeLabel="Fechar menu"
-        headerClassName="px-6 py-3"
-        className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-xs border-0 border-l border-border bg-bg shadow-2xl open:flex flex-col"
-        style={{ "--dialog-from": "translateX(100%)" } as React.CSSProperties}
+        headerClassName="px-5 py-2.5 border-border/80"
+        className="m-0 mt-auto w-full max-w-none max-h-[88dvh] rounded-t-3xl border-0 border-t border-border bg-bg shadow-soft-2 open:flex flex-col sm:mx-auto sm:mb-4 sm:max-w-lg sm:rounded-3xl sm:border"
+        style={{ "--dialog-from": "translateY(100%)" } as React.CSSProperties}
       >
-        <nav aria-label="Principal (menu)" className="flex-1 overflow-y-auto p-6">
-          <ul className="flex flex-col gap-2">
-            {NAV_ITEMS.map((item) => {
+        <nav
+          aria-label="Principal (menu)"
+          className="flex-1 overflow-y-auto px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        >
+          <ul className="flex flex-col gap-1">
+            {PRIMARY_NAV_ROUTES.map((item, index) => {
               const active = isActive(item.href);
               return (
                 <li key={item.href}>
@@ -155,19 +167,91 @@ const Header = memo(function Header() {
                     onClick={() => setIsMenuOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex min-h-11 items-center gap-4 rounded-xl border-l-4 p-3 text-lg font-medium transition-colors hover:bg-surface-1",
+                      "flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 transition-colors duration-200",
                       active
-                        ? "border-text bg-surface-1 font-semibold text-text"
-                        : "border-transparent text-text-secondary",
+                        ? "bg-surface-1 font-semibold text-text"
+                        : "text-text-secondary hover:bg-surface-1/70 hover:text-text",
                     )}
                   >
-                    <item.icon size={20} aria-hidden="true" />
-                    {item.label}
+                    <span className="flex items-center gap-3.5">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "font-mono text-xs tabular-nums",
+                          active ? "text-tech" : "text-muted",
+                        )}
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="font-display text-lg tracking-tight">
+                        {item.label}
+                      </span>
+                    </span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="h-2 w-2 rounded-full bg-tech"
+                      />
+                    )}
                   </Link>
                 </li>
               );
             })}
           </ul>
+
+          <div className="mt-5 border-t border-border/80 pt-4">
+            <p
+              aria-hidden="true"
+              className="mb-2.5 px-1 text-[11px] font-medium uppercase tracking-widest text-muted"
+            >
+              Perfil
+            </p>
+            <ul className="grid grid-cols-2 gap-2.5">
+              {SECONDARY_NAV_ROUTES.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setIsMenuOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-12 items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm font-medium transition-colors duration-200",
+                        active
+                          ? "border-tech/40 bg-surface-1 font-semibold text-text"
+                          : "border-border bg-surface-1/50 text-text-secondary hover:bg-surface-1 hover:text-text",
+                      )}
+                    >
+                      <span>{item.label}</span>
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="h-2 w-2 shrink-0 rounded-full bg-tech"
+                        />
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div className="mt-4">
+            <Link
+              href={CONTACT_NAV_ROUTE.href}
+              onClick={() => setIsMenuOpen(false)}
+              aria-current={contactActive ? "page" : undefined}
+              className={cn(
+                "flex min-h-12 w-full items-center justify-between rounded-2xl px-5 py-3.5 text-base font-medium transition-all duration-200 active:scale-[0.99]",
+                contactActive
+                  ? "bg-tech text-on-accent font-semibold"
+                  : "bg-text text-bg hover:opacity-90",
+              )}
+            >
+              <span>{CONTACT_NAV_ROUTE.label}</span>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
         </nav>
       </ModalDialog>
     </>

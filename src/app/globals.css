@@ -302,6 +302,17 @@ dialog.modal[open]::backdrop {
   animation: backdrop-in 200ms ease-out;
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background-color: var(--bg);
+    backdrop-filter: none;
+  }
+  dialog.modal::backdrop {
+    background: rgb(0 0 0 / 0.72);
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fx-rise,
   .split-char,

@@ -1,14 +1,20 @@
 export const NAV_ROUTES = [
-  { label: "Início", href: "/" },
-  { label: "Projetos", href: "/projetos" },
-  { label: "Unificando", href: "/unificando" },
-  { label: "Blog", href: "/blog" },
-  { label: "Currículo", href: "/curriculo" },
-  { label: "Certificações", href: "/certificacoes" },
-  { label: "Contato", href: "/contato" },
+  { label: "Início", href: "/", group: "primary" },
+  { label: "Projetos", href: "/projetos", group: "primary" },
+  { label: "Unificando", href: "/unificando", group: "primary" },
+  { label: "Blog", href: "/blog", group: "primary" },
+  { label: "Currículo", href: "/curriculo", group: "secondary" },
+  { label: "Certificações", href: "/certificacoes", group: "secondary" },
+  { label: "Contato", href: "/contato", group: "cta" },
 ] as const;
 
-export type NavHref = (typeof NAV_ROUTES)[number]["href"];
+export type NavRoute = (typeof NAV_ROUTES)[number];
+export type NavHref = NavRoute["href"];
+
+export const DESKTOP_RAIL_ROUTES = NAV_ROUTES.filter((r) => r.group !== "cta");
+export const PRIMARY_NAV_ROUTES = NAV_ROUTES.filter((r) => r.group === "primary");
+export const SECONDARY_NAV_ROUTES = NAV_ROUTES.filter((r) => r.group === "secondary");
+export const CONTACT_NAV_ROUTE = NAV_ROUTES.find((r) => r.group === "cta")!;
 
 /** Largura (px) a partir da qual todos os links cabem no cabeçalho. */
 export const DESKTOP_NAV_MIN_WIDTH = 1024;

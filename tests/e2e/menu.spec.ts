@@ -49,9 +49,16 @@ test.describe("menu mobile", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Abrir menu" }).click();
     const dialog = page.getByRole("dialog", { name: "Menu de navegação" });
-    await dialog.getByRole("navigation").click({ position: { x: 10, y: 400 } });
+    const nav = dialog.getByRole("navigation");
+    const navBox = await nav.boundingBox();
+    expect(navBox).not.toBeNull();
+    await nav.click({ position: { x: 8, y: 8 } });
     await expect(dialog).toBeVisible();
-    await page.mouse.click(20, 400);
+
+    const dialogBox = await dialog.boundingBox();
+    expect(dialogBox).not.toBeNull();
+    expect(dialogBox!.y).toBeGreaterThan(20);
+    await page.mouse.click(dialogBox!.x + dialogBox!.width / 2, dialogBox!.y / 2);
     await expect(dialog).toBeHidden();
   });
 
