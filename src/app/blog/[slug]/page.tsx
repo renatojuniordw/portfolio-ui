@@ -12,7 +12,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { SOCIALS, PROFILE } from "@/lib/constants";
-import { getAllPosts, getPostBySlug, getPostBySlugWithHub, getRelatedPosts } from "@/lib/blog";
+import { getHubTldr } from "@/lib/hub/data";
+import { getPostBySlugWithHub, getPostSummariesWithHub, getRelatedPosts } from "@/lib/blog";
 import { formatPostDate, isIsoDate } from "@/lib/dates";
 import { TOC_MIN_HEADINGS, extractHeadings, remarkHeadingIds } from "@/lib/markdown-headings";
 import { articleJsonLd } from "@/lib/structured-data";
@@ -22,17 +23,19 @@ type BlogPostPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+export async function generateStaticParams() {
+  return (await getPostSummariesWithHub()).map((post) => ({ slug: post.slug }));
 }
 
-export const dynamicParams = false;
+// Post novo no cortex ganha página sob demanda, sem novo deploy; o conteúdo revalida a cada 5 min.
+export const dynamicParams = true;
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlugWithHub(slug);
 
   if (!post) {
     return buildMetadata({ title: "Post não encontrado", noIndex: true });
@@ -100,8 +103,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
-  const related = getRelatedPosts(slug);
+  const related = getRelatedPosts(slug, 2, await getPostSummariesWithHub());
   const headings = extractHeadings(post.content);
+  const tldr = (await getHubTldr(slug))?.split("\n").map((l) => l.replace(/^[-*•]\s*/, "").trim()).filter(Boolean) ?? [];
 
   const breadcrumbs = [
     { name: "Home", item: "/" },
@@ -182,6 +186,17 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               ))}
             </div>
           </header>
+
+          {tldr.length > 0 && (
+            <aside aria-label="Resumo do artigo" className="mb-10 rounded-xl border border-border bg-surface-1 p-5">
+              <p className="mb-2 text-sm font-semibold text-ia">Resumo rápido (gerado por IA)</p>
+              <ul className="list-disc space-y-1 pl-5 text-text-secondary">
+                {tldr.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </aside>
+          )}
 
           {headings.length >= TOC_MIN_HEADINGS && <TableOfContents headings={headings} />}
 

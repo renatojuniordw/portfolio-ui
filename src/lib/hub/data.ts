@@ -53,6 +53,15 @@ export const getHubPost = (slug: string) =>
     hubJson(`/api/v1/posts/${encodeURIComponent(slug)}`, { next: { revalidate: REVALIDATE } }),
   );
 
+/** 3 tópicos do post, gerados pelo hub (1ª chamada gera; as seguintes vêm do cache dele). */
+export const getHubTldr = (slug: string) =>
+  safe<string | null>(null, async () => {
+    const { tldr } = await hubJson<{ tldr: string }>(`/api/v1/posts/${encodeURIComponent(slug)}/tldr`, {
+      next: { revalidate: REVALIDATE },
+    });
+    return tldr;
+  });
+
 // --- Admin: a chave nunca sai do servidor e nada aqui é cacheado. ---
 
 function adminInit() {

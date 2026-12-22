@@ -3,7 +3,7 @@
 import * as React from "react";
 import { PROFILE, SOCIALS } from "@/lib/constants";
 import { NAV_ROUTES } from "@/lib/navigation";
-import { CHAT_LIMITS, type ChatSource, type ChatTurn } from "@/lib/hub/types";
+import { CHAT_LIMITS, type ChatSource, type ChatTurn, type SearchResult } from "@/lib/hub/types";
 import { ChatRequestError, sendChatFeedback, streamChat } from "@/lib/chat/stream";
 
 interface TerminalPaneProps {
@@ -23,22 +23,24 @@ interface TerminalLine {
   id?: number;
   /** Fontes citadas na resposta; exibidas recolhidas, sob demanda. */
   sources?: ChatSource[];
+  /** Resultados de `search`: links para as páginas do site. */
+  links?: { label: string; href: string }[];
 }
 
 /** Só as fontes que a resposta realmente cita ([n]); os demais trechos recuperados ficam de fora. */
-function citedSources(text: string, sources: ChatSource[]): ChatSource[] {
+export function citedSources(text: string, sources: ChatSource[]): ChatSource[] {
   const cited = new Set([...text.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])));
   return sources.filter((s) => cited.has(s.n));
 }
 
 /** O heading vem como "Título > Seção > Subseção": mostra só o último nível, sem repetir o título. */
-function sourceLabel(s: ChatSource): string {
+export function sourceLabel(s: ChatSource): string {
   const last = s.heading?.split(">").pop()?.trim();
   return last && last !== s.title ? `${s.title} › ${last}` : s.title;
 }
 
 /** Troca marcadores "[1][3]" por um número sobrescrito "1,3"; o title mostra a fonte. */
-function renderCitations(text: string, sources: ChatSource[] = []): React.ReactNode[] {
+export function renderCitations(text: string, sources: ChatSource[] = []): React.ReactNode[] {
   return text.split(/((?:\[\d+\])+)/).map((part, i) => {
     if (i % 2 === 0) return part;
     const nums = [...part.matchAll(/\d+/g)].map((m) => Number(m[0]));
@@ -82,6 +84,7 @@ const HELP_TEXT = [
   "  help                mostra esta lista",
   `  cd <rota>           navega (${Object.keys(ROUTE_ALIASES).join(", ")})`,
   "  theme [light|dark]  alterna ou define o tema",
+  "  search <termo>      busca semântica em posts e projetos",
   "  ask                 entra no modo IA (exit ou Esc para sair)",
   "  ask <pergunta>      pergunta à IA sobre mim e meus projetos",
   "  up | down           avalia a última resposta da IA",
@@ -163,6 +166,36 @@ export function TerminalPane({
     }
   }
 
+  async function runSearch(term: string) {
+    const id = ++lineId.current;
+    setLines((prev) => [...prev, { type: "output", text: "buscando…", id }]);
+    setBusy(true);
+    try {
+      // Posts do blog e projetos da vitrine são escopos diferentes no hub: busca os dois.
+      const [posts, projects] = await Promise.all(
+        ["&kind=blog-post", ""].map(async (kind) => {
+          const res = await fetch(`/api/search?q=${encodeURIComponent(term)}${kind}`);
+          if (!res.ok) throw new Error(String(res.status));
+          return ((await res.json()) as { data?: SearchResult[] }).data ?? [];
+        }),
+      );
+      const seen = new Set<string>();
+      const links = [...posts.slice(0, 4), ...projects.slice(0, 4)]
+        .filter((r) => !seen.has(r.href) && seen.add(r.href))
+        .map((r) => ({ label: r.title, href: r.href }));
+      updateLine(
+        id,
+        links.length
+          ? { text: `${links.length} resultado(s) para "${term}":`, links }
+          : { text: `nada encontrado para "${term}".` },
+      );
+    } catch {
+      updateLine(id, { type: "error", text: "search: busca indisponível no momento." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function runFeedback(rating: 1 | -1) {
     const trace = lastTrace.current;
     const id = ++lineId.current;
@@ -240,6 +273,16 @@ export function TerminalPane({
         }
         toggleTheme();
         return [{ type: "output", text: "tema alternado" }];
+      }
+
+      case "search":
+      case "busca": {
+        const term = args.join(" ");
+        if (!term) return [{ type: "error", text: "search: informe um termo. Ex.: search chatbot" }];
+        if (term.length > 200) return [{ type: "error", text: "search: termo longo demais (máx. 200 caracteres)." }];
+        if (busy) return [{ type: "error", text: "aguarde a operação atual." }];
+        void runSearch(term);
+        return [];
       }
 
       case "ask": {
@@ -374,6 +417,24 @@ export function TerminalPane({
                 <pre className="whitespace-pre-wrap font-mono">
                   {line.id ? renderCitations(line.text, line.sources) : line.text}
                 </pre>
+                {line.links && (
+                  <ul className="mt-1 space-y-0.5 pl-4">
+                    {line.links.map((l) => (
+                      <li key={l.href}>
+                        <a
+                          href={l.href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(l.href);
+                          }}
+                          className="text-ia underline"
+                        >
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {line.sources && line.sources.length > 0 && (
                   <details className="mt-2 text-xs">
                     <summary className="cursor-pointer select-none text-ia">

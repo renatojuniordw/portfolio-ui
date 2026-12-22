@@ -1,5 +1,6 @@
 import { HubError, hubJson } from "@/lib/hub/client";
 import type { HubSearchHit, SearchResult } from "@/lib/hub/types";
+import { HUB_SLUG, PROJECTS } from "@/lib/projects";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,13 +18,21 @@ function blogSlug(hit: HubSearchHit): string | null {
   return hit.path.split("/").pop()?.replace(/\.md$/, "") ?? null;
 }
 
+/** Página pública do resultado: post do blog ou case do projeto. Sem página → o hit não é exibido. */
+function hrefFor(hit: HubSearchHit, slug: string | null): string | null {
+  if (slug) return `/blog/${slug}`;
+  return PROJECTS.find((p) => (HUB_SLUG[p.id] ?? p.id) === hit.projectSlug)?.link ?? null;
+}
+
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const q = params.get("q")?.trim() ?? "";
   if (!q || q.length > Q_MAX) return fail(400, "VALIDATION_ERROR", "Busca inválida.");
 
   const query = new URLSearchParams({ q, pageSize: "20" });
+  // Nunca busca fora do que é público: posts publicados ou projetos da superfície "portfolio".
   if (params.get("kind") === "blog-post") query.set("contentKind", "blog-post");
+  else query.set("surface", "portfolio");
 
   // O rate limit do hub é por IP: repassa o do visitante.
   const headers: Record<string, string> = {};
@@ -40,9 +49,13 @@ export async function GET(req: Request) {
     for (const hit of hits) {
       if (seen.has(hit.path)) continue; // hits vêm por trecho; fica o melhor de cada documento
       seen.add(hit.path);
+      const slug = blogSlug(hit);
+      const href = hrefFor(hit, slug);
+      if (!href) continue;
       results.push({
         path: hit.path,
-        slug: blogSlug(hit),
+        slug,
+        href,
         title: hit.title,
         heading: hit.heading,
         snippet: hit.content.slice(0, SNIPPET_CHARS),

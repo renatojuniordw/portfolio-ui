@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { SOCIALS } from "@/lib/constants";
 import { PROJECTS } from "@/lib/projects";
-import { getPostSummaries } from "@/lib/blog";
+import { getPostSummariesWithHub } from "@/lib/blog";
 import { isIsoDate } from "@/lib/dates";
 
 /**
@@ -9,7 +9,7 @@ import { isIsoDate } from "@/lib/dates";
  * artigo). Páginas e cases sem data registrada omitem o campo em vez de
  * receber a data do build. /links (noindex) fica fora de propósito.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SOCIALS.personal.site;
 
   const staticRoutes: { path: string; priority: number; changeFreq: "daily" | "weekly" | "monthly" }[] = [
@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/projetos", priority: 0.9, changeFreq: "weekly" },
     { path: "/unificando", priority: 0.8, changeFreq: "monthly" },
     { path: "/blog", priority: 0.9, changeFreq: "weekly" },
+    { path: "/mcp", priority: 0.6, changeFreq: "monthly" },
     { path: "/curriculo", priority: 0.7, changeFreq: "monthly" },
     { path: "/certificacoes", priority: 0.7, changeFreq: "monthly" },
     { path: "/contato", priority: 0.5, changeFreq: "monthly" },
@@ -28,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: r.changeFreq,
       priority: r.priority,
     })),
-    ...getPostSummaries().map((post) => ({
+    ...(await getPostSummariesWithHub()).map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,
       ...(isIsoDate(post.date) ? { lastModified: post.date } : {}),
       changeFrequency: "monthly" as const,

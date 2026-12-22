@@ -21,6 +21,8 @@ services:
       # URL do hub (cortex-unificando) acessível pelo container; vazio desativa o chat e o selo.
       - HUB_API_URL=${HUB_API_URL:-}
       - HUB_TIMEOUT_MS=${HUB_TIMEOUT_MS:-15000}
+      # Habilita /admin (Basic Auth com esta chave) e as métricas do hub. Vazia: /admin responde 404.
+      - ADMIN_API_KEY=${ADMIN_API_KEY:-}
     networks:
       - portfolio-network
 

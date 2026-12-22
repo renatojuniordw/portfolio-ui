@@ -11,6 +11,7 @@ import Script from "next/script";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { EasterEgg } from "@/components/fx/EasterEgg";
 import { CommandPaletteLoader } from "@/components/ui/CommandPaletteLoader";
+import { ChatWidgetLoader } from "@/components/ui/ChatWidgetLoader";
 import { MotionProvider } from "@/components/fx/MotionProvider";
 
 const inter = Inter({
@@ -92,6 +93,7 @@ export default function RootLayout({
             <EasterEgg />
             <LayoutWrapper>{children}</LayoutWrapper>
             <CommandPaletteLoader />
+            <ChatWidgetLoader />
           </MotionProvider>
         </ThemeProvider>
       </body>

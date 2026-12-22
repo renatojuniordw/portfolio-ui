@@ -112,38 +112,38 @@ export function getRelatedPosts(
 }
 
 /**
- * Fonte do conteúdo: arquivos locais definem QUAIS posts existem (rotas estáticas);
- * o cortex, quando responde, refina título, resumo, tags e data. Hub fora → só o local.
+ * Fonte do conteúdo: o cortex manda (quais posts existem, ordem e metadados). Os arquivos locais
+ * são o fallback quando o hub está fora do ar ou ainda sem posts, e completam o que o hub não traz.
  */
 export async function getPostSummariesWithHub(): Promise<BlogPostSummary[]> {
-  const local = getPostSummaries();
-  const bySlug = new Map((await getHubPosts()).map((p) => [p.slug, p]));
-  return local.map((post) => {
-    const hub = bySlug.get(post.slug);
-    if (!hub) return post;
+  const hubPosts = await getHubPosts();
+  if (hubPosts.length === 0) return getPostSummaries();
+  const local = new Map(getPostSummaries().map((p) => [p.slug, p]));
+  return hubPosts.map((hub) => {
+    const l = local.get(hub.slug);
     return {
-      ...post,
-      title: hub.title || post.title,
-      description: hub.summary || post.description,
-      tags: hub.tags.length > 0 ? hub.tags : post.tags,
-      date: hub.date?.slice(0, 10) || post.date,
+      slug: hub.slug,
+      title: hub.title || l?.title || hub.slug,
+      description: hub.summary || l?.description || "",
+      date: hub.date?.slice(0, 10) || l?.date || "",
+      tags: hub.tags.length > 0 ? hub.tags : (l?.tags ?? []),
+      readingTime: hub.readingTime || l?.readingTime || estimateReadingTime(hub.summary),
     };
   });
 }
 
-/** Post local com o corpo e o tempo de leitura do cortex, se vierem preenchidos. */
+/** Post do cortex (corpo e metadados); sem resposta do hub, o arquivo local. */
 export async function getPostBySlugWithHub(slug: string): Promise<BlogPost | null> {
   const local = getPostBySlug(slug);
-  if (!local) return null;
   const hub = await getHubPost(slug);
   if (!hub) return local;
   return {
-    ...local,
-    title: hub.title || local.title,
-    description: hub.summary || local.description,
-    tags: hub.tags.length > 0 ? hub.tags : local.tags,
-    date: hub.date?.slice(0, 10) || local.date,
-    content: hub.content.trim() ? hub.content : local.content,
-    readingTime: hub.readingTime || local.readingTime,
+    slug,
+    title: hub.title || local?.title || slug,
+    description: hub.summary || local?.description || "",
+    date: hub.date?.slice(0, 10) || local?.date || "",
+    tags: hub.tags.length > 0 ? hub.tags : (local?.tags ?? []),
+    content: hub.content.trim() ? hub.content : (local?.content ?? ""),
+    readingTime: hub.readingTime || local?.readingTime || estimateReadingTime(hub.content),
   };
 }

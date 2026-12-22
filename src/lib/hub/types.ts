@@ -57,11 +57,11 @@ export interface HubPost {
   summary: string;
   date: string | null;
   tags: string[];
+  readingTime: string | null;
 }
 
 export interface HubPostDetail extends HubPost {
   content: string;
-  readingTime: string | null;
 }
 
 export interface HubProjectSummary {
@@ -84,6 +84,8 @@ export interface SearchResult {
   path: string;
   /** Preenchido só para posts do blog. */
   slug: string | null;
+  /** Página do site para abrir o resultado. */
+  href: string;
   title: string;
   heading: string | null;
   snippet: string;
