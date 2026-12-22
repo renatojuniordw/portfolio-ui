@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
-import { getPostSummaries } from "@/lib/blog";
+import { getPostSummariesWithHub } from "@/lib/blog";
 
 export const generateMetadata = () =>
   buildMetadata({
@@ -19,8 +19,8 @@ export const generateMetadata = () =>
     ],
   });
 
-export default function BlogPage() {
-  const posts = getPostSummaries();
+export default async function BlogPage() {
+  const posts = await getPostSummariesWithHub();
 
   const breadcrumbs = [
     { name: "Home", item: "/" },

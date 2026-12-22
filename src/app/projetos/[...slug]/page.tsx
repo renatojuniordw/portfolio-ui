@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
 import { PROJECT_CASES, getProjectCaseByPath } from "@/lib/project-cases";
 import { ProjectTemplate } from "@/components/layout/ProjectTemplate";
+import { ProjectHubInsights } from "@/components/projects/ProjectHubInsights";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string[] }>;
@@ -49,5 +50,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = resolveProject(slug);
 
-  return <ProjectTemplate project={project} />;
+  return (
+    <>
+      <ProjectTemplate project={project} />
+      <ProjectHubInsights projectId={project.id} />
+    </>
+  );
 }

@@ -3,6 +3,7 @@ import path from "path";
 import matter from "gray-matter";
 import type { BlogPost, BlogPostSummary } from "@/types/blog";
 import { normalizeText } from "./search";
+import { getHubPost, getHubPosts } from "./hub/data";
 
 const BLOG_DIR = path.join(process.cwd(), "src/content/blog");
 
@@ -108,4 +109,41 @@ export function getRelatedPosts(
     (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
   );
   return { kind: "recent", posts: recent.slice(0, count) };
+}
+
+/**
+ * Fonte do conteúdo: arquivos locais definem QUAIS posts existem (rotas estáticas);
+ * o cortex, quando responde, refina título, resumo, tags e data. Hub fora → só o local.
+ */
+export async function getPostSummariesWithHub(): Promise<BlogPostSummary[]> {
+  const local = getPostSummaries();
+  const bySlug = new Map((await getHubPosts()).map((p) => [p.slug, p]));
+  return local.map((post) => {
+    const hub = bySlug.get(post.slug);
+    if (!hub) return post;
+    return {
+      ...post,
+      title: hub.title || post.title,
+      description: hub.summary || post.description,
+      tags: hub.tags.length > 0 ? hub.tags : post.tags,
+      date: hub.date?.slice(0, 10) || post.date,
+    };
+  });
+}
+
+/** Post local com o corpo e o tempo de leitura do cortex, se vierem preenchidos. */
+export async function getPostBySlugWithHub(slug: string): Promise<BlogPost | null> {
+  const local = getPostBySlug(slug);
+  if (!local) return null;
+  const hub = await getHubPost(slug);
+  if (!hub) return local;
+  return {
+    ...local,
+    title: hub.title || local.title,
+    description: hub.summary || local.description,
+    tags: hub.tags.length > 0 ? hub.tags : local.tags,
+    date: hub.date?.slice(0, 10) || local.date,
+    content: hub.content.trim() ? hub.content : local.content,
+    readingTime: hub.readingTime || local.readingTime,
+  };
 }

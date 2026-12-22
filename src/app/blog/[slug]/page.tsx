@@ -12,7 +12,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { SOCIALS, PROFILE } from "@/lib/constants";
-import { getAllPosts, getPostBySlug, getRelatedPosts } from "@/lib/blog";
+import { getAllPosts, getPostBySlug, getPostBySlugWithHub, getRelatedPosts } from "@/lib/blog";
 import { formatPostDate, isIsoDate } from "@/lib/dates";
 import { TOC_MIN_HEADINGS, extractHeadings, remarkHeadingIds } from "@/lib/markdown-headings";
 import { articleJsonLd } from "@/lib/structured-data";
@@ -94,7 +94,7 @@ function ReadingProgress() {
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlugWithHub(slug);
 
   if (!post) {
     notFound();

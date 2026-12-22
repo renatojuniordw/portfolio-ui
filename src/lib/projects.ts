@@ -1,9 +1,10 @@
-import { hubJson, isHubConfigured } from "@/lib/hub/client";
+import { getHubProjects } from "@/lib/hub/data";
+import type { HubCounts } from "@/lib/hub/types";
 import { PROJECT_CASES } from "@/lib/project-cases";
 import type { ProjectCard } from "@/types/project";
 
 /** DTO serializável do card com o link já resolvido. */
-export type Project = ProjectCard & { link: string };
+export type Project = ProjectCard & { link: string; hubCounts?: HubCounts };
 
 export const PROJECTS: Project[] = PROJECT_CASES.map(({ card, pathSegments }) => ({
   ...card,
@@ -29,7 +30,7 @@ export function getFeaturedProjects(): Project[] {
 }
 
 // id do card → slug no cortex, quando diferem.
-const HUB_SLUG: Record<string, string> = {
+export const HUB_SLUG: Record<string, string> = {
   "unificando-pdf": "pdf-unificando",
   "unificando-med": "med-unificando",
   "18ia": "sistema-18ia",
@@ -39,20 +40,18 @@ const HUB_STATUS: Record<string, Project["status"]> = {
   disabled: "desativado",
 };
 
-/** Sobrepõe o status local pelo do cortex. Hub fora do ar → mantém o status do código. */
+/** Sobrepõe status e contagens pelos do cortex. Hub fora do ar → mantém o código. */
 export async function getProjectsWithHubStatus(): Promise<Project[]> {
-  if (!isHubConfigured()) return PROJECTS;
-  try {
-    const items = await hubJson<{ slug: string; status: string }[]>(
-      "/api/v1/projects?surface=portfolio&pageSize=100",
-      { next: { revalidate: 300 } },
-    );
-    const bySlug = new Map(items.map((p) => [p.slug, p.status]));
-    return PROJECTS.map((p) => {
-      const hub = bySlug.get(HUB_SLUG[p.id] ?? p.id);
-      return hub === undefined ? p : { ...p, status: HUB_STATUS[hub] };
-    });
-  } catch {
-    return PROJECTS;
-  }
+  const items = await getHubProjects();
+  const bySlug = new Map(items.map((p) => [p.slug, p]));
+  return PROJECTS.map((p) => {
+    const hub = bySlug.get(HUB_SLUG[p.id] ?? p.id);
+    if (!hub) return p;
+    const hasDocs = hub.counts.documents > 0;
+    return {
+      ...p,
+      status: HUB_STATUS[hub.status],
+      ...(hasDocs && { hubCounts: hub.counts }),
+    };
+  });
 }

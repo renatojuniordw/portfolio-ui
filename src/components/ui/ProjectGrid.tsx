@@ -33,6 +33,14 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
               </p>
             )}
 
+            {project.hubCounts && (
+              <p className="text-xs text-muted">
+                {project.hubCounts.documents} docs indexados
+                {project.hubCounts.decisions > 0 &&
+                  ` · ${project.hubCounts.decisions} ${project.hubCounts.decisions === 1 ? "decisão" : "decisões"} (ADR)`}
+              </p>
+            )}
+
             <ul className="flex flex-wrap gap-2" aria-label="Tecnologias">
               {project.techs.map((tech) => (
                 <li
