@@ -15,12 +15,13 @@ function fail(status: number, code: string, message: string) {
 /** Slug do post a partir do caminho ingerido (src/content/blog/<slug>.md). */
 function blogSlug(hit: HubSearchHit): string | null {
   if (hit.contentKind !== "blog-post") return null;
-  return hit.path.split("/").pop()?.replace(/\.md$/, "") ?? null;
+  const slug = hit.path.split("/").pop()?.replace(/\.md$/, "") ?? "";
+  return slug || null;
 }
 
 /** Página pública do resultado: post do blog ou case do projeto. Sem página → o hit não é exibido. */
 function hrefFor(hit: HubSearchHit, slug: string | null): string | null {
-  if (slug) return `/blog/${slug}`;
+  if (hit.contentKind === "blog-post") return slug ? `/blog/${encodeURIComponent(slug)}` : null;
   return PROJECTS.find((p) => (HUB_SLUG[p.id] ?? p.id) === hit.projectSlug)?.link ?? null;
 }
 
@@ -36,7 +37,9 @@ export async function GET(req: Request) {
 
   // O rate limit do hub é por IP: repassa o do visitante.
   const headers: Record<string, string> = {};
-  const ip = req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip");
+  const ip =
+    req.headers.get("x-real-ip") ??
+    req.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
   if (ip) headers["X-Forwarded-For"] = ip;
 
   try {
@@ -58,7 +61,7 @@ export async function GET(req: Request) {
         href,
         title: hit.title,
         heading: hit.heading,
-        snippet: hit.content.slice(0, SNIPPET_CHARS),
+        snippet: (hit.content ?? "").slice(0, SNIPPET_CHARS),
         projectSlug: hit.projectSlug,
       });
     }

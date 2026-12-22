@@ -11,7 +11,7 @@ const STATIC_SOURCE_ROUTES: Record<string, string> = {
   "sobre.md": "/#sobre",
   "perfil.md": "/#sobre",
   "profile.md": "/#sobre",
-  "experiencia.md": "/experiencia",
+  "experiencia.md": "/curriculo",
   "contato.md": "/contato",
   "blog.md": "/blog",
 };

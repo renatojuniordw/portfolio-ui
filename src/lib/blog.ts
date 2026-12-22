@@ -19,9 +19,13 @@ function getAllSlugs(): string[] {
   return files.map((f) => f.replace(/\.md$/, ""));
 }
 
+const SAFE_SLUG = /^[a-zA-Z0-9_-]+$/;
+
 function parsePost(slug: string): BlogPost | null {
+  if (!SAFE_SLUG.test(slug)) return null;
   try {
-    const filePath = path.join(BLOG_DIR, `${slug}.md`);
+    const filePath = path.resolve(BLOG_DIR, `${slug}.md`);
+    if (!filePath.startsWith(`${BLOG_DIR}${path.sep}`)) return null;
     const raw = fs.readFileSync(filePath, "utf-8");
     const { data, content } = matter(raw);
 

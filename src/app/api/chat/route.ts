@@ -34,7 +34,9 @@ export async function POST(req: Request) {
 
   // O rate limit do hub é por IP: repassa o do visitante (o hub precisa de TRUST_PROXY).
   const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "text/event-stream" };
-  const ip = req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip");
+  const ip =
+    req.headers.get("x-real-ip") ??
+    req.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
   if (ip) headers["X-Forwarded-For"] = ip;
 
   let upstream: Response;
@@ -52,11 +54,18 @@ export async function POST(req: Request) {
   }
 
   if (!upstream.ok) {
-    // 400/429/503 do hub já vêm no envelope padrão; repassa status e corpo.
-    return new Response(upstream.body, {
-      status: upstream.status,
-      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
-    });
+    const contentType = upstream.headers.get("content-type") ?? "";
+    if (contentType.includes("application/json") && upstream.status < 500) {
+      return new Response(upstream.body, {
+        status: upstream.status,
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      });
+    }
+    return fail(
+      upstream.status >= 500 ? 503 : upstream.status,
+      "HUB_ERROR",
+      "O chat está indisponível agora. Tente novamente mais tarde.",
+    );
   }
 
   return new Response(upstream.body, {

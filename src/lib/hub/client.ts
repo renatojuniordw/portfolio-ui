@@ -55,7 +55,8 @@ export async function hubJson<T>(path: string, init: HubInit = {}): Promise<T> {
 
   if (!res.ok || !body || body.success !== true) {
     const err = body && body.success === false ? body.error : undefined;
-    throw new HubError(err?.code ?? "HUB_ERROR", res.status || 502, err?.message ?? "Erro no hub.");
+    const status = !res.ok && res.status >= 400 ? res.status : 502;
+    throw new HubError(err?.code ?? "HUB_ERROR", status, err?.message ?? "Erro no hub.");
   }
   return body.data;
 }

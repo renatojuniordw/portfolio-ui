@@ -142,7 +142,7 @@ function buildComponents(sources?: ChatSource[], onCiteClick?: (n: number) => vo
     ),
     hr: () => <hr className="my-3 border-border" />,
     a: ({ href, children }) => {
-      const safeHref = href && /^(https?:|mailto:|\/|#)/i.test(href) ? href : undefined;
+      const safeHref = href && /^(https?:|mailto:|\/(?!\/)|#)/i.test(href) ? href : undefined;
       const isExternal = safeHref ? /^https?:/i.test(safeHref) : false;
       return (
         <a

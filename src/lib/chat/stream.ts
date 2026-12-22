@@ -21,8 +21,11 @@ export class ChatRequestError extends Error {
 /** Parser SSE incremental: aceita pedaços cortados em qualquer ponto, inclusive no meio de um evento. */
 export function createSseParser(onEvent: (event: string, data: string) => void) {
   let buffer = "";
+  let trailingCr = false;
   return (chunk: string) => {
-    buffer += chunk.replace(/\r\n?/g, "\n");
+    const text = trailingCr && chunk.startsWith("\n") ? chunk.slice(1) : chunk;
+    trailingCr = text.endsWith("\r");
+    buffer += (trailingCr ? text.slice(0, -1) : text).replace(/\r\n?/g, "\n") + (trailingCr ? "\n" : "");
     let sep: number;
     while ((sep = buffer.indexOf("\n\n")) !== -1) {
       const block = buffer.slice(0, sep);
