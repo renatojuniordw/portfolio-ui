@@ -24,7 +24,7 @@ Rotas desconhecidas de projetos e artigos retornam 404.
 ## Fronteiras server/client
 
 - Páginas, `ProjectTemplate`, `FeaturedProjectsSection`, `ProjectGrid`, `BlogCard`, `SplitText`, `ArticlesSection`, `GitHubSection` e `ToolsSection` são componentes de servidor.
-- `src/lib/blog.ts` usa `fs` e só roda no servidor. Componentes client recebem `BlogPostSummary` (metadados, **sem** o Markdown).
+- `src/lib/blog.ts` consulta o hub (cortex) e só roda no servidor; sem o hub a lista fica vazia. Componentes client recebem `BlogPostSummary` (metadados, **sem** o Markdown).
 - `PROJECT_CASES` (`src/lib/project-cases.ts`) contém JSX e ícones e só é importado no servidor. O catálogo client (`ProjectsClient`) recebe `Project[]`, o DTO serializável do card (`src/lib/projects.ts`). Um teste unitário impede que componentes client importem os cases completos.
 - Módulos puros e seguros para o client: `project-areas.ts` (taxonomia e filtro), `search.ts` (normalização e busca), `dates.ts`, `share.ts`.
 - Componentes client: `LayoutWrapper` (cabeçalho e menu), `ModalDialog`, `CommandPalette`/`TerminalPane` (carregados sob demanda, sem SSR), `ThemeToggle`, `ProjectsClient`, `BlogIndex`, `CodeBlock`, `DifferentialsSection`, `ScrollReveal`, `ParticleField`, `MagneticButton`, `ParallaxSection`.
@@ -40,7 +40,7 @@ Rotas desconhecidas de projetos e artigos retornam 404.
 | `src/lib/projects/*.tsx` | Um arquivo por case |
 | `src/lib/projects.ts` | `PROJECTS` (DTOs) e `FEATURED_PROJECT_IDS` (destaques da home, em ordem) |
 | `src/lib/project-areas.ts` | Áreas: `ia` (IA), `automacao` (Automação), `frontend` (Front-end) |
-| `src/content/blog/*.md` | Artigos |
+| `src/lib/blog.ts` | Artigos lidos do cortex (hub); os `.md` vivem em `knowledge/portfolio-ui/src/content/blog/` no repositório do cortex |
 
 ### Modelo do card (`ProjectCard`)
 
@@ -62,7 +62,7 @@ A página segue contexto (`overviewContent`) → participação (`role`) → des
 6. Thumbnail: só captura real (página pública do produto, sem login e sem dados pessoais), em `public/projetos/`, com `alt` e `source`. Nunca imagem gerada simulando interface.
 7. Para destacar na home, adicione o `id` em `FEATURED_PROJECT_IDS`.
 
-**Artigo:** arquivo em `src/content/blog/` com frontmatter `title`, `description`, `date: "AAAA-MM-DD"` (entre aspas, para não virar objeto Date), `tags`. Headings `##`/`###` alimentam o sumário (a partir de 3). A data é formatada em UTC para não mudar de dia com o fuso.
+**Artigo:** arquivo em `knowledge/portfolio-ui/src/content/blog/` **no repositório do cortex** (fonte única; ingerido com `hub ingest --project portfolio-ui`), com frontmatter `title`, `description`, `date: "AAAA-MM-DD"` (entre aspas, para não virar objeto Date), `tags`. Headings `##`/`###` alimentam o sumário (a partir de 3). A data é formatada em UTC para não mudar de dia com o fuso.
 
 ## Blog
 

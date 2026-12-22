@@ -14,7 +14,7 @@ import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { SOCIALS, PROFILE } from "@/lib/constants";
 import { getHubTldr } from "@/lib/hub/data";
-import { getPostBySlugWithHub, getPostSummariesWithHub, getRelatedPosts } from "@/lib/blog";
+import { getPostBySlug, getPostSummaries, getRelatedPosts } from "@/lib/blog";
 import { formatPostDate, isIsoDate } from "@/lib/dates";
 import { TOC_MIN_HEADINGS, extractHeadings, remarkHeadingIds } from "@/lib/markdown-headings";
 import { articleJsonLd } from "@/lib/structured-data";
@@ -25,7 +25,7 @@ type BlogPostPageProps = {
 };
 
 export async function generateStaticParams() {
-  return (await getPostSummariesWithHub()).map((post) => ({ slug: post.slug }));
+  return (await getPostSummaries()).map((post) => ({ slug: post.slug }));
 }
 
 // Post novo no cortex ganha página sob demanda, sem novo deploy; o conteúdo revalida a cada 5 min.
@@ -36,7 +36,7 @@ export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getPostBySlugWithHub(slug);
+  const post = await getPostBySlug(slug);
 
   if (!post) {
     return buildMetadata({ title: "Post não encontrado", noIndex: true });
@@ -86,13 +86,13 @@ function ReadingProgress() {
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const post = await getPostBySlugWithHub(slug);
+  const post = await getPostBySlug(slug);
 
   if (!post) {
     notFound();
   }
 
-  const related = getRelatedPosts(slug, 2, await getPostSummariesWithHub());
+  const related = getRelatedPosts(slug, 2, await getPostSummaries());
   const headings = extractHeadings(post.content);
   const tldr = (await getHubTldr(slug))?.split("\n").map((l) => l.replace(/^[-*•]\s*/, "").trim()).filter(Boolean) ?? [];
 

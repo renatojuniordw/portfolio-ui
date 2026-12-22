@@ -13,7 +13,7 @@ Publicado em <https://renatobezerra.com.br>.
 | Estilos | Tailwind CSS 4 (configuração CSS-first em `src/app/globals.css`) |
 | Tema | next-themes (classe `.dark` no `<html>`) |
 | Animações | Framer Motion 12 (poucos pontos) e animações CSS |
-| Conteúdo | Markdown com frontmatter (gray-matter, react-markdown, remark-gfm, rehype-highlight) |
+| Conteúdo | Markdown com frontmatter (react-markdown, remark-gfm, rehype-highlight) |
 | Testes | Vitest (lógica) e Playwright + axe-core (navegador) |
 | Deploy | Docker com `output: "standalone"` (node:22-alpine) |
 
@@ -79,7 +79,7 @@ Nenhuma variável é obrigatória e não há segredos no projeto.
 
 ## Conteúdo
 
-- **Novo artigo:** crie `src/content/blog/<slug>.md` com `title`, `description`, `date` (formato `"AAAA-MM-DD"`, entre aspas), `tags` e, opcionalmente, `readingTime`. Use `##`/`###` para seções: com 3 ou mais, o sumário aparece sozinho. Artigos relacionados são escolhidos pelas tags em comum.
+- **Novo artigo:** a fonte única é o cortex. Crie `knowledge/portfolio-ui/src/content/blog/<slug>.md` no repositório `cortex-unificando`, com `title`, `description`, `date` (formato `"AAAA-MM-DD"`, entre aspas), `tags` e, opcionalmente, `readingTime`. Use `##`/`###` para seções: com 3 ou mais, o sumário aparece sozinho. Artigos relacionados são escolhidos pelas tags em comum. Rode `hub ingest --project portfolio-ui` no cortex; o portfólio lê do hub e revalida a cada 5 min.
 - **Novo projeto:** veja [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#adicionar-conteúdo).
 
 ## Documentação

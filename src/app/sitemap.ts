@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { SOCIALS } from "@/lib/constants";
 import { PROJECTS } from "@/lib/projects";
-import { getPostSummariesWithHub } from "@/lib/blog";
+import { getPostSummaries } from "@/lib/blog";
 import { isIsoDate } from "@/lib/dates";
 
 /**
@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: r.changeFreq,
       priority: r.priority,
     })),
-    ...(await getPostSummariesWithHub()).map((post) => ({
+    ...(await getPostSummaries()).map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,
       ...(isIsoDate(post.date) ? { lastModified: post.date } : {}),
       changeFrequency: "monthly" as const,

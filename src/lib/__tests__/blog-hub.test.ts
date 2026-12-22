@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getPostBySlugWithHub, getPostSummaries, getPostSummariesWithHub } from "../blog";
+import { getPostBySlug, getPostSummaries } from "../blog";
 
 const hubPost = (slug: string, extra = {}) => ({
   slug,
@@ -11,42 +11,61 @@ const hubPost = (slug: string, extra = {}) => ({
   ...extra,
 });
 
-describe("blog com o cortex como fonte", () => {
+const respond = (data: unknown) =>
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ success: true, data })));
+
+describe("blog com o cortex como fonte única", () => {
   beforeEach(() => vi.stubEnv("HUB_API_URL", "http://hub.test"));
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
 
-  it("a lista do hub manda: inclui post que só existe nele e omite o que o hub não tem", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ success: true, data: [hubPost("so-no-hub")] })));
-    const posts = await getPostSummariesWithHub();
-    expect(posts.map((p) => p.slug)).toEqual(["so-no-hub"]);
-    expect(posts[0]).toMatchObject({ title: "Hub so-no-hub", date: "2026-01-02", readingTime: "7 min" });
+  it("lista exatamente o que o hub devolve, na ordem dele, com data só do dia", async () => {
+    respond([hubPost("b"), hubPost("a")]);
+    const posts = await getPostSummaries();
+    expect(posts.map((p) => p.slug)).toEqual(["b", "a"]);
+    expect(posts[0]).toMatchObject({
+      title: "Hub b",
+      description: "resumo do hub",
+      date: "2026-01-02",
+      readingTime: "7 min",
+    });
   });
 
-  it("hub fora do ar ou sem posts cai nos arquivos locais", async () => {
-    const local = getPostSummaries();
+  it("resumos enviados ao client não carregam o Markdown", async () => {
+    respond([hubPost("a")]);
+    for (const summary of await getPostSummaries()) expect(summary).not.toHaveProperty("content");
+  });
+
+  it("sem readingTime no hub, estima pelo texto", async () => {
+    respond([hubPost("a", { readingTime: null, summary: Array(400).fill("palavra").join(" ") })]);
+    expect((await getPostSummaries())[0].readingTime).toBe("2 min");
+  });
+
+  it("hub fora do ar, sem posts ou sem URL: lista vazia e o site não quebra", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
-    expect(await getPostSummariesWithHub()).toEqual(local);
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ success: true, data: [] })));
-    expect(await getPostSummariesWithHub()).toEqual(local);
+    expect(await getPostSummaries()).toEqual([]);
+    respond([]);
+    expect(await getPostSummaries()).toEqual([]);
+    vi.stubEnv("HUB_API_URL", "");
+    expect(await getPostSummaries()).toEqual([]);
   });
 
-  it("post só do hub abre; corpo vazio no hub completa com o local", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(Response.json({ success: true, data: { ...hubPost("so-no-hub"), content: "# Olá" } })),
-    );
-    expect((await getPostBySlugWithHub("so-no-hub"))?.content).toBe("# Olá");
+  it("abre o post do hub com corpo e metadados", async () => {
+    respond({ ...hubPost("so-no-hub"), content: "# Olá" });
+    expect(await getPostBySlug("so-no-hub")).toMatchObject({
+      slug: "so-no-hub",
+      title: "Hub so-no-hub",
+      content: "# Olá",
+      date: "2026-01-02",
+    });
+  });
 
-    const [first] = getPostSummaries();
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(Response.json({ success: true, data: { ...hubPost(first.slug), content: "  " } })),
-    );
-    const post = await getPostBySlugWithHub(first.slug);
-    expect(post?.content.length).toBeGreaterThan(10);
-    expect(post?.title).toBe(`Hub ${first.slug}`);
+  it("slug que o hub não tem, ou hub fora do ar, devolve null", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 404 })));
+    expect(await getPostBySlug("post-que-nao-existe")).toBeNull();
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+    expect(await getPostBySlug("qualquer")).toBeNull();
   });
 });
