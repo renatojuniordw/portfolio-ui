@@ -6,7 +6,30 @@ import { PROJECT_AREAS } from "@/lib/project-areas";
 export async function FeaturedProjectsSection() {
   const projects = await getProjects();
   const featured = projects.filter((p) => p.featured);
-  if (featured.length === 0) return null; // hub fora do ar: a home segue sem a seção
+  if (featured.length === 0) {
+    // Hub fora do ar (ou sem destaques): mantém a seção e a âncora, com um aviso em vez de sumir.
+    return (
+      <section
+        id="projetos-selecionados"
+        aria-labelledby="projetos-selecionados-heading"
+        className="section-wrapper bg-surface-1/60"
+      >
+        <div className="max-w-6xl mx-auto">
+          <span className="section-label">Trabalho</span>
+          <h2 id="projetos-selecionados-heading" className="section-title">
+            Projetos selecionados
+          </h2>
+          <p className="mt-4 max-w-xl text-lg text-text-secondary font-light">
+            Os projetos estão indisponíveis no momento.{" "}
+            <Link href="/projetos" className="font-medium text-text underline underline-offset-4">
+              Tente a página de projetos
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+    );
+  }
   const [leadProject, ...secondaryProjects] = featured;
 
   return (
@@ -23,8 +46,7 @@ export async function FeaturedProjectsSection() {
               Projetos selecionados
             </h2>
             <p className="mt-4 max-w-xl text-lg text-text-secondary font-light">
-              {featured.length} cases entre {projects.length}: produtos com IA e automação
-              residencial com IoT.
+              {featured.length} cases em destaque, entre {projects.length}.
             </p>
           </div>
           <Link

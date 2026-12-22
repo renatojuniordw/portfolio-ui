@@ -12,7 +12,7 @@ import { ContactSection } from "@/components/home/ContactSection";
 import { PROFILE, getYearsOfExperience } from "@/lib/constants";
 import { getPostSummaries } from "@/lib/blog";
 
-export const revalidate = 3600;
+export const revalidate = 300; // mesma janela do cache do hub (projetos e artigos)
 
 export const generateMetadata = () =>
   buildMetadata({
