@@ -136,3 +136,98 @@ test.describe("chat no terminal (ask)", () => {
     await expectNoAxeViolations(page);
   });
 });
+
+const SSE_MARKDOWN =
+  'event: sources\ndata: {"sources":[{"n":1,"path":"projetos.md","title":"Projetos","heading":"Projetos > Unificando"}]}\n\n' +
+  'event: token\ndata: {"t":"O **Unificando** usa `Next.js` e [documentação](https://example.com) [1].\\n\\n- Arquitetura modular\\n- Streaming SSE"}\n\n' +
+  'event: done\ndata: {}\n\n';
+
+test.describe("ChatWidget (Tinho)", () => {
+  test("abre, envia sugestão, formata markdown, exibe fontes, aceita feedback e persiste na sessão sem axe violations", async ({
+    page,
+  }) => {
+    await page.route("**/api/chat", (route) =>
+      route.fulfill({
+        status: 200,
+        headers: { "Content-Type": "text/event-stream", "X-Request-Id": "widget-trace-1" },
+        body: SSE_MARKDOWN,
+      }),
+    );
+    await page.route("**/api/chat/feedback", (route) =>
+      route.fulfill({ json: { success: true, data: { ok: true } } }),
+    );
+
+    await page.goto("/");
+    const fab = page.getByRole("button", { name: "Abrir assistente de IA" });
+    await fab.click();
+
+    const dialog = page.getByRole("dialog", { name: "Tinho" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("textbox", { name: "Sua pergunta" })).toBeFocused();
+    await expectNoAxeViolations(page);
+
+    // Envia clicando em uma sugestão inicial.
+    await dialog.getByRole("button", { name: /principais projetos do Renato/i }).click();
+
+    const log = dialog.getByRole("log");
+    await expect(log.locator("strong", { hasText: "Unificando" })).toBeVisible();
+    await expect(log.locator("code", { hasText: "Next.js" })).toBeVisible();
+    await expect(log.locator("a", { hasText: "documentação" })).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(log.locator("sup")).toHaveText("1");
+
+    // Fontes recolhidas e expansíveis.
+    await expect(log.getByText("Projetos › Unificando")).toBeHidden();
+    await log.getByText("Fontes (1)").click();
+    await expect(log.getByText("Projetos › Unificando")).toBeVisible();
+
+    // Feedback acessível com aria-pressed.
+    const upBtn = dialog.getByRole("button", { name: "Resposta útil" });
+    await upBtn.click();
+    await expect(upBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(dialog).toContainText("Obrigado pelo feedback");
+
+    await expectNoAxeViolations(page);
+
+    // Esc fecha e devolve o foco ao botão lançador.
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(fab).toBeFocused();
+
+    // Histórico preservado em sessionStorage após recarregar.
+    await page.reload();
+    await page.getByRole("button", { name: "Abrir assistente de IA" }).click();
+    await expect(page.getByRole("dialog", { name: "Tinho" }).getByRole("log")).toContainText("Unificando");
+  });
+
+  test("erro permite tentar novamente e limpar conversa", async ({ page }) => {
+    let attempts = 0;
+    await page.route("**/api/chat", (route) => {
+      attempts += 1;
+      if (attempts === 1) {
+        return route.fulfill({
+          status: 503,
+          json: { success: false, error: { code: "HUB_UNAVAILABLE", message: "off" } },
+        });
+      }
+      return route.fulfill({
+        status: 200,
+        headers: { "Content-Type": "text/event-stream" },
+        body: SSE,
+      });
+    });
+
+    await page.goto("/");
+    await page.getByRole("button", { name: "Abrir assistente de IA" }).click();
+    const dialog = page.getByRole("dialog", { name: "Tinho" });
+    const composer = dialog.getByRole("textbox", { name: "Sua pergunta" });
+    await composer.fill("teste de erro");
+    await composer.press("Enter");
+
+    await expect(dialog.getByRole("log")).toContainText("indisponível");
+    await dialog.getByRole("button", { name: "Tentar novamente" }).click();
+    await expect(dialog.getByRole("log")).toContainText("Ele criou o Unificando 1.");
+
+    await dialog.getByRole("button", { name: "Limpar conversa" }).click();
+    await expect(dialog).toContainText("Sugestões para começar");
+  });
+});
