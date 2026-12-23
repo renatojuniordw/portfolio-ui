@@ -59,7 +59,7 @@ const Header = memo(function Header() {
 
   return (
     <>
-      <header className="site-header fixed top-0 left-0 right-0 z-50 border-b border-border/80 bg-bg/85 backdrop-blur-md transition-colors duration-300">
+      <header className="public-chrome site-header fixed top-0 left-0 right-0 z-50 border-b border-border/80 bg-bg/85 backdrop-blur-md transition-colors duration-300">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-2.5 md:px-8">
           <Link
             href="/"
@@ -268,7 +268,7 @@ const FOOTER_LINKS = [
 
 const Footer = memo(function Footer() {
   return (
-    <footer className="border-t border-border bg-surface-1 transition-colors duration-300">
+    <footer className="public-chrome border-t border-border bg-surface-1 transition-colors duration-300">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 pt-12 pb-28 md:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-1.5">
