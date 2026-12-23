@@ -15,6 +15,9 @@ Portfólio de Renato Bezerra em Next.js 16 (App Router), React 19, TypeScript, T
 | `/blog/[slug]` | `src/app/blog/[slug]/page.tsx` | SSG, `dynamicParams = false` | Artigo com sumário, cópia de código, compartilhamento e relacionados |
 | `/curriculo`, `/certificacoes`, `/contato` | `src/app/*/page.tsx` | Estáticas | |
 | `/links` | `src/app/links/page.tsx` | Estática, `noindex` | "Link na bio", sem cabeçalho/rodapé globais |
+| `/projetos/comparar` | `src/app/projetos/comparar/page.tsx` | ISR 5 min | Compara o README de dois projetos do catálogo (`/api/v1/compare`) |
+| `/feed.xml` | `src/app/feed.xml/route.ts` | ISR 5 min | RSS do blog a partir do cortex |
+| `/api/ideas` | `src/app/api/ideas/route.ts` | Dinâmica | Proxy de `POST /api/v1/ideas` (formulário em `/contato`; repassa o IP do visitante) |
 | `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | `src/app/*.ts` | Estáticas | |
 
 Rotas desconhecidas de projetos e artigos retornam 404.

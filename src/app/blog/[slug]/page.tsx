@@ -14,7 +14,7 @@ import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { SOCIALS, PROFILE } from "@/lib/constants";
 import { getHubTldr } from "@/lib/hub/data";
-import { getPostBySlug, getPostSummaries, getRelatedPosts } from "@/lib/blog";
+import { getPostBySlug, getPostSummaries, getRelatedPostsSmart } from "@/lib/blog";
 import { formatPostDate, isIsoDate } from "@/lib/dates";
 import { TOC_MIN_HEADINGS, extractHeadings, remarkHeadingIds } from "@/lib/markdown-headings";
 import { articleJsonLd } from "@/lib/structured-data";
@@ -92,7 +92,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
-  const related = getRelatedPosts(slug, 2, await getPostSummaries());
+  const related = await getRelatedPostsSmart(slug, 2, await getPostSummaries());
   const headings = extractHeadings(post.content);
   const tldr = (await getHubTldr(slug))?.split("\n").map((l) => l.replace(/^[-*•]\s*/, "").trim()).filter(Boolean) ?? [];
 

@@ -1,6 +1,6 @@
 import type { BlogPost, BlogPostSummary } from "@/types/blog";
 import { normalizeText } from "./search";
-import { getHubPost, getHubPosts } from "./hub/data";
+import { getHubPost, getHubPosts, getHubSimilarPostSlugs } from "./hub/data";
 
 function estimateReadingTime(content: string): string {
   const wordsPerMinute = 200;
@@ -76,4 +76,18 @@ export function getRelatedPosts(slug: string, count = 2, posts: BlogPostSummary[
     (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
   );
   return { kind: "recent", posts: recent.slice(0, count) };
+}
+
+/**
+ * Relacionados com fallback semântico: sem tags em comum, usa a busca por embedding do hub
+ * (título + descrição do post) antes de cair nos mais recentes.
+ */
+export async function getRelatedPostsSmart(slug: string, count = 2, posts: BlogPostSummary[]): Promise<RelatedPosts> {
+  const byTags = getRelatedPosts(slug, count, posts);
+  if (byTags.kind === "related") return byTags;
+  const current = posts.find((p) => p.slug === slug);
+  if (!current) return byTags;
+  const slugs = await getHubSimilarPostSlugs(slug, `${current.title}. ${current.description}`, count);
+  const similar = slugs.map((s) => posts.find((p) => p.slug === s)).filter((p): p is BlogPostSummary => !!p);
+  return similar.length > 0 ? { kind: "related", posts: similar } : byTags;
 }

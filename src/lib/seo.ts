@@ -44,6 +44,7 @@ export function buildMetadata({
     authors: [{ name: PROFILE.name, url: SITE_URL }],
     alternates: {
       canonical: url,
+      types: { "application/rss+xml": "/feed.xml" },
     },
     metadataBase: new URL(SITE_URL),
     icons: {

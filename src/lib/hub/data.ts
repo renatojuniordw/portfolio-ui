@@ -5,12 +5,16 @@ import type {
   HubCase,
   HubCaseCard,
   HubCategory,
+  HubCompare,
   HubDecision,
+  HubHealthData,
+  HubIdea,
   HubMetrics,
   HubPost,
   HubPostDetail,
   HubProject,
   HubProjectSummary,
+  HubSearchHit,
   ResponseSummary,
 } from "./types";
 
@@ -83,3 +87,35 @@ export const getHubMetrics = (hours = 24) =>
 
 export const getHubResponses = (limit = 20) =>
   safe<ResponseSummary[]>([], () => hubJson(`/api/v1/admin/responses?limit=${limit}`, adminInit()));
+
+export const getHubIdeas = (limit = 50) =>
+  safe<HubIdea[]>([], () => hubJson(`/api/v1/ideas?limit=${limit}`, adminInit()));
+
+export const getHubHealth = () => safe<HubHealthData | null>(null, () => hubJson("/health", { cache: "no-store" }));
+
+// --- Públicas, derivadas da busca/compare do hub. ---
+
+/** Posts parecidos por embedding (o hub já guarda cache da busca); exclui o próprio e devolve slugs únicos. */
+export const getHubSimilarPostSlugs = (slug: string, query: string, count = 2) =>
+  safe<string[]>([], async () => {
+    const params = new URLSearchParams({ q: query.slice(0, 500), contentKind: "blog-post", pageSize: "20" });
+    const { hits } = await hubJson<{ hits: HubSearchHit[] }>(`/api/v1/search?${params}`, {
+      next: { revalidate: REVALIDATE },
+    });
+    const slugs = hits.map((h) => h.path.split("/").pop()?.replace(/\.md$/, "") ?? "");
+    return [...new Set(slugs)].filter((s) => s && s !== slug).slice(0, count);
+  });
+
+/** Compara os READMEs de dois projetos; `null` se algum não tem README ingerido ou o hub está fora. */
+export const getHubReadmeCompare = (a: string, b: string) =>
+  safe<HubCompare | null>(null, async () => {
+    const id = async (slug: string) =>
+      (
+        await hubJson<{ id: string }>(
+          `/api/v1/projects/${encodeURIComponent(slug)}/documents/by-path?path=README.md`,
+          { next: { revalidate: REVALIDATE } },
+        )
+      ).id;
+    const [idA, idB] = await Promise.all([id(a), id(b)]);
+    return hubJson(`/api/v1/compare?idA=${idA}&idB=${idB}`, { next: { revalidate: REVALIDATE } });
+  });

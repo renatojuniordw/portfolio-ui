@@ -181,3 +181,26 @@ export interface ResponseSummary {
   feedback: number | null;
   createdAt: string;
 }
+
+export interface HubIdea {
+  id: string;
+  text: string;
+  status: string;
+  duplicateOf: string | null;
+  createdAt: string;
+}
+
+export interface HubHealthData {
+  status: "ok" | "degraded";
+  version: string;
+  checks: { db: boolean; redis: boolean };
+  data: { embeddedChunks: number | null };
+}
+
+export interface HubCompare {
+  a: { path: string; title: string; projectSlug: string; tokens: number; headings: string[] };
+  b: { path: string; title: string; projectSlug: string; tokens: number; headings: string[] };
+  similarity: { headingOverlap: number; contentOverlap: number; combined: number };
+  commonSections: { heading: string; aSnippet: string; bSnippet: string }[];
+  duplicated: boolean;
+}
