@@ -2,16 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 interface AdminLoginFormProps {
   action: string;
-  totpEnabled: boolean;
   error?: string;
 }
 
-export function AdminLoginForm({ action, totpEnabled, error }: AdminLoginFormProps) {
+export function AdminLoginForm({ action, error }: AdminLoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -39,15 +38,13 @@ export function AdminLoginForm({ action, totpEnabled, error }: AdminLoginFormPro
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-12">
         <div className="rounded-xl border border-border bg-surface-1 p-6 shadow-soft-1 sm:p-8">
-          <div className="mb-6 flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-2 text-tech">
-                <Lock className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h1 className="font-display text-2xl font-bold tracking-tight">Acesso restrito</h1>
-                <p className="text-sm text-text-secondary">Autenticação do painel operacional.</p>
-              </div>
+          <div className="mb-6 flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-2 text-tech">
+              <Lock className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h1 className="font-display text-2xl font-bold tracking-tight">Acesso restrito</h1>
+              <p className="text-sm text-text-secondary">Autenticação do painel operacional.</p>
             </div>
           </div>
 
@@ -55,10 +52,6 @@ export function AdminLoginForm({ action, totpEnabled, error }: AdminLoginFormPro
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-1 text-text-secondary">
               <ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden="true" />
               Sessão HMAC-SHA256
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-1 text-text-secondary">
-              <KeyRound className={`h-3.5 w-3.5 ${totpEnabled ? "text-success" : "text-muted"}`} aria-hidden="true" />
-              {totpEnabled ? "2FA TOTP ativo" : "1 fator (senha)"}
             </span>
           </div>
 
@@ -102,33 +95,6 @@ export function AdminLoginForm({ action, totpEnabled, error }: AdminLoginFormPro
                 </button>
               </div>
             </div>
-
-            {totpEnabled && (
-              <div>
-                <label
-                  htmlFor="totp"
-                  className="mb-1.5 block text-xs font-medium uppercase tracking-widest text-muted"
-                >
-                  Código 2FA (6 dígitos)
-                </label>
-                <input
-                  id="totp"
-                  name="totp"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9\s]{6,8}"
-                  autoComplete="one-time-code"
-                  required
-                  maxLength={8}
-                  placeholder="000000"
-                  aria-describedby={error ? "login-erro" : "totp-hint"}
-                  className="min-h-11 w-full rounded-lg border border-border bg-bg px-3.5 font-mono text-base tracking-[0.25em] text-text placeholder:tracking-[0.25em] placeholder:text-muted/60 transition-colors focus:border-tech focus:outline-none"
-                />
-                <p id="totp-hint" className="mt-1.5 text-xs text-muted">
-                  Código temporário do seu aplicativo autenticador.
-                </p>
-              </div>
-            )}
 
             {error && (
               <div

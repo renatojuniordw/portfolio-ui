@@ -75,7 +75,23 @@ Não há CI configurado neste repositório; os comandos acima são rodados manua
 | Embeds do Instagram | Galeria do case Seu Barraco Esperto | O restante do case continua legível |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Opcional: meta de verificação do Search Console | Sem a variável, a meta não é emitida |
 
-Nenhuma variável é obrigatória e não há segredos no projeto.
+Nenhuma variável é obrigatória para o site público e não há segredos versionados no repositório.
+
+### Painel administrativo
+
+O console operacional (`/admin` ou rota customizada via `ADMIN_PATH`) só fica ativo quando há credencial configurada no `.env` (sem ela, responde `404`).
+
+Para gerar **hash `scrypt` da senha**, segredo de sessão e uma rota customizada:
+
+```bash
+# Gera uma senha forte aleatória + hash scrypt, segredo de sessão e rota sugerida:
+node scripts/admin-security-setup.mjs
+
+# Ou informando sua própria senha (use aspas simples no zsh/bash se tiver $ ou !):
+node scripts/admin-security-setup.mjs 'sua-senha-forte-aqui'
+```
+
+Cole `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` e `ADMIN_PATH` no `.env` (em produção, adicione também `ADMIN_ALLOWED_HOSTS` com os domínios permitidos). No login, digite a **senha original** — nunca o hash `scrypt:...`. Veja todas as variáveis em [`.env.example`](.env.example).
 
 ## Conteúdo
 

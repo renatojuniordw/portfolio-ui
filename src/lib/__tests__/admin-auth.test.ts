@@ -14,12 +14,6 @@ import {
   verifyScryptHash,
   verifySessionToken,
 } from "../admin-auth";
-import {
-  generateTotpCode,
-  generateTotpSecret,
-  resetTotpReplayForTests,
-  verifyTotpCode,
-} from "../admin-totp";
 import { proxy } from "@/proxy";
 import { POST as login } from "@/app/admin/session/route";
 import { POST as logout } from "@/app/admin/logout/route";
@@ -31,7 +25,6 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   resetLimiterForTests();
-  resetTotpReplayForTests();
 });
 
 describe("token de sessão", () => {
@@ -64,26 +57,6 @@ describe("senha separada e scrypt", () => {
     vi.stubEnv("ADMIN_PASSWORD_HASH", hash);
     expect(verifyAdminPassword("senha-super-forte")).toBe(true);
     expect(verifyAdminPassword(KEY)).toBe(false);
-  });
-});
-
-describe("TOTP 2FA (RFC 6238)", () => {
-  it("valida código atual, tolera ±30s e bloqueia replay do mesmo código", () => {
-    const secret = generateTotpSecret();
-    const now = 1_700_000_000_000;
-    const code = generateTotpCode(secret, now)!;
-    expect(code).toMatch(/^\d{6}$/);
-
-    // Primeira validação passa
-    expect(verifyTotpCode(secret, code, now)).toBe(true);
-    // Replay imediato é bloqueado
-    expect(verifyTotpCode(secret, code, now + 1000)).toBe(false);
-    // Código da janela anterior (+30s) ainda aceito quando não usado
-    const prevCode = generateTotpCode(secret, now - 30_000)!;
-    expect(verifyTotpCode(secret, prevCode, now)).toBe(true);
-    // Código inválido falha
-    expect(verifyTotpCode(secret, "000000", now, { allowReplay: true })).toBe(false);
-    expect(verifyTotpCode(secret, "abc", now)).toBe(false);
   });
 });
 
@@ -170,11 +143,10 @@ describe("proxy /admin e ADMIN_PATH customizado", () => {
   });
 });
 
-describe("login, 2FA e logout", () => {
+describe("login e logout", () => {
   beforeEach(() => {
     vi.stubEnv("ADMIN_API_KEY", KEY);
     resetLimiterForTests();
-    resetTotpReplayForTests();
   });
 
   const post = (
@@ -182,11 +154,9 @@ describe("login, 2FA e logout", () => {
     password?: string,
     origin: string | null = "http://x",
     ip = "9.9.9.9",
-    totp?: string,
   ) => {
     const body = new FormData();
     if (password !== undefined) body.set("password", password);
-    if (totp !== undefined) body.set("totp", totp);
     const headers: Record<string, string> = { host: "x", "x-real-ip": ip };
     if (origin) headers.origin = origin;
     return handler(new Request("http://x/admin/session", { method: "POST", headers, body }));
@@ -200,23 +170,6 @@ describe("login, 2FA e logout", () => {
     expect(cookie).toContain("httponly");
     expect(cookie).toContain("samesite=strict");
     expect(cookie).toContain("path=/");
-  });
-
-  it("com 2FA TOTP ativo exige senha + código válido e bloqueia replay", async () => {
-    const secret = generateTotpSecret();
-    vi.stubEnv("ADMIN_TOTP_SECRET", secret);
-    const validCode = generateTotpCode(secret)!;
-
-    // Sem TOTP falha
-    expect((await post(login, KEY, "http://x", "7.7.7.1")).headers.get("location")).toBe("/admin/login?erro=1");
-    // TOTP errado falha
-    expect((await post(login, KEY, "http://x", "7.7.7.2", "000000")).headers.get("location")).toBe("/admin/login?erro=1");
-    // Senha + TOTP corretos entram
-    const ok = await post(login, KEY, "http://x", "7.7.7.3", validCode);
-    expect(ok.headers.get("location")).toBe("/admin");
-    expect(ok.headers.get("set-cookie")).toBeTruthy();
-    // Replay do mesmo código falha
-    expect((await post(login, KEY, "http://x", "7.7.7.4", validCode)).headers.get("location")).toBe("/admin/login?erro=1");
   });
 
   it("senha errada volta ao login sem cookie", async () => {

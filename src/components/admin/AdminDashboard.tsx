@@ -176,7 +176,6 @@ export function AdminDashboard({
 
   const securityWarnings = useMemo(() => {
     const warnings: string[] = [];
-    if (!security.totpEnabled) warnings.push("2FA TOTP (ADMIN_TOTP_SECRET)");
     if (!security.passwordSeparated) warnings.push("Senha separada (ADMIN_PASSWORD_HASH)");
     if (!security.customPath) warnings.push("Rota customizada (ADMIN_PATH)");
     if (!security.dedicatedSessionSecret) warnings.push("Segredo de sessão (ADMIN_SESSION_SECRET)");
@@ -334,7 +333,7 @@ export function AdminDashboard({
                 <ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                 <span className="font-medium text-success">Endurecimento completo ativo</span>
                 <span className="text-text-secondary">
-                  · 2FA TOTP, senha separada, rota customizada e segredo dedicado configurados.
+                  · Senha separada (scrypt), rota customizada e segredo de sessão dedicados.
                 </span>
               </>
             ) : (
@@ -346,8 +345,8 @@ export function AdminDashboard({
             )}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className={cn("rounded-md border px-2 py-0.5 font-mono", security.totpEnabled ? "border-success/30 text-success" : "border-border text-muted")}>
-              2FA:{security.totpEnabled ? "ON" : "OFF"}
+            <span className={cn("rounded-md border px-2 py-0.5 font-mono", security.passwordSeparated ? "border-success/30 text-success" : "border-border text-muted")}>
+              PASS:{security.passwordSeparated ? "ISOLATED" : "SHARED"}
             </span>
             <span className={cn("rounded-md border px-2 py-0.5 font-mono", security.customPath ? "border-success/30 text-success" : "border-border text-muted")}>
               PATH:{security.customPath ? "CUSTOM" : "DEFAULT"}

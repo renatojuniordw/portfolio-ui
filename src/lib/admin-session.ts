@@ -10,7 +10,6 @@ import {
   isAdminEnabled,
   isCustomAdminPath,
   isPasswordSeparated,
-  isTotpEnabled,
   sessionSecret,
   verifySessionToken,
 } from "./admin-auth";
@@ -29,7 +28,6 @@ export async function requireAdminSession(): Promise<void> {
 }
 
 export interface AdminSecurityPosture {
-  totpEnabled: boolean;
   passwordSeparated: boolean;
   customPath: boolean;
   dedicatedSessionSecret: boolean;
@@ -39,7 +37,6 @@ export interface AdminSecurityPosture {
 /** Resumo seguro das proteções ativas (nunca expõe segredos nem a URL customizada). */
 export function getAdminSecurityPosture(): AdminSecurityPosture {
   return {
-    totpEnabled: isTotpEnabled(),
     passwordSeparated: isPasswordSeparated(),
     customPath: isCustomAdminPath(),
     dedicatedSessionSecret: hasDedicatedSessionSecret(),

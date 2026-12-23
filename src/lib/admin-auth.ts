@@ -1,8 +1,7 @@
 // Autenticação do /admin: sessão em cookie assinado (HMAC-SHA256), sem estado no servidor.
-// Suporta senha separada (texto ou hash scrypt), 2FA TOTP, rota customizável (ADMIN_PATH),
+// Suporta senha separada (texto ou hash scrypt), rota customizável (ADMIN_PATH),
 // allowlist de hosts, rate limit resistente a DoS e logs estruturados de auditoria.
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { decodeBase32, verifyTotpCode } from "./admin-totp";
 
 export const SESSION_COOKIE = "admin_session";
 export const PROD_SESSION_COOKIE = "__Host-admin_session";
@@ -20,7 +19,6 @@ const HOST_PATTERN = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
 export const adminKey = () => process.env.ADMIN_API_KEY?.trim() || null;
 export const adminPassword = () => process.env.ADMIN_PASSWORD?.trim() || null;
 export const adminPasswordHash = () => process.env.ADMIN_PASSWORD_HASH?.trim() || null;
-export const adminTotpSecret = () => process.env.ADMIN_TOTP_SECRET?.trim() || null;
 
 export function isAdminEnabled(): boolean {
   return Boolean(adminPasswordHash() || adminPassword() || adminKey());
@@ -32,13 +30,6 @@ export function isPasswordSeparated(): boolean {
   const pwd = adminPassword();
   const key = adminKey();
   return Boolean(pwd && (!key || pwd !== key));
-}
-
-export function isTotpEnabled(): boolean {
-  const secret = adminTotpSecret();
-  if (!secret) return false;
-  const decoded = decodeBase32(secret);
-  return decoded !== null && decoded.length >= 10;
 }
 
 export function sessionSecret(): string | null {
@@ -94,15 +85,17 @@ export function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
 }
 
-/** Gera hash scrypt no formato `scrypt$<saltHex>$<hashHex>` para ADMIN_PASSWORD_HASH. */
+/** Gera hash scrypt no formato `scrypt:<saltHex>:<hashHex>` (sem `$` para não conflitar com dotenv/Docker). */
 export function hashAdminPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");
   const derived = scryptSync(password, salt, 64).toString("hex");
-  return `scrypt$${salt}$${derived}`;
+  return `scrypt:${salt}:${derived}`;
 }
 
 export function verifyScryptHash(password: string, stored: string): boolean {
-  const parts = stored.split("$");
+  const sep = stored.startsWith("scrypt:") ? ":" : stored.startsWith("scrypt$") ? "$" : null;
+  if (!sep) return false;
+  const parts = stored.split(sep);
   if (parts.length !== 3 || parts[0] !== "scrypt") return false;
   const [, salt, expectedHex] = parts;
   if (!salt || !expectedHex || expectedHex.length % 2 !== 0) return false;
@@ -126,12 +119,6 @@ export function verifyAdminPassword(input: string): boolean {
   if (key) return safeEqual(input, key);
 
   return false;
-}
-
-export function verifyAdminTotp(code: string, now = Date.now()): boolean {
-  const secret = adminTotpSecret();
-  if (!secret) return true; // 2FA não habilitado
-  return verifyTotpCode(secret, code, now);
 }
 
 const sign = (secret: string, payload: string) =>

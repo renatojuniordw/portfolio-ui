@@ -9,21 +9,18 @@ import {
   getSessionCookieName,
   isAdminEnabled,
   isBlocked,
-  isTotpEnabled,
   logAdminEvent,
   recordFailure,
   sameOrigin,
   sessionCookieOptions,
   sessionSecret,
   verifyAdminPassword,
-  verifyAdminTotp,
 } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const PASSWORD_MAX = 256;
-const TOTP_MAX = 16;
 
 function redirect(to: string, extra?: (res: NextResponse) => void) {
   const res = new NextResponse(null, { status: 303, headers: { Location: to, ...ADMIN_HEADERS } });
@@ -31,7 +28,7 @@ function redirect(to: string, extra?: (res: NextResponse) => void) {
   return res;
 }
 
-/** Login: valida senha (separada ou fallback) + TOTP 2FA quando ativo. Erros nunca dizem qual fator falhou. */
+/** Login: valida senha (separada via hash scrypt ou fallback). Erros nunca revelam detalhes. */
 export async function POST(req: Request) {
   const secret = sessionSecret();
   if (!isAdminEnabled() || !secret) {
@@ -52,27 +49,23 @@ export async function POST(req: Request) {
 
   const form = await req.formData().catch(() => null);
   const password = form?.get("password");
-  const totp = form?.get("totp");
 
-  const passwordValid =
+  const valid =
     typeof password === "string" &&
     password.length > 0 &&
     password.length <= PASSWORD_MAX &&
     verifyAdminPassword(password);
 
-  const totpRequired = isTotpEnabled();
-  const totpValid = !totpRequired || (typeof totp === "string" && totp.length <= TOTP_MAX && verifyAdminTotp(totp));
-
-  if (!passwordValid || !totpValid) {
+  if (!valid) {
     recordFailure(ip);
-    logAdminEvent("login_failed", { ip, totpRequired });
+    logAdminEvent("login_failed", { ip });
     const delay = failDelayMs(ip);
     if (delay) await new Promise((r) => setTimeout(r, delay));
     return redirect(`${basePath}/login?erro=1`);
   }
 
   clearFailures(ip);
-  logAdminEvent("login_success", { ip, totpRequired });
+  logAdminEvent("login_success", { ip });
   return redirect(basePath, (res) =>
     res.cookies.set(getSessionCookieName(), createSessionToken(secret), sessionCookieOptions()),
   );

@@ -18,7 +18,7 @@ Portfólio de Renato Bezerra em Next.js 16 (App Router), React 19, TypeScript, T
 | `/projetos/comparar` | `src/app/projetos/comparar/page.tsx` | ISR 5 min | Compara o README de dois projetos do catálogo (`/api/v1/compare`) |
 | `/feed.xml` | `src/app/feed.xml/route.ts` | ISR 5 min | RSS do blog a partir do cortex |
 | `/api/ideas` | `src/app/api/ideas/route.ts` | Dinâmica | Proxy de `POST /api/v1/ideas` (formulário em `/contato`; repassa o IP do visitante) |
-| `/admin`, `/admin/login` | `src/app/admin/` | Dinâmica, `noindex` | Painel privado (métricas, ideias, saúde do hub). Sessão em cookie assinado (HttpOnly, SameSite=Strict, 8 h), limite de 5 tentativas/15 min por IP, `ADMIN_API_KEY` ausente = 404. Barrado em `src/proxy.ts` e de novo na página |
+| `/admin`, `/admin/login` (ou `ADMIN_PATH`) | `src/app/admin/` | Dinâmica, `noindex` | Console operacional privado (métricas, respostas, gestão de ideias, saúde do hub). Senha isolada via `ADMIN_PASSWORD_HASH` (`scrypt:<salt>:<hash>`), rota customizável `ADMIN_PATH` (`/admin` retorna 404 quando customizada), cookie `__Host-admin_session` em produção (HttpOnly, SameSite=Strict, 8 h), `ADMIN_ALLOWED_HOSTS`, limite de 5 tentativas/15 min por IP + teto global (25/15 min) e logs de auditoria. Credenciais geradas via `node scripts/admin-security-setup.mjs`. Barrado em `src/proxy.ts` e de novo na página |
 | `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | `src/app/*.ts` | Estáticas | |
 
 Rotas desconhecidas de projetos e artigos retornam 404.
