@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getHubDecisions, getHubMetrics, getHubTldr } from "../hub/data";
+import { getHubDecisions, getHubTldr } from "../hub/data";
 
 describe("hub data", () => {
   beforeEach(() => vi.stubEnv("HUB_API_URL", "http://hub.test"));
@@ -11,16 +11,6 @@ describe("hub data", () => {
   it("hub fora do ar devolve fallback em vez de lançar", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
     expect(await getHubDecisions("x")).toEqual([]);
-    expect(await getHubMetrics()).toBeNull();
-  });
-
-  it("métricas admin enviam Bearer com a chave do servidor", async () => {
-    vi.stubEnv("ADMIN_API_KEY", "segredo");
-    const fetchMock = vi.fn().mockResolvedValue(Response.json({ success: true, data: { byKind: [] } }));
-    vi.stubGlobal("fetch", fetchMock);
-    await getHubMetrics(6);
-    expect(fetchMock.mock.calls[0][0]).toBe("http://hub.test/api/v1/admin/responses/metrics?hours=6");
-    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer segredo");
   });
 });
 

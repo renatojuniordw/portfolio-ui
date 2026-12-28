@@ -1,21 +1,17 @@
 // Leituras do cortex para Server Components. Toda função devolve um fallback
 // (null/[]) se o hub estiver fora do ar: o site nunca quebra por causa dele.
-import { HubError, hubJson, isHubConfigured } from "./client";
+import { hubJson, isHubConfigured } from "./client";
 import type {
   HubCase,
   HubCaseCard,
   HubCategory,
   HubCompare,
   HubDecision,
-  HubHealthData,
-  HubIdea,
-  HubMetrics,
   HubPost,
   HubPostDetail,
   HubProject,
   HubProjectSummary,
   HubSearchHit,
-  ResponseSummary,
 } from "./types";
 
 const REVALIDATE = 300;
@@ -75,60 +71,6 @@ export const getHubTldr = (slug: string) =>
     });
     return tldr;
   });
-
-// --- Admin: a chave nunca sai do servidor e nada aqui é cacheado. ---
-
-function adminInit() {
-  return { headers: { Authorization: `Bearer ${process.env.ADMIN_API_KEY ?? ""}` }, cache: "no-store" as const };
-}
-
-export const getHubMetrics = (hours = 24) =>
-  safe<HubMetrics | null>(null, () => hubJson(`/api/v1/admin/responses/metrics?hours=${hours}`, adminInit()));
-
-export const getHubResponses = (limit = 20) =>
-  safe<ResponseSummary[]>([], () => hubJson(`/api/v1/admin/responses?limit=${limit}`, adminInit()));
-
-export const getHubIdeas = (limit = 50) =>
-  safe<HubIdea[]>([], () => hubJson(`/api/v1/ideas?limit=${limit}`, adminInit()));
-
-export async function updateHubIdeaStatus(
-  id: string,
-  status: string,
-): Promise<{ ok: true; idea?: HubIdea } | { ok: false; status: number; code: string; message: string }> {
-  if (!isHubConfigured()) {
-    return { ok: false, status: 503, code: "HUB_NOT_CONFIGURED", message: "Hub não configurado." };
-  }
-  try {
-    const idea = await hubJson<HubIdea>(`/api/v1/ideas/${encodeURIComponent(id)}`, {
-      ...adminInit(),
-      method: "PATCH",
-      headers: {
-        ...adminInit().headers,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ status }),
-    });
-    return { ok: true, idea };
-  } catch (err) {
-    const hubErr = err instanceof HubError ? err : null;
-    if (hubErr && (hubErr.status === 404 || hubErr.status === 405)) {
-      return {
-        ok: false,
-        status: 501,
-        code: "NOT_SUPPORTED",
-        message: "O Cortex atual ainda não expõe atualização de status de ideias (PATCH /api/v1/ideas/:id).",
-      };
-    }
-    return {
-      ok: false,
-      status: hubErr?.status ?? 503,
-      code: hubErr?.code ?? "HUB_ERROR",
-      message: hubErr?.message ?? "Não foi possível atualizar a ideia.",
-    };
-  }
-}
-
-export const getHubHealth = () => safe<HubHealthData | null>(null, () => hubJson("/health", { cache: "no-store" }));
 
 // --- Públicas, derivadas da busca/compare do hub. ---
 

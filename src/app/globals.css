@@ -60,10 +60,6 @@
     outline: none;
   }
 
-  /* Isola o console administrativo do chrome público sem depender de headers() dinâmico no RootLayout. */
-  body:has([data-admin-shell]) .public-chrome {
-    display: none !important;
-  }
 }
 
 @layer components {

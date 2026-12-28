@@ -77,22 +77,6 @@ Não há CI configurado neste repositório; os comandos acima são rodados manua
 
 Nenhuma variável é obrigatória para o site público e não há segredos versionados no repositório.
 
-### Painel administrativo
-
-O console operacional (`/admin` ou rota customizada via `ADMIN_PATH`) só fica ativo quando há credencial configurada no `.env` (sem ela, responde `404`).
-
-Para gerar **hash `scrypt` da senha**, segredo de sessão e uma rota customizada:
-
-```bash
-# Gera uma senha forte aleatória + hash scrypt, segredo de sessão e rota sugerida:
-node scripts/admin-security-setup.mjs
-
-# Ou informando sua própria senha (use aspas simples no zsh/bash se tiver $ ou !):
-node scripts/admin-security-setup.mjs 'sua-senha-forte-aqui'
-```
-
-Cole `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` e `ADMIN_PATH` no `.env` (em produção, adicione também `ADMIN_ALLOWED_HOSTS` com os domínios permitidos). No login, digite a **senha original** — nunca o hash `scrypt:...`. Veja todas as variáveis em [`.env.example`](.env.example).
-
 ## Conteúdo
 
 - **Novo artigo:** a fonte única é o cortex. Crie `knowledge/portfolio-ui/src/content/blog/<slug>.md` no repositório `cortex-unificando`, com `title`, `description`, `date` (formato `"AAAA-MM-DD"`, entre aspas), `tags` e, opcionalmente, `readingTime`. Use `##`/`###` para seções: com 3 ou mais, o sumário aparece sozinho. Artigos relacionados são escolhidos pelas tags em comum. Rode `hub ingest --project portfolio-ui` no cortex; o portfólio lê do hub e revalida a cada 5 min.

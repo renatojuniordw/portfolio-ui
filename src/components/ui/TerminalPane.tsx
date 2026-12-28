@@ -11,7 +11,6 @@ interface TerminalPaneProps {
   toggleTheme: () => void;
   setTheme: (theme: "light" | "dark") => void;
   onDownloadCv: () => void;
-  onOpenChat: (question?: string) => void;
 }
 
 interface TerminalLine {
@@ -42,7 +41,6 @@ const HELP_TEXT = [
   `  cd <rota>           navega (${Object.keys(ROUTE_ALIASES).join(", ")})`,
   "  theme [light|dark]  alterna ou define o tema",
   "  search <termo>      busca semântica em posts e projetos",
-  "  ask [pergunta]      abre o Tinho (assistente de IA)",
   "  cv                  baixa o currículo em PDF",
   "  whoami              quem sou eu",
   "  cat sobre.md        resumo profissional",
@@ -52,7 +50,7 @@ const HELP_TEXT = [
 
 const WELCOME_LINE: TerminalLine = {
   type: "output",
-  text: 'Digite "help" para ver os comandos ou "ask" para falar com o Tinho.',
+  text: 'Digite "help" para ver os comandos.',
 };
 
 export function TerminalPane({
@@ -61,7 +59,6 @@ export function TerminalPane({
   toggleTheme,
   setTheme,
   onDownloadCv,
-  onOpenChat,
 }: TerminalPaneProps) {
   const [lines, setLines] = React.useState<TerminalLine[]>([WELCOME_LINE]);
   const [value, setValue] = React.useState("");
@@ -150,12 +147,6 @@ export function TerminalPane({
         if (busy) return [{ type: "error", text: "aguarde a operação atual." }];
         void runSearch(term);
         return [];
-      }
-
-      case "ask": {
-        const question = args.join(" ");
-        onOpenChat(question || undefined);
-        return [{ type: "output", text: "abrindo o Tinho..." }];
       }
 
       case "cv":

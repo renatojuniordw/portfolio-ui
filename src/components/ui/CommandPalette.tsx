@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { TerminalPane } from "./TerminalPane";
 import { ModalDialog } from "./ModalDialog";
-import { openChatWidget } from "@/lib/chat/sources";
 import { downloadPDF } from "@/lib/utils";
 
 function isApplePlatform() {
@@ -88,7 +87,6 @@ export function CommandPalette() {
           toggleTheme={() => runCommand(toggleTheme)}
           setTheme={(t) => runCommand(() => setTheme(t))}
           onDownloadCv={() => runCommand(downloadCv)}
-          onOpenChat={(question) => runCommand(() => openChatWidget(question))}
         />
       </ModalDialog>
     </>

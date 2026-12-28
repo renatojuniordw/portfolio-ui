@@ -2,7 +2,6 @@ import { SplitText } from "@/components/fx/SplitText";
 import { SOCIALS } from "@/lib/constants";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
-import { IdeaForm } from "@/components/ui/IdeaForm";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { ArrowUpRight, Linkedin, Github } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -148,8 +147,6 @@ export default function ContactPage() {
               <CopyEmailButton email={SOCIALS.personal.email} />
             </div>
           </div>
-
-          <IdeaForm />
         </div>
       </div>
     </div>
