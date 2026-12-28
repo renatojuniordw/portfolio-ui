@@ -67,8 +67,6 @@ export default function RootLayout({
         className="antialiased selection:bg-tech/30"
         suppressHydrationWarning
       >
-        {/* Analytics só em produção e só depois do aceite do visitante. */}
-        {process.env.NODE_ENV === "production" && <Analytics />}
         {process.env.NODE_ENV === "production" && (
           <Script id="sw-register" strategy="afterInteractive">
             {`
@@ -87,6 +85,9 @@ export default function RootLayout({
             <LayoutWrapper>{children}</LayoutWrapper>
           </MotionProvider>
         </ThemeProvider>
+        {/* Analytics só em produção e só depois do aceite do visitante. Fica após o
+            conteúdo no DOM para o skip link ser o primeiro foco no Tab (o banner é fixed). */}
+        {process.env.NODE_ENV === "production" && <Analytics />}
       </body>
     </html>
   );
