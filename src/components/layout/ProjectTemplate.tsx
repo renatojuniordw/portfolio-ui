@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ExternalLink, Github, Globe, Code2, ListTree, type LucideIcon } from "lucide-react";
+import { ExternalLink, Github } from "lucide-react";
 import { SplitText } from "@/components/fx/SplitText";
 import { Button } from "@/components/ui/button";
-import { CaseStudyBlock } from "@/components/ui/CaseStudyBlock";
-import { SocialLinkCard } from "@/components/ui/SocialLinkCard";
 import {
   breadcrumbJsonLd,
   organizationJsonLd,
@@ -14,8 +12,9 @@ import {
 } from "@/lib/structured-data";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CaseMarkdown } from "@/components/projects/CaseMarkdown";
-import { VideoGallery } from "@/components/projects/VideoGallery";
-import { caseIcon } from "@/components/projects/case-icons";
+import { CaseFooter } from "@/components/projects/CaseFooter";
+import { CaseSections } from "@/components/projects/CaseSections";
+import { CaseSidebar } from "@/components/projects/CaseSidebar";
 import type { HubCase } from "@/lib/hub/types";
 import type { Project } from "@/lib/projects";
 import { PROJECT_AREAS } from "@/lib/project-areas";
@@ -26,18 +25,6 @@ import { projectBreadcrumbs, projectJsonLdData } from "@/lib/project-seo";
 // Classes completas e estáticas: o Tailwind só gera o que encontra escrito.
 const ACCENT_TEXT = { ia: "text-ia", tech: "text-tech", barraco: "text-barraco" } as const;
 const ACCENT_BG = { ia: "bg-ia", tech: "bg-tech", barraco: "bg-barraco" } as const;
-const ACCENT_HOVER = {
-  ia: "group-hover:bg-ia",
-  tech: "group-hover:bg-tech",
-  barraco: "group-hover:bg-barraco",
-} as const;
-// Em colunas, parágrafos não se partem e o título fica com o texto; listas fluem item a item.
-const COLUMN_FLOW = "[&>*:not(ul):not(ol)]:break-inside-avoid [&>h3]:break-after-avoid [&_li]:break-inside-avoid";
-const COLUMNS = {
-  2: `md:columns-2 md:gap-8 ${COLUMN_FLOW}`,
-  3: `md:columns-3 md:gap-8 ${COLUMN_FLOW}`,
-} as const;
-const LINK_ICON: Record<string, LucideIcon> = { site: Globe, github: Github, external: ExternalLink };
 const SCHEMAS = { organization: organizationJsonLd, service: serviceJsonLd } as const;
 
 interface ProjectTemplateProps {
@@ -55,13 +42,9 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
     githubUrl,
     liveUrl,
     overviewTitle,
-    overview,
     featuresTitle,
     features,
     sections,
-    sidebarTitle,
-    sidebar,
-    cards,
     accent,
     thumbnail,
     areas,
@@ -257,285 +240,19 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
 
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="space-y-16 lg:col-span-8">
-              {/* Overview */}
-              <section id="visao-geral" aria-labelledby="visao-geral-heading" className="space-y-5">
-                <h2
-                  id="visao-geral-heading"
-                  className="font-display text-2xl font-medium tracking-tight text-text lg:text-3xl"
-                >
-                  {overviewTitle}
-                </h2>
-                <div className="max-w-[65ch] space-y-4 text-base leading-relaxed text-text-secondary md:text-lg">
-                  <CaseMarkdown>{overview}</CaseMarkdown>
-                </div>
-              </section>
-
-              {/* Case Study */}
-              {project.caseStudy && (
-                <section id="case-study" aria-labelledby="case-study-heading" className="space-y-6 border-t border-border pt-12">
-                  <h2
-                    id="case-study-heading"
-                    className="font-display text-2xl font-medium tracking-tight text-text lg:text-3xl"
-                  >
-                    Case Study
-                  </h2>
-                  <div className="grid grid-cols-1 gap-5">
-                    <CaseStudyBlock type="challenge">
-                      <CaseMarkdown>{project.caseStudy.challenge}</CaseMarkdown>
-                    </CaseStudyBlock>
-                    <CaseStudyBlock type="solution">
-                      <CaseMarkdown>{project.caseStudy.solution}</CaseMarkdown>
-                    </CaseStudyBlock>
-                    <CaseStudyBlock type="result">
-                      <CaseMarkdown>{project.caseStudy.result}</CaseMarkdown>
-                    </CaseStudyBlock>
-                  </div>
-                </section>
-              )}
-
-              {/* Features */}
-              {features.length > 0 && (
-                <section id="funcionalidades" aria-labelledby="funcionalidades-heading" className="space-y-6 border-t border-border pt-12">
-                  <h2
-                    id="funcionalidades-heading"
-                    className="font-display text-2xl font-medium tracking-tight text-text lg:text-3xl"
-                  >
-                    {featuresTitle}
-                  </h2>
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    {features.map((feature) => {
-                      const Icon = caseIcon(feature.icon);
-                      return (
-                        <article
-                          key={feature.title}
-                          className="flex flex-col justify-between rounded-2xl border border-border bg-surface-1 p-6 transition-colors duration-300 hover:border-text-secondary"
-                        >
-                          <div>
-                            {Icon && (
-                              <div
-                                aria-hidden="true"
-                                className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg"
-                              >
-                                <Icon className={iconClass} size={20} />
-                              </div>
-                            )}
-                            <h3 className="mb-2 font-display text-lg font-medium leading-snug text-text">
-                              {feature.title}
-                            </h3>
-                            <p className="text-sm leading-relaxed text-text-secondary">
-                              {feature.description}
-                            </p>
-                          </div>
-                          {feature.link && (
-                            <a
-                              href={feature.link.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium ${iconClass} hover:opacity-80 transition-opacity`}
-                            >
-                              {feature.link.label}
-                              <span className="sr-only"> (abre em nova aba)</span>
-                              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                            </a>
-                          )}
-                        </article>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
-
-              {/* Extra Sections — fluxo editorial aberto, sem empilhar cards */}
-              {sections.map((section, idx) => {
-                const ids = extraSectionIds(id, section.id, idx);
-                const Icon = caseIcon(section.icon);
-                return (
-                  <section
-                    key={ids.anchor}
-                    id={ids.anchor}
-                    className="space-y-6 border-t border-border pt-12"
-                    aria-labelledby={ids.heading}
-                  >
-                    <div className="flex items-center gap-3.5">
-                      {Icon && (
-                        <div
-                          aria-hidden="true"
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-1"
-                        >
-                          <Icon className={iconClass} size={20} />
-                        </div>
-                      )}
-                      <h2
-                        id={ids.heading}
-                        className="font-display text-2xl font-medium tracking-tight text-text lg:text-3xl"
-                      >
-                        {section.title}
-                      </h2>
-                    </div>
-
-                    <div
-                      className={`space-y-4 leading-relaxed text-text-secondary ${section.columns ? `text-sm ${COLUMNS[section.columns]}` : "max-w-[65ch] text-base md:text-lg"}`}
-                    >
-                      {section.widget === "videos" && <VideoGallery urls={project.videos} />}
-                      {section.body && <CaseMarkdown>{section.body}</CaseMarkdown>}
-                    </div>
-                  </section>
-                );
-              })}
+              <CaseSections project={project} iconClass={iconClass} />
             </div>
 
             <aside className="space-y-6 lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
-              {/* Índice do case (desktop) */}
-              {tocItems.length > 2 && (
-                <nav
-                  aria-label="Seções deste case"
-                  className="hidden rounded-2xl border border-border bg-surface-1 p-6 lg:block"
-                >
-                  <p className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-muted">
-                    <ListTree size={14} aria-hidden="true" />
-                    Neste case
-                  </p>
-                  <ol className="space-y-1.5 text-sm">
-                    {tocItems.map((item) => (
-                      <li key={item.id}>
-                        <a
-                          href={`#${item.id}`}
-                          className="block py-1 text-text-secondary transition-colors hover:text-text"
-                        >
-                          {item.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ol>
-                </nav>
-              )}
-
-              {/* Tech Stack */}
-              {sidebar.length > 0 && (
-                <div className="rounded-2xl border border-border bg-surface-1 p-6">
-                  <h2 className="mb-5 flex items-center gap-2 font-display text-base font-medium text-text">
-                    <Code2 size={18} className={iconClass} aria-hidden="true" />
-                    {sidebarTitle}
-                  </h2>
-                  <dl className="divide-y divide-border/70 text-sm">
-                    {sidebar.map((tech) => (
-                      <div key={tech.label} className="py-2.5 first:pt-0 last:pb-0">
-                        <dt className="text-xs font-medium uppercase tracking-wider text-muted">
-                          {tech.label}
-                        </dt>
-                        <dd className="mt-0.5 font-medium text-text">{tech.name}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              )}
-
-              {/* Extra Cards */}
-              {cards.map((card) => {
-                const Icon = caseIcon(card.icon);
-                return (
-                  <div key={card.title} className="rounded-2xl border border-border bg-surface-1 p-6">
-                    <h2 className="mb-3 flex items-center gap-2 font-display text-base font-medium text-text">
-                      {Icon && <Icon size={18} className={iconClass} aria-hidden="true" />}
-                      {card.title}
-                    </h2>
-                    <div className="space-y-4 text-sm leading-relaxed text-text-secondary">
-                      {card.body && <CaseMarkdown>{card.body}</CaseMarkdown>}
-                      {card.link && (
-                        <Button variant="outline" size="sm" className="w-full rounded-full" asChild>
-                          <a
-                            href={card.link.href}
-                            {...(/^https?:\/\//.test(card.link.href)
-                              ? { target: "_blank", rel: "noopener noreferrer" }
-                              : {})}
-                          >
-                            {card.link.label}<span className="sr-only"> (abre em nova aba)</span> <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-                          </a>
-                        </Button>
-                      )}
-                      {card.links.length > 0 && (
-                        <nav aria-label={card.title} className="flex flex-col gap-3">
-                          {card.links.map((link) => (
-                            <SocialLinkCard
-                              key={link.href}
-                              href={link.href}
-                              icon={LINK_ICON[link.kind] ?? ExternalLink}
-                              label={link.label}
-                              hoverAccentClass={ACCENT_HOVER[accent]}
-                            />
-                          ))}
-                        </nav>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+              <CaseSidebar project={project} tocItems={tocItems} iconClass={iconClass} />
             </aside>
           </div>
 
           {hubInsights}
 
-          <ProjectCaseFooter nextProject={nextProject} />
+          <CaseFooter nextProject={nextProject} />
         </article>
       </div>
     </>
-  );
-}
-
-function ProjectCaseFooter({ nextProject }: { nextProject: Project | null }) {
-  return (
-    <section
-      aria-label="Próximos passos"
-      className="mt-20 grid grid-cols-1 gap-6 border-t border-border pt-12 md:grid-cols-2"
-    >
-      {nextProject && (
-        <Link
-          href={nextProject.link}
-          className="group flex flex-col justify-between gap-4 rounded-3xl border border-border bg-surface-1 p-7 transition-colors hover:border-text"
-        >
-          <span className="text-xs font-medium uppercase tracking-widest text-muted">Próximo case</span>
-          <div>
-            <p className="font-display text-xl font-medium text-text transition-colors group-hover:text-text-secondary">
-              {nextProject.title}
-            </p>
-            <p className="mt-1 line-clamp-2 text-sm text-text-secondary">{nextProject.description}</p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-text">
-            Ver case
-            <ArrowRight
-              aria-hidden="true"
-              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
-            />
-          </span>
-        </Link>
-      )}
-
-      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-surface-1/60 p-7">
-        <span className="text-xs font-medium uppercase tracking-widest text-muted">Contato</span>
-        <div>
-          <p className="font-display text-xl font-medium text-text">
-            Quer conversar sobre uma arquitetura parecida?
-          </p>
-          <p className="mt-1 text-sm text-text-secondary">
-            Disponível para projetos de IA aplicada, automação e engenharia front-end.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <Link
-            href="/contato"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-text px-5 py-2.5 text-sm font-medium text-bg transition-all hover:opacity-90 active:scale-[0.98]"
-          >
-            Vamos conversar
-            <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/projetos"
-            className="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary transition-colors hover:text-text"
-          >
-            Todos os projetos
-          </Link>
-        </div>
-      </div>
-    </section>
   );
 }
