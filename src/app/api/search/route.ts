@@ -52,8 +52,10 @@ export async function GET(req: Request) {
     const seen = new Set<string>();
     const results: SearchResult[] = [];
     for (const hit of hits) {
-      if (seen.has(hit.path)) continue; // hits vêm por trecho; fica o melhor de cada documento
-      seen.add(hit.path);
+      // hits vêm por trecho; fica o melhor de cada documento (o path sozinho colide entre projetos: README.md)
+      const key = `${hit.projectSlug}:${hit.path}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       const slug = blogSlug(hit);
       const href = hrefFor(hit, slug, projects);
       if (!href) continue;
@@ -70,6 +72,7 @@ export async function GET(req: Request) {
     return Response.json({ success: true, data: results }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     const err = e instanceof HubError ? e : null;
-    return fail(err?.status ?? 503, err?.code ?? "HUB_UNAVAILABLE", "Busca indisponível.");
+    const status = err?.status ?? 503;
+    return fail(status, err?.code ?? "HUB_UNAVAILABLE", status === 429 ? "Muitas buscas. Tente de novo em instantes." : "Busca indisponível.");
   }
 }

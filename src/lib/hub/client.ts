@@ -22,33 +22,39 @@ export function isHubConfigured(): boolean {
 
 type HubInit = RequestInit & { timeoutMs?: number; next?: { revalidate?: number } };
 
-/**
- * Chamada crua ao hub. O timeout vale até os headers chegarem; o corpo
- * só é cortado se `signal` abortar (ex.: visitante fechou a aba).
- */
-export async function hubRequest(path: string, init: HubInit = {}): Promise<Response> {
+/** Abre a requisição. `hold`: mantém o timeout armado até o corpo ser lido (quem chama deve usar `stop`). */
+async function open(path: string, init: HubInit, hold: boolean) {
   const base = baseUrl();
   if (!base) throw new HubError("HUB_NOT_CONFIGURED", 503, "Hub não configurado.");
 
   const { timeoutMs, signal, ...rest } = init;
   const ac = new AbortController();
-  if (signal?.aborted) ac.abort();
-  signal?.addEventListener("abort", () => ac.abort(), { once: true });
   const timer = setTimeout(() => ac.abort(), (timeoutMs ?? (Number(process.env.HUB_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS)));
+  const stop = () => clearTimeout(timer);
 
   try {
-    return await fetch(`${base}${path}`, { ...rest, signal: ac.signal });
+    const res = await fetch(`${base}${path}`, { ...rest, signal: signal ? AbortSignal.any([signal, ac.signal]) : ac.signal });
+    if (!hold) stop();
+    return { res, stop };
   } catch {
+    stop();
     throw new HubError("HUB_UNAVAILABLE", 503, "Hub indisponível.");
-  } finally {
-    clearTimeout(timer);
   }
+}
+
+/**
+ * Chamada crua ao hub. O timeout vale até os headers chegarem; o corpo
+ * só é cortado se `signal` abortar (ex.: visitante fechou a aba).
+ */
+export async function hubRequest(path: string, init: HubInit = {}): Promise<Response> {
+  return (await open(path, init, false)).res;
 }
 
 /** Chamada que desembrulha `{ success, data }` e normaliza erros em HubError. */
 export async function hubJson<T>(path: string, init: HubInit = {}): Promise<T> {
-  const res = await hubRequest(path, init);
-  const body = (await res.json().catch(() => null)) as
+  // O timeout cobre headers e corpo: um hub que trava no meio da resposta não prende a página.
+  const { res, stop } = await open(path, init, true);
+  const body = (await res.json().catch(() => null).finally(stop)) as
     | { success: true; data: T }
     | { success: false; error?: { code?: string; message?: string } }
     | null;

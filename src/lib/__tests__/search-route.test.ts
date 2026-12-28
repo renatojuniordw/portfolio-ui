@@ -58,6 +58,12 @@ describe("/api/search", () => {
     expect(body.data.map((r: { href: string }) => r.href)).toEqual(["/projetos/unificando/radar"]);
   });
 
+  it("mesmo path em projetos diferentes: o hit sem página não esconde o que tem página", async () => {
+    hub([hit("projeto-sem-pagina", "README.md"), hit("radar-unificando", "README.md")]);
+    const body = await (await call("q=x")).json();
+    expect(body.data.map((r: { href: string }) => r.href)).toEqual(["/projetos/unificando/radar"]);
+  });
+
   it("busca só em posts não consulta o catálogo de projetos", async () => {
     hub([hit("portfolio-ui", "src/content/blog/a.md", "blog-post")]);
     await call("q=x&kind=blog-post");
