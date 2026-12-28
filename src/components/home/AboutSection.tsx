@@ -91,7 +91,7 @@ export function AboutSection() {
             <Accessibility size={24} className="text-text" aria-hidden="true" />
           </div>
           <div className="text-center sm:text-left">
-            <h3 className="text-base font-medium text-text mb-2 uppercase tracking-wider text-xs">
+            <h3 className="font-medium text-text mb-2 uppercase tracking-wider text-xs">
               Acessibilidade e Inclusão (PCD)
             </h3>
             <p className="text-sm text-text-secondary leading-relaxed">

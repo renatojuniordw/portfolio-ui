@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Script from "next/script";
 import { useSyncExternalStore } from "react";
 
@@ -51,13 +52,13 @@ export function Analytics() {
     <div
       role="region"
       aria-label="Aviso de analytics"
-      className="fixed bottom-4 left-4 z-50 max-w-sm rounded-2xl border border-border bg-surface-1 p-4 text-sm text-text-secondary shadow-lg"
+      className="fixed bottom-4 left-4 right-4 z-50 sm:right-auto max-w-sm rounded-2xl border border-border bg-surface-1 p-4 text-sm text-text-secondary shadow-lg"
     >
       <p>
         Uso o Google Analytics para medir visitas. Só ativa se você aceitar.{" "}
-        <a href="/privacidade" className="underline underline-offset-2 hover:text-text">
+        <Link href="/privacidade" className="underline underline-offset-2 hover:text-text">
           Privacidade
-        </a>
+        </Link>
       </p>
       <div className="mt-3 flex gap-2">
         <button

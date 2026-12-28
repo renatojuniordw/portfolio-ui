@@ -33,6 +33,7 @@ export default async function CompararPage({ searchParams }: { searchParams: Pro
           <label key={name} className="flex flex-col gap-1 text-sm text-text-secondary">
             Projeto {name.toUpperCase()}
             <select
+              key={`${name}-${name === "a" ? slugA : slugB}`}
               name={name}
               defaultValue={name === "a" ? slugA : slugB}
               className="min-h-11 rounded-xl border border-border bg-bg px-3 text-text"

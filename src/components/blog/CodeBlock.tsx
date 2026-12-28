@@ -53,7 +53,7 @@ export function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
       <button
         type="button"
         onClick={copy}
-        className="absolute right-2 top-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-bg px-3 font-body text-xs font-medium text-text-secondary transition-colors hover:border-text hover:text-text"
+        className="absolute right-2 top-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-bg px-3 font-body text-xs font-medium text-text-secondary transition-colors hover:border-text hover:text-text"
       >
         {status === "copied" ? (
           <Check aria-hidden="true" className="h-3.5 w-3.5" />

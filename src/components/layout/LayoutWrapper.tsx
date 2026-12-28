@@ -64,7 +64,7 @@ const Header = memo(function Header() {
           <Link
             href="/"
             aria-label="RB. Renato Bezerra — página inicial"
-            className="inline-flex min-h-11 shrink-0 items-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
           >
             <Logo />
           </Link>
@@ -276,7 +276,7 @@ const Footer = memo(function Footer() {
             <Link
               href="/"
               aria-label="RB. Renato Bezerra — página inicial"
-              className="inline-flex w-max items-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
+              className="inline-flex min-h-11 min-w-11 w-max items-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
             >
               RB<span className="text-tech">.</span>
             </Link>

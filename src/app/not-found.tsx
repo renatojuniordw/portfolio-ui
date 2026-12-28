@@ -1,12 +1,14 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Home, ArrowLeft } from "lucide-react";
+import { Home } from "lucide-react";
+import { BackButton } from "./BackButton";
+
+export const metadata: Metadata = { title: "Página não encontrada | Renato Bezerra" };
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-bg flex flex-col items-center justify-center p-6 relative overflow-hidden text-center selection:bg-text selection:text-bg">
+    <div className="min-h-screen bg-bg flex flex-col items-center justify-center px-6 pt-24 pb-12 relative overflow-hidden text-center selection:bg-text selection:text-bg">
       <div className="fx-rise space-y-8 z-10 max-w-xl">
         <p
           aria-hidden="true"
@@ -37,15 +39,7 @@ export default function NotFound() {
             </Link>
           </Button>
 
-          <Button
-            size="lg"
-            variant="outline"
-            className="px-8 rounded-full font-medium border-border text-text hover:bg-surface-1 transition-all w-full sm:w-auto"
-            onClick={() => { if (window.history.length > 1) window.history.back(); else window.location.href = "/"; }}
-          >
-            <ArrowLeft size={18} className="mr-2" aria-hidden="true" />
-            Voltar
-          </Button>
+          <BackButton />
         </div>
       </div>
     </div>
