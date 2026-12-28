@@ -84,7 +84,7 @@ export default async function CompararPage({ searchParams }: { searchParams: Pro
       )}
 
       <p className="mt-12 text-sm">
-        <Link href="/projetos" className="text-ia underline">Voltar aos projetos</Link>
+        <Link href="/projetos" className="inline-flex min-h-11 items-center text-ia underline">Voltar aos projetos</Link>
       </p>
     </PageLayout>
   );

@@ -254,7 +254,7 @@ export function TerminalPane({
                             e.preventDefault();
                             onNavigate(l.href);
                           }}
-                          className="text-ia underline"
+                          className="inline-flex min-h-11 items-center text-ia underline"
                         >
                           {l.label}
                         </a>
@@ -270,7 +270,7 @@ export function TerminalPane({
 
       <form
         onSubmit={handleSubmit}
-        className="flex shrink-0 items-center gap-2 border-t border-border px-4 py-3 focus-within:bg-surface-1"
+        className="flex shrink-0 items-center gap-2 border-t border-border px-4 py-3 focus-within:bg-surface-1 focus-within:ring-2 focus-within:ring-inset focus-within:ring-tech"
       >
         <span className="hidden shrink-0 text-ia sm:inline" aria-hidden="true">
           renato@portfolio

@@ -161,7 +161,7 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
               {project.group === "unificando" && (
                 <Link
                   href="/unificando"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-ia/30 bg-ia/5 px-3.5 py-1 text-xs font-medium uppercase tracking-wider text-ia transition-colors hover:bg-ia/10"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ia/30 bg-ia/5 px-3.5 py-1 text-xs font-medium uppercase tracking-wider text-ia transition-colors hover:bg-ia/10"
                 >
                   Parte do Unificando
                 </Link>
@@ -228,7 +228,7 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
                     {item.href ? (
                       <a
                         href={item.href}
-                        className="underline decoration-border underline-offset-4 transition-colors hover:decoration-text"
+                        className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 transition-colors hover:decoration-text"
                       >
                         {item.value}
                       </a>
@@ -331,7 +331,7 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
                               href={feature.link.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className={`mt-4 inline-flex items-center gap-1.5 text-sm font-medium ${iconClass} hover:opacity-80 transition-opacity`}
+                              className={`mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium ${iconClass} hover:opacity-80 transition-opacity`}
                             >
                               {feature.link.label}
                               <span className="sr-only"> (abre em nova aba)</span>
@@ -413,10 +413,10 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
               {/* Tech Stack */}
               {sidebar.length > 0 && (
                 <div className="rounded-2xl border border-border bg-surface-1 p-6">
-                  <h3 className="mb-5 flex items-center gap-2 font-display text-base font-medium text-text">
+                  <h2 className="mb-5 flex items-center gap-2 font-display text-base font-medium text-text">
                     <Code2 size={18} className={iconClass} aria-hidden="true" />
                     {sidebarTitle}
-                  </h3>
+                  </h2>
                   <dl className="divide-y divide-border/70 text-sm">
                     {sidebar.map((tech) => (
                       <div key={tech.label} className="py-2.5 first:pt-0 last:pb-0">
@@ -435,10 +435,10 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
                 const Icon = caseIcon(card.icon);
                 return (
                   <div key={card.title} className="rounded-2xl border border-border bg-surface-1 p-6">
-                    <h3 className="mb-3 flex items-center gap-2 font-display text-base font-medium text-text">
+                    <h2 className="mb-3 flex items-center gap-2 font-display text-base font-medium text-text">
                       {Icon && <Icon size={18} className={iconClass} aria-hidden="true" />}
                       {card.title}
-                    </h3>
+                    </h2>
                     <div className="space-y-4 text-sm leading-relaxed text-text-secondary">
                       {card.body && <CaseMarkdown>{card.body}</CaseMarkdown>}
                       {card.link && (
@@ -449,12 +449,12 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
                               ? { target: "_blank", rel: "noopener noreferrer" }
                               : {})}
                           >
-                            {card.link.label} <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                            {card.link.label}<span className="sr-only"> (abre em nova aba)</span> <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                           </a>
                         </Button>
                       )}
                       {card.links.length > 0 && (
-                        <nav className="flex flex-col gap-3">
+                        <nav aria-label={card.title} className="flex flex-col gap-3">
                           {card.links.map((link) => (
                             <SocialLinkCard
                               key={link.href}

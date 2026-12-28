@@ -1,3 +1,4 @@
+import { ResetConsentButton } from "@/components/fx/Analytics";
 import { SOCIALS } from "@/lib/constants";
 import { buildMetadata } from "@/lib/seo";
 
@@ -15,7 +16,7 @@ export default function PrivacyPage() {
     <div className="mx-auto min-h-screen max-w-3xl px-6 pt-32 pb-24 text-text-secondary">
       <h1 className="font-display text-4xl font-bold text-text">Privacidade</h1>
       <p className="mt-4">
-        Este é um portfólio pessoal. Ele trata poucos dados, e esta página lista quais. Rascunho sujeito a revisão do responsável.
+        Este é um portfólio pessoal. Ele trata poucos dados, e esta página lista quais.
       </p>
 
       <h2 className="mt-10 text-xl font-semibold text-text">O que o site trata</h2>
@@ -25,10 +26,32 @@ export default function PrivacyPage() {
           endereço IP do visitante, só para limitar o uso.
         </li>
         <li>
-          <strong className="text-text">Google Analytics.</strong> Mede visitas e só é ativado se você aceitar o aviso.
-          Você pode mudar de ideia limpando os dados do site no navegador.
+          <strong className="text-text">Google Analytics.</strong> Mede visitas (páginas vistas, origem, tipo de
+          dispositivo) e só é ativado se você aceitar o aviso. Depois do aceite, o Google grava cookies no seu
+          navegador e recebe esses dados de uso.
+        </li>
+        <li>
+          <strong className="text-text">Preferências no navegador.</strong> O site guarda neste navegador, no
+          armazenamento local, a sua escolha sobre analytics e o tema (claro ou escuro). Esses dados não saem do
+          seu aparelho.
+        </li>
+        <li>
+          <strong className="text-text">Contato.</strong> O site não tem formulário de contato. Se você me escrever por e-mail ou
+          WhatsApp, recebo o que você enviar por esses serviços, que têm suas próprias políticas.
         </li>
       </ul>
+
+      <h2 className="mt-10 text-xl font-semibold text-text">O que o site não faz</h2>
+      <p className="mt-3">
+        Não há cadastro, login nem anúncios. Os dados públicos do GitHub exibidos na página inicial são buscados
+        pelo servidor, sem enviar nada sobre você.
+      </p>
+
+      <h2 className="mt-10 text-xl font-semibold text-text">Sua escolha sobre analytics</h2>
+      <p className="mt-3">Você pode aceitar, recusar ou mudar de ideia quando quiser.</p>
+      <div className="mt-4">
+        <ResetConsentButton />
+      </div>
 
       <h2 className="mt-10 text-xl font-semibold text-text">Seus direitos</h2>
       <p className="mt-3">

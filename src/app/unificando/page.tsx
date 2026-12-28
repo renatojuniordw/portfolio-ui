@@ -95,6 +95,7 @@ export default async function UnificandoPage() {
             className="inline-flex items-center justify-center gap-2 rounded-full bg-text px-5 py-3 text-sm font-medium text-bg transition-opacity hover:opacity-90"
           >
             Acessar unificando.com.br
+            <span className="sr-only"> (abre em nova aba)</span>
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
           <a
@@ -105,6 +106,7 @@ export default async function UnificandoPage() {
           >
             <Github className="h-4 w-4" aria-hidden="true" />
             GitHub da organização
+            <span className="sr-only"> (abre em nova aba)</span>
           </a>
         </div>
       </section>
@@ -144,7 +146,7 @@ export default async function UnificandoPage() {
       <div className="mt-16 border-t border-border pt-8">
         <Link
           href="/projetos"
-          className="inline-flex items-center gap-2 text-sm font-medium text-text transition-colors hover:text-text-secondary"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text transition-colors hover:text-text-secondary"
         >
           Ver todos os projetos, incluindo trabalhos independentes
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -290,7 +290,7 @@ const Footer = memo(function Footer() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary transition-colors hover:text-text"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-medium text-text-secondary transition-colors hover:text-text"
               >
                 {item.label}
               </Link>

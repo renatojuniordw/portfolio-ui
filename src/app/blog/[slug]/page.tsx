@@ -124,7 +124,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <nav aria-label="Breadcrumb" className="mb-12 text-sm font-medium">
             <ol className="flex flex-wrap items-center gap-2 text-text-secondary">
               <li>
-                <Link href="/" className="hover:text-text transition-colors">
+                <Link href="/" className="inline-flex min-h-11 items-center hover:text-text transition-colors">
                   Home
                 </Link>
               </li>
@@ -132,7 +132,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 ›
               </li>
               <li>
-                <Link href="/blog" className="hover:text-text transition-colors">
+                <Link href="/blog" className="inline-flex min-h-11 items-center hover:text-text transition-colors">
                   Blog
                 </Link>
               </li>
@@ -207,6 +207,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                       {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     >
                       {children}
+                      {isExternal && <span className="sr-only"> (abre em nova aba)</span>}
                     </a>
                   );
                 },

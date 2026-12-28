@@ -5,19 +5,20 @@ import { Check, Copy } from "lucide-react";
 
 export function CopyEmailButton({ email }: { email: string }) {
   const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2000);
+    if (!copied && !failed) return;
+    const timer = window.setTimeout(() => { setCopied(false); setFailed(false); }, 2000);
     return () => window.clearTimeout(timer);
-  }, [copied]);
+  }, [copied, failed]);
 
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(email);
       setCopied(true);
     } catch {
-      setCopied(false);
+      setFailed(true);
     }
   }
 
@@ -33,7 +34,7 @@ export function CopyEmailButton({ email }: { email: string }) {
       ) : (
         <Copy className="h-4 w-4 text-text-secondary" aria-hidden="true" />
       )}
-      <span aria-live="polite">{copied ? "Copiado" : "Copiar e-mail"}</span>
+      <span aria-live="polite">{failed ? "Não foi possível copiar" : copied ? "Copiado" : "Copiar e-mail"}</span>
     </button>
   );
 }

@@ -79,3 +79,23 @@ export function Analytics() {
     </div>
   );
 }
+
+/** Apaga a escolha salva e faz o aviso de consentimento voltar. */
+export function ResetConsentButton() {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        try {
+          window.localStorage.removeItem(KEY);
+        } catch {
+          // sem storage: não há escolha salva para apagar.
+        }
+        window.dispatchEvent(new Event(EVENT));
+      }}
+      className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium text-text transition-colors hover:border-text"
+    >
+      Rever minha escolha de analytics
+    </button>
+  );
+}

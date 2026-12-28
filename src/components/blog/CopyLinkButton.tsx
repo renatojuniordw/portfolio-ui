@@ -5,19 +5,20 @@ import { Check, Link2 } from "lucide-react";
 
 export function CopyLinkButton({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2000);
+    if (!copied && !failed) return;
+    const timer = window.setTimeout(() => { setCopied(false); setFailed(false); }, 2000);
     return () => window.clearTimeout(timer);
-  }, [copied]);
+  }, [copied, failed]);
 
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
     } catch {
-      setCopied(false);
+      setFailed(true);
     }
   }
 
@@ -33,7 +34,7 @@ export function CopyLinkButton({ url }: { url: string }) {
       ) : (
         <Link2 aria-hidden="true" className="w-4 h-4" />
       )}
-      <span aria-live="polite">{copied ? "Link copiado" : "Copiar link"}</span>
+      <span aria-live="polite">{failed ? "Não foi possível copiar" : copied ? "Link copiado" : "Copiar link"}</span>
     </button>
   );
 }
