@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getFeaturedProjects, getProjects, toProject } from "../projects";
+import { getProjects, pickFeatured, toProject } from "../projects";
 import { AREA_FILTERS, PROJECT_AREAS, filterByArea, parseAreaFilter } from "../project-areas";
 import { extraSectionIds } from "../project-sections";
 import { hubCard, stubHub } from "./hub-fixtures";
@@ -45,13 +45,13 @@ describe("catálogo de projetos (fonte única: hub)", () => {
     stubHub({
       [CASES]: [hubCard("a", { featured: true }), hubCard("b"), hubCard("c", { featured: true })],
     });
-    expect((await getFeaturedProjects()).map((p) => p.id)).toEqual(["a", "c"]);
+    expect(pickFeatured(await getProjects()).map((p) => p.id)).toEqual(["a", "c"]);
   });
 
   it("hub fora do ar: catálogo vazio, sem lançar", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
     expect(await getProjects()).toEqual([]);
-    expect(await getFeaturedProjects()).toEqual([]);
+    expect(pickFeatured(await getProjects())).toEqual([]);
   });
 
   it("DTOs dos cards são serializáveis (sem ReactNode)", async () => {

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -81,14 +80,5 @@ export function CaseMarkdown({ children, inline = false }: { children: string; i
     >
       {children}
     </ReactMarkdown>
-  );
-}
-
-/** Texto de um card, com espaçamento entre parágrafos. */
-export function CaseText({ children }: { children: string }): ReactNode {
-  return (
-    <div className="space-y-4">
-      <CaseMarkdown>{children}</CaseMarkdown>
-    </div>
   );
 }

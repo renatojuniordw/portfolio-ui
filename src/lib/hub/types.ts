@@ -10,12 +10,6 @@ export interface HubCounts {
   decisions: number;
 }
 
-export interface HubProject {
-  slug: string;
-  status: string;
-  counts: HubCounts;
-}
-
 /** Case de projeto (padrão único, `knowledge/portfolio-ui/src/content/projects/<slug>.md` no cortex). */
 export interface HubCaseCard {
   slug: string;

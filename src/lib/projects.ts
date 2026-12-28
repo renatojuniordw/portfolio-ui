@@ -38,6 +38,4 @@ export async function getProjects(): Promise<Project[]> {
 }
 
 /** Seleção editorial exibida na home (`featured` no hub), na ordem do catálogo. */
-export async function getFeaturedProjects(): Promise<Project[]> {
-  return (await getProjects()).filter((p) => p.featured);
-}
+export const pickFeatured = (projects: Project[]): Project[] => projects.filter((p) => p.featured);

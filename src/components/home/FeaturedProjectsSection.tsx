@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { getProjects } from "@/lib/projects";
+import { getProjects, pickFeatured } from "@/lib/projects";
 import { PROJECT_AREAS } from "@/lib/project-areas";
 
 export async function FeaturedProjectsSection() {
   const projects = await getProjects();
-  const featured = projects.filter((p) => p.featured);
+  const featured = pickFeatured(projects);
   if (featured.length === 0) {
     // Hub fora do ar (ou sem destaques): mantém a seção e a âncora, com um aviso em vez de sumir.
     return (

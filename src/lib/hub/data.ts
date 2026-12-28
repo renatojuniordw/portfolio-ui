@@ -9,7 +9,6 @@ import type {
   HubDecision,
   HubPost,
   HubPostDetail,
-  HubProject,
   HubProjectSummary,
   HubSearchHit,
 } from "./types";
@@ -24,11 +23,6 @@ async function safe<T>(fallback: T, load: () => Promise<T>): Promise<T> {
     return fallback;
   }
 }
-
-export const getHubProjects = () =>
-  safe<HubProject[]>([], () =>
-    hubJson("/api/v1/projects?surface=portfolio&pageSize=100", { next: { revalidate: REVALIDATE } }),
-  );
 
 export const getHubCases = () =>
   safe<HubCaseCard[]>([], () => hubJson("/api/v1/cases?pageSize=100", { next: { revalidate: REVALIDATE } }));
