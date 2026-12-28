@@ -12,6 +12,7 @@ import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { EasterEgg } from "@/components/fx/EasterEgg";
 import { ChatWidgetLoader } from "@/components/ui/ChatWidgetLoader";
 import { MotionProvider } from "@/components/fx/MotionProvider";
+import { Analytics } from "@/components/fx/Analytics";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -62,25 +63,8 @@ export default function RootLayout({
         className="antialiased selection:bg-tech/30"
         suppressHydrationWarning
       >
-        {/* Analytics só em produção e fora de localhost: build local (`next start`, Docker) não polui a propriedade real. */}
-        {process.env.NODE_ENV === "production" && (
-          <>
-            <Script
-              src="https://www.googletagmanager.com/gtag/js?id=G-2WSFGQCP27"
-              strategy="afterInteractive"
-            />
-            <Script id="google-analytics" strategy="afterInteractive">
-              {`
-                if (!/^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(location.hostname)) {
-                  window.dataLayer = window.dataLayer || [];
-                  function gtag(){dataLayer.push(arguments);}
-                  gtag('js', new Date());
-                  gtag('config', 'G-2WSFGQCP27');
-                }
-              `}
-            </Script>
-          </>
-        )}
+        {/* Analytics só em produção e só depois do aceite do visitante. */}
+        {process.env.NODE_ENV === "production" && <Analytics />}
         {process.env.NODE_ENV === "production" && (
           <Script id="sw-register" strategy="afterInteractive">
             {`

@@ -264,6 +264,7 @@ const FOOTER_LINKS = [
   { label: "Blog", href: "/blog" },
   { label: "Currículo", href: "/curriculo" },
   { label: "Contato", href: "/contato" },
+  { label: "Privacidade", href: "/privacidade" },
 ] as const;
 
 const Footer = memo(function Footer() {
