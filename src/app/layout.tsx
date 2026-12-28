@@ -56,6 +56,8 @@ export default function RootLayout({
         {/* Marca a primeira visita à home na sessão para a animação decorativa
             do logo. Roda antes da pintura; falha de storage não quebra nada. */}
         <script
+          // WebKit mascara o conteúdo de scripts inline já executados; sem isso o React acusa mismatch.
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: INTRO_SCRIPT,
           }}
