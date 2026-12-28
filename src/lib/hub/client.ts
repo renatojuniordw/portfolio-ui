@@ -23,8 +23,8 @@ export function isHubConfigured(): boolean {
 type HubInit = RequestInit & { timeoutMs?: number; next?: { revalidate?: number } };
 
 /**
- * Chamada crua ao hub. O timeout vale até os headers chegarem; o corpo (SSE)
- * segue livre e só é cortado se `signal` abortar (ex.: visitante fechou a aba).
+ * Chamada crua ao hub. O timeout vale até os headers chegarem; o corpo
+ * só é cortado se `signal` abortar (ex.: visitante fechou a aba).
  */
 export async function hubRequest(path: string, init: HubInit = {}): Promise<Response> {
   const base = baseUrl();

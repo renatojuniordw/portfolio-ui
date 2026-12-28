@@ -46,7 +46,7 @@ Rotas desconhecidas de projetos e artigos retornam 404.
 
 ### Projetos: fonte única no cortex
 
-Nenhum texto de projeto vive neste repositório. Cada projeto é **um arquivo de case** em `knowledge/portfolio-ui/src/content/projects/<slug>.md` no repositório do cortex, num [padrão único](../../cortex-unificando/docs/PROJECT-CASES.md) (frontmatter estruturado + Markdown). O hub valida, ingere e serve em `/api/v1/cases`; o site, o `sitemap.xml` e o `/llms.txt` leem dali, e o mesmo texto fica disponível para chat, MCP e agentes. Com o hub fora do ar, a lista de projetos fica vazia (o hub guarda cache de 5 min).
+Nenhum texto de projeto vive neste repositório. Cada projeto é **um arquivo de case** em `knowledge/portfolio-ui/src/content/projects/<slug>.md` no repositório do cortex, num [padrão único](../../cortex-unificando/docs/PROJECT-CASES.md) (frontmatter estruturado + Markdown). O hub valida, ingere e serve em `/api/v1/cases`; o site, o `sitemap.xml` e o `/llms.txt` leem dali, e o mesmo texto fica disponível para MCP e agentes. Com o hub fora do ar, a lista de projetos fica vazia (o hub guarda cache de 5 min).
 
 - **Card (`ProjectCard`):** `id` (slug), `title`, `category`, `description`, `accent`, `techs`, `areas`, `group`, `thumbnail`, `status` e `featured`, todos do case/projeto no hub.
 - **Página:** `ProjectTemplate` segue visão geral → participação (`role`) → desafio/solução/resultado → funcionalidades → seções extras → stack e cartões laterais. O texto longo é Markdown (`CaseMarkdown`). `role` só é preenchido com informação explícita; não invente função, período, status ou métricas.
