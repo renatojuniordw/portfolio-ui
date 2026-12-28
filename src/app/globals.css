@@ -63,7 +63,7 @@
 
 @layer components {
   .section-wrapper {
-    @apply w-full px-8 py-24 lg:py-32 lg:px-24 2xl:px-40 relative border-t border-border;
+    @apply w-full px-5 sm:px-8 py-20 lg:py-24 lg:px-12 relative border-t border-border;
   }
 
   .section-title {
@@ -253,6 +253,20 @@
   }
 }
 
+@keyframes reading-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.reading-progress-bar {
+  animation: reading-progress linear;
+  animation-timeline: scroll(root);
+}
+
 .fx-rise {
   animation: fx-rise 600ms var(--ease-out) both;
   animation-delay: var(--fx-delay, 0ms);
@@ -300,6 +314,17 @@ dialog.modal::backdrop {
 }
 dialog.modal[open]::backdrop {
   animation: backdrop-in 200ms ease-out;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background-color: var(--bg);
+    backdrop-filter: none;
+  }
+  dialog.modal::backdrop {
+    background: rgb(0 0 0 / 0.72);
+    backdrop-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

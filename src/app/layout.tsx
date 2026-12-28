@@ -10,7 +10,7 @@ import LayoutWrapper from "@/components/layout/LayoutWrapper";
 import Script from "next/script";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { EasterEgg } from "@/components/fx/EasterEgg";
-import { CommandPaletteLoader } from "@/components/ui/CommandPaletteLoader";
+import { ChatWidgetLoader } from "@/components/ui/ChatWidgetLoader";
 import { MotionProvider } from "@/components/fx/MotionProvider";
 
 const inter = Inter({
@@ -62,19 +62,25 @@ export default function RootLayout({
         className="antialiased selection:bg-tech/30"
         suppressHydrationWarning
       >
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-2WSFGQCP27"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-
-            gtag('config', 'G-2WSFGQCP27');
-          `}
-        </Script>
+        {/* Analytics só em produção e fora de localhost: build local (`next start`, Docker) não polui a propriedade real. */}
+        {process.env.NODE_ENV === "production" && (
+          <>
+            <Script
+              src="https://www.googletagmanager.com/gtag/js?id=G-2WSFGQCP27"
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                if (!/^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(location.hostname)) {
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', 'G-2WSFGQCP27');
+                }
+              `}
+            </Script>
+          </>
+        )}
         {process.env.NODE_ENV === "production" && (
           <Script id="sw-register" strategy="afterInteractive">
             {`
@@ -91,7 +97,7 @@ export default function RootLayout({
           <MotionProvider>
             <EasterEgg />
             <LayoutWrapper>{children}</LayoutWrapper>
-            <CommandPaletteLoader />
+            <ChatWidgetLoader />
           </MotionProvider>
         </ThemeProvider>
       </body>

@@ -6,8 +6,21 @@ import { PageLayout } from "@/components/layout/PageLayout";
 import { ProjectGrid } from "@/components/ui/ProjectGrid";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd, organizationJsonLd } from "@/lib/structured-data";
-import { PROJECTS } from "@/lib/projects";
+import { getProjects } from "@/lib/projects";
+import { getHubCategories } from "@/lib/hub/data";
 import { SOCIALS } from "@/lib/constants";
+import { hubJson, isHubConfigured } from "@/lib/hub/client";
+import type { HubHealth } from "@/lib/hub/types";
+
+/** Selo opcional: qualquer falha do hub só esconde o selo, nunca quebra a página. */
+async function getHubHealth(): Promise<HubHealth | null> {
+  if (!isHubConfigured()) return null;
+  try {
+    return await hubJson<HubHealth>("/health", { next: { revalidate: 60 }, timeoutMs: 4_000 });
+  } catch {
+    return null;
+  }
+}
 
 export const generateMetadata = () =>
   buildMetadata({
@@ -27,13 +40,18 @@ export const generateMetadata = () =>
     ],
   });
 
-export default function UnificandoPage() {
+export default async function UnificandoPage() {
+  const health = await getHubHealth();
   const breadcrumbs = [
     { name: "Home", item: "/" },
     { name: "Unificando", item: "/unificando" },
   ];
 
-  const tools = PROJECTS.filter((project) => project.group === "unificando");
+  const [allProjects, categories] = await Promise.all([getProjects(), getHubCategories()]);
+  const tools = allProjects.filter((project) => project.group === "unificando");
+  const topCategories = categories
+    .filter((c) => (c.documentCount ?? 0) > 0)
+    .sort((a, b) => (b.documentCount ?? 0) - (a.documentCount ?? 0));
 
   return (
     <PageLayout maxWidth="5xl">
@@ -58,6 +76,16 @@ export default function UnificandoPage() {
           independentes (freelas, tributos e produtos pontuais) ficam na página
           de projetos.
         </p>
+
+        {health && (
+          <p className="text-sm text-text-secondary">
+            <span aria-hidden="true">{health.status === "ok" ? "🟢" : "🟡"} </span>
+            Hub de conhecimento (IA do terminal):{" "}
+            {health.status === "ok" ? "operacional" : "degradado"}
+            {health.data?.embeddedChunks != null &&
+              ` · ${health.data.embeddedChunks} trechos indexados`}
+          </p>
+        )}
 
         <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center">
           <a
@@ -90,6 +118,28 @@ export default function UnificandoPage() {
         </h2>
         <ProjectGrid projects={tools} />
       </section>
+
+      {topCategories.length > 0 && (
+        <section aria-labelledby="base-conhecimento" className="mt-16 space-y-4">
+          <h2 id="base-conhecimento" className="text-2xl font-display font-bold">
+            Base de conhecimento
+          </h2>
+          <p className="max-w-2xl text-sm text-text-secondary">
+            Documentos que o hub indexa e classifica automaticamente, por categoria.
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {topCategories.map((c) => (
+              <li
+                key={c.slug}
+                title={c.description}
+                className="rounded-full border border-border bg-bg px-3 py-1 text-xs font-medium text-text-secondary"
+              >
+                {c.name} · {c.documentCount}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="mt-16 border-t border-border pt-8">
         <Link

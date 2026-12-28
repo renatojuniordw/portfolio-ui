@@ -9,8 +9,39 @@ import { Tag } from "@/components/ui/Tag";
 import { formatPostDate, isIsoDate } from "@/lib/dates";
 import { searchPosts } from "@/lib/search";
 import type { BlogPostSummary } from "@/types/blog";
+import type { SearchResult } from "@/lib/hub/types";
 
 const URL_UPDATE_DELAY_MS = 250;
+const SEMANTIC_DELAY_MS = 400;
+const SEMANTIC_MIN_CHARS = 3;
+
+/** Slugs sugeridos pela busca semântica do hub; qualquer falha devolve []. */
+function useSemanticSlugs(query: string): string[] {
+  const term = query.trim();
+  const [found, setFound] = useState<{ term: string; slugs: string[] }>({ term: "", slugs: [] });
+
+  useEffect(() => {
+    if (term.length < SEMANTIC_MIN_CHARS) return;
+    const ac = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?kind=blog-post&q=${encodeURIComponent(term)}`, { signal: ac.signal });
+        const body = (await res.json()) as { success: boolean; data?: SearchResult[] };
+        if (body.success && body.data) {
+          setFound({ term, slugs: body.data.flatMap((r) => (r.slug ? [r.slug] : [])) });
+        }
+      } catch {
+        // busca semântica é opcional: a local continua valendo
+      }
+    }, SEMANTIC_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      ac.abort();
+    };
+  }, [term]);
+
+  return found.term === term ? found.slugs : [];
+}
 
 interface BlogIndexProps {
   /** Metadados dos artigos (sem Markdown), em ordem de publicação. */
@@ -70,6 +101,9 @@ function BlogListing({
   const inputId = useId();
   const searching = query.trim().length > 0;
   const results = searchPosts(posts, query);
+  const semanticSlugs = useSemanticSlugs(query);
+  const localSlugs = new Set(results.map((p) => p.slug));
+  const related = posts.filter((p) => semanticSlugs.includes(p.slug) && !localSlugs.has(p.slug));
   const [featured, ...remaining] = posts;
 
   return (
@@ -123,7 +157,8 @@ function BlogListing({
       {posts.length === 0 ? (
         <p className="text-text-secondary text-lg">Nenhum artigo publicado ainda. Volte em breve!</p>
       ) : searching ? (
-        results.length > 0 ? (
+        <>
+        {results.length > 0 ? (
           <section aria-labelledby="resultados-busca">
             <h2 id="resultados-busca" className="sr-only">
               Resultados da busca
@@ -147,7 +182,20 @@ function BlogListing({
               Limpar busca
             </button>
           </div>
-        )
+        )}
+        {related.length > 0 && (
+          <section aria-labelledby="busca-semantica" className="mt-12">
+            <h2 id="busca-semantica" className="mb-6 text-xs font-medium uppercase tracking-widest text-muted">
+              Relacionados pelo sentido da busca
+            </h2>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {related.map((post) => (
+                <BlogCard key={post.slug} post={post} />
+              ))}
+            </div>
+          </section>
+        )}
+        </>
       ) : (
         <>
           {featured && <FeaturedPost post={featured} />}

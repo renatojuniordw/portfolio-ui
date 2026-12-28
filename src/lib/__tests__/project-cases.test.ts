@@ -1,30 +1,39 @@
-import { describe, expect, it } from "vitest";
-import { PROJECT_CASES, getProjectCaseByPath } from "../project-cases";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getCasePaths, getProjectCaseByPath } from "../project-cases";
+import { hubCard, hubCase, stubHub } from "./hub-fixtures";
 
-describe("project-cases", () => {
-  it("tem um catálogo não vazio", () => {
-    expect(PROJECT_CASES.length).toBeGreaterThan(0);
+const CASES = "/api/v1/cases?pageSize=100";
+
+describe("cases de projeto (fonte única: hub)", () => {
+  beforeEach(() => vi.stubEnv("HUB_API_URL", "http://hub.test"));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
-  it("todos os cases têm id e pathSegments únicos", () => {
-    const ids = PROJECT_CASES.map((item) => item.id);
-    expect(new Set(ids).size).toBe(ids.length);
+  const routes = {
+    [CASES]: [hubCard("radar-unificando", { path: "unificando/radar" }), hubCard("sistema-18ia", { path: "18ia" })],
+    "/api/v1/cases/radar-unificando": hubCase("radar-unificando", { path: "unificando/radar", title: "Radar" }),
+    "/api/v1/cases/sistema-18ia": hubCase("sistema-18ia", { path: "18ia" }),
+  };
 
-    const paths = PROJECT_CASES.map((item) => item.pathSegments?.join("/"));
-    expect(new Set(paths).size).toBe(paths.length);
+  it("expõe as rotas de todos os cases do hub, segmento a segmento", async () => {
+    stubHub(routes);
+    expect(await getCasePaths()).toEqual([["unificando", "radar"], ["18ia"]]);
   });
 
-  it("resolve path aninhado dos projetos Unificando", () => {
-    const radar = getProjectCaseByPath(["unificando", "radar"]);
-    expect(radar.id).toBe("radar-unificando");
+  it("resolve a rota aninhada e a que difere do slug do projeto", async () => {
+    const fetchMock = stubHub(routes);
+    expect((await getProjectCaseByPath(["unificando", "radar"]))?.title).toBe("Radar");
+    expect((await getProjectCaseByPath(["18ia"]))?.slug).toBe("sistema-18ia");
+    expect(fetchMock.mock.calls.map(([url]) => url)).toContain("http://hub.test/api/v1/cases/sistema-18ia");
   });
 
-  it("resolve o case 18ia", () => {
-    const projeto = getProjectCaseByPath(["18ia"]);
-    expect(projeto.id).toBe("18ia");
-  });
-
-  it("lança erro para path desconhecido", () => {
-    expect(() => getProjectCaseByPath(["nao-existe"])).toThrow(/Project not found/);
+  it("rota desconhecida ou hub fora do ar devolve null (a página vira 404)", async () => {
+    stubHub(routes);
+    expect(await getProjectCaseByPath(["nao-existe"])).toBeNull();
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+    expect(await getProjectCaseByPath(["unificando", "radar"])).toBeNull();
+    expect(await getCasePaths()).toEqual([]);
   });
 });

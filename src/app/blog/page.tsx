@@ -19,8 +19,8 @@ export const generateMetadata = () =>
     ],
   });
 
-export default function BlogPage() {
-  const posts = getPostSummaries();
+export default async function BlogPage() {
+  const posts = await getPostSummaries();
 
   const breadcrumbs = [
     { name: "Home", item: "/" },

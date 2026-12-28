@@ -3,6 +3,7 @@
 import * as React from "react";
 import { PROFILE, SOCIALS } from "@/lib/constants";
 import { NAV_ROUTES } from "@/lib/navigation";
+import type { SearchResult } from "@/lib/hub/types";
 
 interface TerminalPaneProps {
   inputRef: React.RefObject<HTMLInputElement | null>;
@@ -10,11 +11,16 @@ interface TerminalPaneProps {
   toggleTheme: () => void;
   setTheme: (theme: "light" | "dark") => void;
   onDownloadCv: () => void;
+  onOpenChat: (question?: string) => void;
 }
 
 interface TerminalLine {
   type: "input" | "output" | "error";
   text: string;
+  /** Presente em linhas atualizadas de forma assíncrona (ex.: busca). */
+  id?: number;
+  /** Resultados de `search`: links para as páginas do site. */
+  links?: { label: string; href: string }[];
 }
 
 const ROUTE_ALIASES: Record<string, string> = {
@@ -35,6 +41,8 @@ const HELP_TEXT = [
   "  help                mostra esta lista",
   `  cd <rota>           navega (${Object.keys(ROUTE_ALIASES).join(", ")})`,
   "  theme [light|dark]  alterna ou define o tema",
+  "  search <termo>      busca semântica em posts e projetos",
+  "  ask [pergunta]      abre o Tinho (assistente de IA)",
   "  cv                  baixa o currículo em PDF",
   "  whoami              quem sou eu",
   "  cat sobre.md        resumo profissional",
@@ -44,7 +52,7 @@ const HELP_TEXT = [
 
 const WELCOME_LINE: TerminalLine = {
   type: "output",
-  text: 'Digite "help" para ver os comandos.',
+  text: 'Digite "help" para ver os comandos ou "ask" para falar com o Tinho.',
 };
 
 export function TerminalPane({
@@ -53,12 +61,49 @@ export function TerminalPane({
   toggleTheme,
   setTheme,
   onDownloadCv,
+  onOpenChat,
 }: TerminalPaneProps) {
   const [lines, setLines] = React.useState<TerminalLine[]>([WELCOME_LINE]);
   const [value, setValue] = React.useState("");
   const [history, setHistory] = React.useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = React.useState<number | null>(null);
   const logRef = React.useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = React.useState(false);
+  const lineId = React.useRef(0);
+
+  function updateLine(id: number, patch: Partial<TerminalLine>) {
+    setLines((prev) => prev.map((l) => (l.id === id ? { ...l, ...patch } : l)));
+  }
+
+  async function runSearch(term: string) {
+    const id = ++lineId.current;
+    setLines((prev) => [...prev, { type: "output", text: "buscando…", id }]);
+    setBusy(true);
+    try {
+      // Posts do blog e projetos da vitrine são escopos diferentes no hub: busca os dois.
+      const [posts, projects] = await Promise.all(
+        ["&kind=blog-post", ""].map(async (kind) => {
+          const res = await fetch(`/api/search?q=${encodeURIComponent(term)}${kind}`);
+          if (!res.ok) throw new Error(String(res.status));
+          return ((await res.json()) as { data?: SearchResult[] }).data ?? [];
+        }),
+      );
+      const seen = new Set<string>();
+      const links = [...posts.slice(0, 4), ...projects.slice(0, 4)]
+        .filter((r) => !seen.has(r.href) && seen.add(r.href))
+        .map((r) => ({ label: r.title, href: r.href }));
+      updateLine(
+        id,
+        links.length
+          ? { text: `${links.length} resultado(s) para "${term}":`, links }
+          : { text: `nada encontrado para "${term}".` },
+      );
+    } catch {
+      updateLine(id, { type: "error", text: "search: busca indisponível no momento." });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   React.useEffect(() => {
     if (logRef.current) {
@@ -78,9 +123,7 @@ export function TerminalPane({
         const target = args[0]?.toLowerCase();
         const path = target ? ROUTE_ALIASES[target] : undefined;
         if (!path) {
-          return [
-            { type: "error", text: `cd: rota não encontrada: ${args[0] ?? ""}` },
-          ];
+          return [{ type: "error", text: `cd: rota não encontrada: ${args[0] ?? ""}` }];
         }
         onNavigate(path);
         return [{ type: "output", text: `navegando para ${path}...` }];
@@ -99,6 +142,22 @@ export function TerminalPane({
         return [{ type: "output", text: "tema alternado" }];
       }
 
+      case "search":
+      case "busca": {
+        const term = args.join(" ");
+        if (!term) return [{ type: "error", text: "search: informe um termo. Ex.: search chatbot" }];
+        if (term.length > 200) return [{ type: "error", text: "search: termo longo demais (máx. 200 caracteres)." }];
+        if (busy) return [{ type: "error", text: "aguarde a operação atual." }];
+        void runSearch(term);
+        return [];
+      }
+
+      case "ask": {
+        const question = args.join(" ");
+        onOpenChat(question || undefined);
+        return [{ type: "output", text: "abrindo o Tinho..." }];
+      }
+
       case "cv":
         onDownloadCv();
         return [{ type: "output", text: "baixando currículo..." }];
@@ -114,13 +173,8 @@ export function TerminalPane({
 
       case "sudo":
         if (args.join(" ") === "hire-me") {
-          const win = window.open(SOCIALS.personal.linkedin, "_blank", "noopener,noreferrer");
-          if (!win) {
-            return [{ type: "error", text: "Popup bloqueado. Permita popups para este site." }];
-          }
-          return [
-            { type: "output", text: "🚀 Acesso concedido. Redirecionando para o LinkedIn..." },
-          ];
+          window.open(SOCIALS.personal.linkedin, "_blank", "noopener,noreferrer");
+          return [{ type: "output", text: "🚀 Acesso concedido. Redirecionando para o LinkedIn..." }];
         }
         return [{ type: "error", text: `sudo: comando não encontrado: ${args.join(" ")}` }];
 
@@ -138,12 +192,9 @@ export function TerminalPane({
     const raw = value;
     const trimmed = raw.trim();
 
-    const inputLine: TerminalLine = { type: "input", text: raw };
+    if (trimmed !== "clear") setLines((prev) => [...prev, { type: "input", text: raw }]);
     const outputLines = trimmed ? runCommand(trimmed) : [];
-
-    if (trimmed !== "clear") {
-      setLines((prev) => [...prev, inputLine, ...outputLines]);
-    }
+    if (outputLines.length) setLines((prev) => [...prev, ...outputLines]);
 
     if (trimmed) {
       setHistory((prev) => [...prev, trimmed]);
@@ -156,8 +207,7 @@ export function TerminalPane({
     if (e.key === "ArrowUp") {
       e.preventDefault();
       if (history.length === 0) return;
-      const nextIndex =
-        historyIndex === null ? history.length - 1 : Math.max(0, historyIndex - 1);
+      const nextIndex = historyIndex === null ? history.length - 1 : Math.max(0, historyIndex - 1);
       setHistoryIndex(nextIndex);
       setValue(history[nextIndex]);
     } else if (e.key === "ArrowDown") {
@@ -181,7 +231,7 @@ export function TerminalPane({
         role="log"
         aria-live="polite"
         aria-label="Saída do terminal"
-        className="min-h-24 flex-1 overflow-y-auto p-4 space-y-1"
+        className="min-h-24 flex-1 space-y-1 overflow-y-auto p-4"
       >
         {lines.map((line, i) => (
           <div
@@ -201,7 +251,27 @@ export function TerminalPane({
                 {line.text}
               </span>
             ) : (
-              <pre className="whitespace-pre-wrap font-mono">{line.text}</pre>
+              <>
+                <pre className="whitespace-pre-wrap font-mono">{line.text}</pre>
+                {line.links && (
+                  <ul className="mt-1 space-y-0.5 pl-4">
+                    {line.links.map((l) => (
+                      <li key={l.href}>
+                        <a
+                          href={l.href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(l.href);
+                          }}
+                          className="text-ia underline"
+                        >
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
             )}
           </div>
         ))}
@@ -211,10 +281,10 @@ export function TerminalPane({
         onSubmit={handleSubmit}
         className="flex shrink-0 items-center gap-2 border-t border-border px-4 py-3 focus-within:bg-surface-1"
       >
-        <span className="hidden text-ia shrink-0 sm:inline" aria-hidden="true">
+        <span className="hidden shrink-0 text-ia sm:inline" aria-hidden="true">
           renato@portfolio
         </span>
-        <span className="text-text-secondary shrink-0" aria-hidden="true">
+        <span className="shrink-0 text-text-secondary" aria-hidden="true">
           :~$
         </span>
         <input
@@ -222,11 +292,12 @@ export function TerminalPane({
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
+          name="terminal-command"
           aria-label="Terminal de comandos"
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="send"
-          className="min-w-0 flex-1 bg-transparent outline-none text-text caret-ia text-base md:text-sm"
+          className="min-w-0 flex-1 bg-transparent text-base text-text caret-ia outline-none md:text-sm"
         />
       </form>
     </div>

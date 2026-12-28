@@ -10,9 +10,9 @@ import { GitHubSection } from "@/components/home/GitHubSection";
 import { ToolsSection } from "@/components/home/ToolsSection";
 import { ContactSection } from "@/components/home/ContactSection";
 import { PROFILE, getYearsOfExperience } from "@/lib/constants";
-import { getRecentPosts } from "@/lib/blog";
+import { getPostSummaries } from "@/lib/blog";
 
-export const revalidate = 3600;
+export const revalidate = 300; // mesma janela do cache do hub (projetos e artigos)
 
 export const generateMetadata = () =>
   buildMetadata({
@@ -26,8 +26,8 @@ export const generateMetadata = () =>
     ],
   });
 
-export default function Home() {
-  const recentPosts = getRecentPosts(2);
+export default async function Home() {
+  const recentPosts = (await getPostSummaries()).slice(0, 2);
 
   return (
     <div className="w-full bg-bg text-text relative transition-colors duration-300">
@@ -38,8 +38,7 @@ export default function Home() {
       <FeaturedProjectsSection />
       <AboutSection />
       <DifferentialsSection />
-      <ToolsSection />
-      <GitHubSection />
+      <ToolsSection footerSlot={<GitHubSection embedded />} />
       <ArticlesSection posts={recentPosts} />
       <ContactSection />
     </div>

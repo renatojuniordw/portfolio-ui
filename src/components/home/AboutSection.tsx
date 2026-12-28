@@ -10,14 +10,14 @@ export function AboutSection() {
     <section
       id="sobre"
       aria-labelledby="sobre-heading"
-      className="section-wrapper bg-surface-2"
+      className="section-wrapper bg-bg"
     >
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <ScrollReveal>
           <h2 id="sobre-heading" className="section-title mb-8">
             Sobre mim
           </h2>
-          <p className="text-xl lg:text-2xl text-text-secondary font-light leading-relaxed mb-12 lg:mb-20">
+          <p className="max-w-3xl text-xl lg:text-2xl text-text-secondary font-light leading-relaxed mb-12 lg:mb-16">
             Meu nome é <strong>{PROFILE.fullName}</strong>. Sou{" "}
             <strong>Engenheiro de Software</strong> com foco atual em{" "}
             <strong>IA aplicada e automação</strong> — apoiado em anos de base
@@ -86,7 +86,7 @@ export function AboutSection() {
           </Link>
         </div>
 
-        <div className="mt-20 p-6 rounded-2xl bg-bg border border-border flex flex-col sm:flex-row items-center sm:items-start gap-6 max-w-2xl mx-auto hover:border-text transition-colors duration-300">
+        <div className="mt-14 p-6 rounded-2xl bg-surface-1 border border-border flex flex-col sm:flex-row items-center sm:items-start gap-6 max-w-2xl hover:border-text transition-colors duration-300">
           <div className="p-4 bg-surface-2 rounded-full shrink-0">
             <Accessibility size={24} className="text-text" aria-hidden="true" />
           </div>

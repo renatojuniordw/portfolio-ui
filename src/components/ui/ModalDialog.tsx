@@ -25,6 +25,8 @@ interface ModalDialogProps {
   /** Elemento que recebe foco ao abrir; padrão: primeiro focável (botão fechar). */
   initialFocusRef?: RefObject<HTMLElement | null>;
   id?: string;
+  /** Exibe uma alça visual discreta no topo para diálogos em formato bottom sheet. */
+  sheetHandle?: boolean;
   className?: string;
   headerClassName?: string;
   style?: CSSProperties;
@@ -49,6 +51,7 @@ export function ModalDialog({
   closeLabel,
   initialFocusRef,
   id,
+  sheetHandle = false,
   className,
   headerClassName,
   style,
@@ -152,6 +155,11 @@ export function ModalDialog({
         pointerDownOnBackdrop.current = false;
       }}
     >
+      {sheetHandle && (
+        <div aria-hidden="true" className="flex shrink-0 justify-center pt-3 pb-1">
+          <span className="h-1 w-10 rounded-full bg-border" />
+        </div>
+      )}
       <div
         className={cn(
           "flex shrink-0 items-center justify-between gap-4 border-b border-border px-4 py-2",
