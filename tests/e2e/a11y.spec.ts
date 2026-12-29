@@ -69,7 +69,7 @@ test("skip link leva o foco ao conteúdo principal", async ({ page, browserName 
 test("links repetidos dos cards são distinguíveis", async ({ page }) => {
   await page.goto("/projetos");
   const names = await page
-    .getByRole("link", { name: /^Ver projeto/ })
+    .getByRole("link", { name: /^Ver case/ })
     .evaluateAll((links) => links.map((l) => (l.textContent ?? "").trim()));
   expect(names.length).toBeGreaterThan(3);
   expect(new Set(names).size).toBe(names.length);

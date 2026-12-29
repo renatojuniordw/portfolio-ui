@@ -1,39 +1,13 @@
 /** Contrato do hub (cortex-unificando): envelope camelCase de /api/v1. */
-export interface ChatSource {
-  n: number;
-  path: string;
-  title: string;
-  heading: string | null;
-}
-
-export interface ChatTurn {
-  role: "user" | "assistant";
-  content: string;
-}
-
 export interface HubHealth {
   status: "ok" | "degraded";
   data?: { embeddedChunks?: number };
 }
 
-/** Limites idênticos aos do hub; validar aqui evita ida e volta com 400. */
-export const CHAT_LIMITS = {
-  message: 500,
-  historyItems: 12,
-  historyContent: 1000,
-  sentHistory: 6,
-} as const;
-
 export interface HubCounts {
   documents: number;
   chunks: number;
   decisions: number;
-}
-
-export interface HubProject {
-  slug: string;
-  status: string;
-  counts: HubCounts;
 }
 
 /** Case de projeto (padrão único, `knowledge/portfolio-ui/src/content/projects/<slug>.md` no cortex). */
@@ -154,30 +128,10 @@ export interface SearchResult {
   projectSlug: string;
 }
 
-export interface KindMetrics {
-  kind: string;
-  count: number;
-  errors: number;
-  refused: number;
-  latencyP50Ms: number;
-  latencyP95Ms: number;
-  costUsd: number;
-  avgTokens: number;
-}
-
-export interface HubMetrics {
-  windowHours: number;
-  byKind: KindMetrics[];
-  budget: { spentUsd: number; limitUsd: number | null; usedFraction: number | null; alert: "warn" | "over" | null };
-}
-
-export interface ResponseSummary {
-  traceId: string;
-  kind: string;
-  status: string;
-  question: string;
-  costUsd: number;
-  latencyMs: number;
-  feedback: number | null;
-  createdAt: string;
+export interface HubCompare {
+  a: { path: string; title: string; projectSlug: string; tokens: number; headings: string[] };
+  b: { path: string; title: string; projectSlug: string; tokens: number; headings: string[] };
+  similarity: { headingOverlap: number; contentOverlap: number; combined: number };
+  commonSections: { heading: string; aSnippet: string; bSnippet: string }[];
+  duplicated: boolean;
 }

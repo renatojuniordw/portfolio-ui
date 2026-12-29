@@ -75,7 +75,7 @@ Não há CI configurado neste repositório; os comandos acima são rodados manua
 | Embeds do Instagram | Galeria do case Seu Barraco Esperto | O restante do case continua legível |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Opcional: meta de verificação do Search Console | Sem a variável, a meta não é emitida |
 
-Nenhuma variável é obrigatória e não há segredos no projeto.
+Nenhuma variável é obrigatória para o site público e não há segredos versionados no repositório.
 
 ## Conteúdo
 

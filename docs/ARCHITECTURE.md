@@ -15,6 +15,8 @@ Portfólio de Renato Bezerra em Next.js 16 (App Router), React 19, TypeScript, T
 | `/blog/[slug]` | `src/app/blog/[slug]/page.tsx` | SSG, `dynamicParams = false` | Artigo com sumário, cópia de código, compartilhamento e relacionados |
 | `/curriculo`, `/certificacoes`, `/contato` | `src/app/*/page.tsx` | Estáticas | |
 | `/links` | `src/app/links/page.tsx` | Estática, `noindex` | "Link na bio", sem cabeçalho/rodapé globais |
+| `/projetos/comparar` | `src/app/projetos/comparar/page.tsx` | ISR 5 min | Compara o README de dois projetos do catálogo (`/api/v1/compare`) |
+| `/feed.xml` | `src/app/feed.xml/route.ts` | ISR 5 min | RSS do blog a partir do cortex |
 | `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | `src/app/*.ts` | Estáticas | |
 
 Rotas desconhecidas de projetos e artigos retornam 404.
@@ -44,7 +46,7 @@ Rotas desconhecidas de projetos e artigos retornam 404.
 
 ### Projetos: fonte única no cortex
 
-Nenhum texto de projeto vive neste repositório. Cada projeto é **um arquivo de case** em `knowledge/portfolio-ui/src/content/projects/<slug>.md` no repositório do cortex, num [padrão único](../../cortex-unificando/docs/PROJECT-CASES.md) (frontmatter estruturado + Markdown). O hub valida, ingere e serve em `/api/v1/cases`; o site, o `sitemap.xml` e o `/llms.txt` leem dali, e o mesmo texto fica disponível para chat, MCP e agentes. Com o hub fora do ar, a lista de projetos fica vazia (o hub guarda cache de 5 min).
+Nenhum texto de projeto vive neste repositório. Cada projeto é **um arquivo de case** em `knowledge/portfolio-ui/src/content/projects/<slug>.md` no repositório do cortex, num [padrão único](../../cortex-unificando/docs/PROJECT-CASES.md) (frontmatter estruturado + Markdown). O hub valida, ingere e serve em `/api/v1/cases`; o site, o `sitemap.xml` e o `/llms.txt` leem dali, e o mesmo texto fica disponível para MCP e agentes. Com o hub fora do ar, a lista de projetos fica vazia (o hub guarda cache de 5 min).
 
 - **Card (`ProjectCard`):** `id` (slug), `title`, `category`, `description`, `accent`, `techs`, `areas`, `group`, `thumbnail`, `status` e `featured`, todos do case/projeto no hub.
 - **Página:** `ProjectTemplate` segue visão geral → participação (`role`) → desafio/solução/resultado → funcionalidades → seções extras → stack e cartões laterais. O texto longo é Markdown (`CaseMarkdown`). `role` só é preenchido com informação explícita; não invente função, período, status ou métricas.

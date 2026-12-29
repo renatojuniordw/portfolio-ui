@@ -10,8 +10,8 @@ import LayoutWrapper from "@/components/layout/LayoutWrapper";
 import Script from "next/script";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { EasterEgg } from "@/components/fx/EasterEgg";
-import { ChatWidgetLoader } from "@/components/ui/ChatWidgetLoader";
 import { MotionProvider } from "@/components/fx/MotionProvider";
+import { Analytics } from "@/components/fx/Analytics";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -32,7 +32,10 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -53,6 +56,8 @@ export default function RootLayout({
         {/* Marca a primeira visita à home na sessão para a animação decorativa
             do logo. Roda antes da pintura; falha de storage não quebra nada. */}
         <script
+          // WebKit mascara o conteúdo de scripts inline já executados; sem isso o React acusa mismatch.
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: INTRO_SCRIPT,
           }}
@@ -62,25 +67,6 @@ export default function RootLayout({
         className="antialiased selection:bg-tech/30"
         suppressHydrationWarning
       >
-        {/* Analytics só em produção e fora de localhost: build local (`next start`, Docker) não polui a propriedade real. */}
-        {process.env.NODE_ENV === "production" && (
-          <>
-            <Script
-              src="https://www.googletagmanager.com/gtag/js?id=G-2WSFGQCP27"
-              strategy="afterInteractive"
-            />
-            <Script id="google-analytics" strategy="afterInteractive">
-              {`
-                if (!/^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(location.hostname)) {
-                  window.dataLayer = window.dataLayer || [];
-                  function gtag(){dataLayer.push(arguments);}
-                  gtag('js', new Date());
-                  gtag('config', 'G-2WSFGQCP27');
-                }
-              `}
-            </Script>
-          </>
-        )}
         {process.env.NODE_ENV === "production" && (
           <Script id="sw-register" strategy="afterInteractive">
             {`
@@ -97,9 +83,11 @@ export default function RootLayout({
           <MotionProvider>
             <EasterEgg />
             <LayoutWrapper>{children}</LayoutWrapper>
-            <ChatWidgetLoader />
           </MotionProvider>
         </ThemeProvider>
+        {/* Analytics só em produção e só depois do aceite do visitante. Fica após o
+            conteúdo no DOM para o skip link ser o primeiro foco no Tab (o banner é fixed). */}
+        {process.env.NODE_ENV === "production" && <Analytics />}
       </body>
     </html>
   );

@@ -34,10 +34,17 @@ export function ParticleField({ className }: { className?: string }) {
     ).matches;
     const interactive = isInteractive && !prefersReducedMotion;
 
-    const accent =
+    const readAccent = () =>
       getComputedStyle(document.documentElement)
         .getPropertyValue("--accent-ia")
         .trim() || "#6D28D9";
+    let accent = readAccent();
+    // Troca de tema muda a classe/atributo do <html>; relê a cor sem remontar o canvas.
+    const themeObserver = new MutationObserver(() => {
+      accent = readAccent();
+      if (!interactive) draw();
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });
 
     let width = 0;
     let height = 0;
@@ -170,6 +177,7 @@ export function ParticleField({ className }: { className?: string }) {
 
     return () => {
       resizeObserver.disconnect();
+      themeObserver.disconnect();
       intersectionObserver.disconnect();
       stop();
       container.removeEventListener("mousemove", handleMouseMove);

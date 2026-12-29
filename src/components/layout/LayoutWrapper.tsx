@@ -59,12 +59,12 @@ const Header = memo(function Header() {
 
   return (
     <>
-      <header className="site-header fixed top-0 left-0 right-0 z-50 border-b border-border/80 bg-bg/85 backdrop-blur-md transition-colors duration-300">
+      <header className="public-chrome site-header fixed top-0 left-0 right-0 z-50 border-b border-border/80 bg-bg/85 backdrop-blur-md transition-colors duration-300">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-2.5 md:px-8">
           <Link
             href="/"
             aria-label="RB. Renato Bezerra — página inicial"
-            className="inline-flex min-h-11 shrink-0 items-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
           >
             <Logo />
           </Link>
@@ -264,18 +264,19 @@ const FOOTER_LINKS = [
   { label: "Blog", href: "/blog" },
   { label: "Currículo", href: "/curriculo" },
   { label: "Contato", href: "/contato" },
+  { label: "Privacidade", href: "/privacidade" },
 ] as const;
 
 const Footer = memo(function Footer() {
   return (
-    <footer className="border-t border-border bg-surface-1 transition-colors duration-300">
+    <footer className="public-chrome border-t border-border bg-surface-1 transition-colors duration-300">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 pt-12 pb-28 md:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-1.5">
             <Link
               href="/"
               aria-label="RB. Renato Bezerra — página inicial"
-              className="inline-flex w-max items-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
+              className="inline-flex min-h-11 min-w-11 w-max items-center font-display text-xl font-bold tracking-tighter text-text transition-opacity hover:opacity-80"
             >
               RB<span className="text-tech">.</span>
             </Link>
@@ -289,7 +290,7 @@ const Footer = memo(function Footer() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary transition-colors hover:text-text"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-medium text-text-secondary transition-colors hover:text-text"
               >
                 {item.label}
               </Link>

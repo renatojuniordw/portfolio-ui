@@ -139,7 +139,7 @@ function BlogListing({
               type="button"
               onClick={() => onQueryChange?.("")}
               aria-label="Limpar busca"
-              className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-text-secondary hover:bg-surface-1 hover:text-text"
+              className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-text-secondary hover:bg-surface-1 hover:text-text"
             >
               <X aria-hidden="true" className="h-4 w-4" />
             </button>

@@ -49,4 +49,16 @@ describe("hub client", () => {
     );
     await expect(hubRequest("/x", { timeoutMs: 10 })).rejects.toMatchObject({ code: "HUB_UNAVAILABLE" });
   });
+
+  it("hubJson aborta quando o corpo trava depois dos headers", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_: string, init: RequestInit) => ({
+        ok: true,
+        status: 200,
+        json: () => new Promise((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("abort")))),
+      })),
+    );
+    await expect(hubJson("/x", { timeoutMs: 10 })).rejects.toBeInstanceOf(HubError);
+  });
 });

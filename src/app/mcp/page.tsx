@@ -51,8 +51,7 @@ export default function McpPage() {
           com trechos reais, sempre com a fonte, em vez de depender da memória do modelo.
         </p>
         <p>
-          É o mesmo mecanismo que alimenta o assistente deste site: o chat usa só o corpus público; o MCP é voltado a
-          quem constrói com o ecossistema.
+          O MCP é voltado a quem constrói com o ecossistema.
         </p>
       </section>
 

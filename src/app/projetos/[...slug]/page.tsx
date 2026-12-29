@@ -41,9 +41,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const next = index >= 0 ? projects[(index + 1) % projects.length] : null;
 
   return (
-    <>
-      <ProjectTemplate project={project} nextProject={next && next.id !== project.slug ? next : null} />
-      <ProjectHubInsights slug={project.slug} />
-    </>
+    <ProjectTemplate
+      project={project}
+      nextProject={next && next.id !== project.slug ? next : null}
+      hubInsights={<ProjectHubInsights slug={project.slug} />}
+    />
   );
 }

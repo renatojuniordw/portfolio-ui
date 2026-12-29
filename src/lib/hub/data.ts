@@ -5,13 +5,12 @@ import type {
   HubCase,
   HubCaseCard,
   HubCategory,
+  HubCompare,
   HubDecision,
-  HubMetrics,
   HubPost,
   HubPostDetail,
-  HubProject,
   HubProjectSummary,
-  ResponseSummary,
+  HubSearchHit,
 } from "./types";
 
 const REVALIDATE = 300;
@@ -24,11 +23,6 @@ async function safe<T>(fallback: T, load: () => Promise<T>): Promise<T> {
     return fallback;
   }
 }
-
-export const getHubProjects = () =>
-  safe<HubProject[]>([], () =>
-    hubJson("/api/v1/projects?surface=portfolio&pageSize=100", { next: { revalidate: REVALIDATE } }),
-  );
 
 export const getHubCases = () =>
   safe<HubCaseCard[]>([], () => hubJson("/api/v1/cases?pageSize=100", { next: { revalidate: REVALIDATE } }));
@@ -72,14 +66,29 @@ export const getHubTldr = (slug: string) =>
     return tldr;
   });
 
-// --- Admin: a chave nunca sai do servidor e nada aqui é cacheado. ---
+// --- Públicas, derivadas da busca/compare do hub. ---
 
-function adminInit() {
-  return { headers: { Authorization: `Bearer ${process.env.ADMIN_API_KEY ?? ""}` }, cache: "no-store" as const };
-}
+/** Posts parecidos por embedding (o hub já guarda cache da busca); exclui o próprio e devolve slugs únicos. */
+export const getHubSimilarPostSlugs = (slug: string, query: string, count = 2) =>
+  safe<string[]>([], async () => {
+    const params = new URLSearchParams({ q: query.slice(0, 500), contentKind: "blog-post", pageSize: "20" });
+    const { hits } = await hubJson<{ hits: HubSearchHit[] }>(`/api/v1/search?${params}`, {
+      next: { revalidate: REVALIDATE },
+    });
+    const slugs = hits.map((h) => h.path.split("/").pop()?.replace(/\.md$/, "") ?? "");
+    return [...new Set(slugs)].filter((s) => s && s !== slug).slice(0, count);
+  });
 
-export const getHubMetrics = (hours = 24) =>
-  safe<HubMetrics | null>(null, () => hubJson(`/api/v1/admin/responses/metrics?hours=${hours}`, adminInit()));
-
-export const getHubResponses = (limit = 20) =>
-  safe<ResponseSummary[]>([], () => hubJson(`/api/v1/admin/responses?limit=${limit}`, adminInit()));
+/** Compara os READMEs de dois projetos; `null` se algum não tem README ingerido ou o hub está fora. */
+export const getHubReadmeCompare = (a: string, b: string) =>
+  safe<HubCompare | null>(null, async () => {
+    const id = async (slug: string) =>
+      (
+        await hubJson<{ id: string }>(
+          `/api/v1/projects/${encodeURIComponent(slug)}/documents/by-path?path=README.md`,
+          { next: { revalidate: REVALIDATE } },
+        )
+      ).id;
+    const [idA, idB] = await Promise.all([id(a), id(b)]);
+    return hubJson(`/api/v1/compare?idA=${idA}&idB=${idB}`, { next: { revalidate: REVALIDATE } });
+  });

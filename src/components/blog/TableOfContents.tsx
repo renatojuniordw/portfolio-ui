@@ -8,7 +8,7 @@ function TocList({ headings }: { headings: PostHeading[] }) {
         <li key={heading.id} className={cn(heading.depth === 3 && "pl-4")}>
           <a
             href={`#${heading.id}`}
-            className="inline-block py-1 text-text-secondary underline-offset-4 hover:text-text hover:underline"
+            className="inline-flex min-h-11 items-center text-text-secondary underline-offset-4 hover:text-text hover:underline"
           >
             {heading.text}
           </a>
