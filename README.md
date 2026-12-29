@@ -39,7 +39,7 @@ npm run build
 npm run start:standalone   # copia public/ e .next/static para o build standalone e sobe em PORT (padrão 3000)
 ```
 
-`output: "standalone"` gera um servidor Node mínimo em `.next/standalone/server.js` com só as dependências necessárias. Ele **não** é exportação estática (`output: "export"`): continua sendo um servidor Next, que serve as páginas pré-renderizadas e faz a revalidação da home (ISR de 1 hora, por causa dos números do GitHub). `next start` não é o comando certo para esse modo.
+`output: "standalone"` gera um servidor Node mínimo em `.next/standalone/server.js` com só as dependências necessárias. Ele **não** é exportação estática (`output: "export"`): continua sendo um servidor Next, que serve as páginas pré-renderizadas e revalida por ISR o que vem do hub (5 min) e os números do GitHub (1 h). `next start` não é o comando certo para esse modo.
 
 ## Docker
 
@@ -70,7 +70,7 @@ O CI (`.github/workflows/ci.yml`) roda em pull requests e na `main`: lint, Vites
 
 | Item | Uso | Se falhar |
 | --- | --- | --- |
-| Hub `cortex-unificando` (`HUB_API_URL`) | Projetos, artigos, TL;DR, busca do terminal, chat e selo de status | Listas de projetos e artigos ficam vazias; chat e busca avisam indisponibilidade; o selo some |
+| Hub `cortex-unificando` (`HUB_API_URL`) | Projetos, artigos, formação e certificações, TL;DR, busca do terminal, chat e selo de status | Listas de projetos, artigos, formação e certificações ficam vazias; chat e busca avisam indisponibilidade; o selo some |
 | Google Fonts (Inter, Space Grotesk) via `next/font` | Baixadas no **build** | O build falha; tente de novo com rede |
 | API pública do GitHub | Números da seção "Código Aberto" na home (revalida a cada hora, timeout de 8 s) | A seção mostra "temporariamente indisponíveis" e mantém o link para o perfil |
 | Google Analytics (`G-2WSFGQCP27`) | Script carregado após a hidratação da página (`afterInteractive`) | Nada no site depende dele |
@@ -82,10 +82,12 @@ O CI (`.github/workflows/ci.yml`) roda em pull requests e na `main`: lint, Vites
 ## Conteúdo
 
 - **Novo artigo:** a fonte única é o cortex. Crie `knowledge/portfolio-ui/src/content/blog/<slug>.md` no repositório `cortex-unificando`, com `title`, `description`, `date` (formato `"AAAA-MM-DD"`, entre aspas), `tags` e, opcionalmente, `readingTime`. Use `##`/`###` para seções: com 3 ou mais, o sumário aparece sozinho. Artigos relacionados são escolhidos pelas tags em comum. Rode `hub ingest --project portfolio-ui` no cortex; o portfólio lê do hub e revalida a cada 5 min.
+- **Formação e certificações:** `knowledge/portfolio-ui/src/content/education.md` no cortex, seguido de `hub ingest --project portfolio-ui`.
 - **Novo projeto:** veja [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#adicionar-conteúdo).
 
 ## Documentação
 
+- [docs/PROMPT-DEPLOY-VPS.md](docs/PROMPT-DEPLOY-VPS.md): roteiro de atualização em produção (o cortex sobe antes).
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): rotas, fronteiras server/client, dados, tema, movimento, acessibilidade, offline e checklist de publicação.
 - [docs/design-system.md](docs/design-system.md): tokens, contraste, componentes e padrões de interação.
 - [docs/RELATORIO-DE-IMPLEMENTACAO.md](docs/RELATORIO-DE-IMPLEMENTACAO.md): o que foi feito em cada item do plano de melhorias, com testes e pendências.

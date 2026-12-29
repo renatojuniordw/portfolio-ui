@@ -6,16 +6,17 @@ Portfólio de Renato Bezerra em Next.js 16 (App Router), React 19, TypeScript, T
 
 | Rota | Arquivo | Geração | Conteúdo |
 | --- | --- | --- | --- |
-| `/` | `src/app/page.tsx` | Estática com revalidação de 1 h | Hero → Projetos selecionados → Sobre → Diferenciais → Ferramentas → GitHub → Artigos → Contato |
+| `/` | `src/app/page.tsx` | ISR 5 min | Hero → Projetos selecionados → Sobre → Diferenciais → Ferramentas → GitHub → Artigos → Contato |
 | `/projetos` | `src/app/projetos/page.tsx` | Estática | Catálogo com filtro por área (`?area=ia\|automacao\|frontend`) |
-| `/projetos/[...slug]` | `src/app/projetos/[...slug]/page.tsx` | SSG (`generateStaticParams`, `dynamicParams = false`) | Estudo de caso (ex.: `/projetos/unificando/radar`) |
+| `/projetos/[...slug]` | `src/app/projetos/[...slug]/page.tsx` | SSG + ISR 5 min (`dynamicParams = true`: case novo é gerado sob demanda) | Estudo de caso (ex.: `/projetos/unificando/radar`) |
 | `/projetos/unificando` | `next.config.ts` | Redirect 308 | → `/projetos/unificando/automacao` |
 | `/unificando` | `src/app/unificando/page.tsx` | Estática | Laboratório de produtos |
 | `/blog` | `src/app/blog/page.tsx` | Estática | Listagem com busca local (`?q=`) |
-| `/blog/[slug]` | `src/app/blog/[slug]/page.tsx` | SSG, `dynamicParams = false` | Artigo com sumário, cópia de código, compartilhamento e relacionados |
-| `/curriculo`, `/certificacoes`, `/contato` | `src/app/*/page.tsx` | Estáticas | |
+| `/blog/[slug]` | `src/app/blog/[slug]/page.tsx` | SSG + ISR 5 min (`dynamicParams = true`) | Artigo com sumário, cópia de código, compartilhamento e relacionados |
+| `/curriculo`, `/certificacoes` | `src/app/*/page.tsx` | ISR 5 min | Formação e certificações do hub (`/api/v1/education`) |
+| `/contato` | `src/app/contato/page.tsx` | Estática | |
 | `/links` | `src/app/links/page.tsx` | Estática, `noindex` | "Link na bio", sem cabeçalho/rodapé globais |
-| `/projetos/comparar` | `src/app/projetos/comparar/page.tsx` | ISR 5 min | Compara o README de dois projetos (`/api/v1/compare`). **Pendente:** o hub exige admin nessa rota, então a comparação falha hoje |
+| `/projetos/comparar` | `src/app/projetos/comparar/page.tsx` | ISR 5 min | Compara o README de dois projetos (`/api/v1/compare`). A rota do hub é pública só para READMEs de projetos públicos |
 | `/mcp`, `/privacidade` | `src/app/*/page.tsx` | Estáticas | Servidor MCP do Cortex; política de privacidade |
 | `/llms.txt` | `src/app/llms.txt/route.ts` | ISR 5 min | Resumo do site para agentes |
 | `/api/chat`, `/api/chat/feedback` | `src/app/api/chat/**/route.ts` | Dinâmicas | Proxy do chat (SSE) e da avaliação para o hub |
@@ -59,7 +60,7 @@ Nenhum texto de projeto vive neste repositório. Cada projeto é **um arquivo de
 
 ## Chat (Tinho)
 
-O navegador só fala com `/api/chat`; o Route Handler valida o corpo, repassa o IP do visitante e devolve o SSE do hub (`src/lib/hub/client.ts`, só servidor). `ChatWidget` apenas monta as peças:
+O navegador só fala com `/api/chat`; o Route Handler valida o corpo, repassa o IP do visitante e devolve o SSE do hub (`src/lib/hub/client.ts`, só servidor). Junto vai `page`, a rota aberta (nunca o texto da tela): o hub busca o conteúdo público dela e o usa como contexto, o que permite perguntas como "resuma esta página". `ChatWidget` apenas monta as peças:
 
 | Responsabilidade | Onde |
 | --- | --- |
