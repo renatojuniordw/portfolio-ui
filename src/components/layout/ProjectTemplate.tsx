@@ -64,7 +64,6 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
       id: extraSectionIds(id, section.id, idx).anchor,
       label: section.title,
     })),
-    ...(hasHubInsights ? [{ id: "hub-insights-section", label: "Documentação e decisões" }] : []),
   ];
 
   const metaItems = [
@@ -80,7 +79,6 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
           {
             label: "Hub de conhecimento",
             value: `${counts.documents} docs${counts.decisions > 0 ? ` · ${counts.decisions} ADRs` : ""}`,
-            href: "#hub-insights-section",
           },
         ]
       : []),
@@ -208,16 +206,7 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
                     {item.label}
                   </dt>
                   <dd className="text-sm font-medium leading-snug text-text">
-                    {item.href ? (
-                      <a
-                        href={item.href}
-                        className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 transition-colors hover:decoration-text"
-                      >
-                        {item.value}
-                      </a>
-                    ) : (
-                      item.value
-                    )}
+                    {item.value}
                   </dd>
                 </div>
               ))}

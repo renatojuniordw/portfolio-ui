@@ -29,11 +29,14 @@ describe("cases de projeto (fonte única: hub)", () => {
     expect(fetchMock.mock.calls.map(([url]) => url)).toContain("http://hub.test/api/v1/cases/sistema-18ia");
   });
 
-  it("rota desconhecida ou hub fora do ar devolve null (a página vira 404)", async () => {
+  it("rota desconhecida devolve null (a página vira 404)", async () => {
     stubHub(routes);
     expect(await getProjectCaseByPath(["nao-existe"])).toBeNull();
+  });
+
+  it("hub com falha lança em vez de virar 404", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
-    expect(await getProjectCaseByPath(["unificando", "radar"])).toBeNull();
+    await expect(getProjectCaseByPath(["unificando", "radar"])).rejects.toThrow("Hub indisponível");
     expect(await getCasePaths()).toEqual([]);
   });
 });
