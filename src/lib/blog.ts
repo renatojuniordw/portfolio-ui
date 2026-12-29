@@ -1,4 +1,5 @@
 import type { BlogPost, BlogPostSummary } from "@/types/blog";
+import type { HubPost } from "./hub/types";
 import { normalizeText } from "./search";
 import { getHubPost, getHubPosts, getHubSimilarPostSlugs } from "./hub/data";
 
@@ -8,6 +9,12 @@ function estimateReadingTime(content: string): string {
   const minutes = Math.ceil(words / wordsPerMinute);
   return `${minutes} min`;
 }
+
+const grouping = ({ topic, series, seriesOrder }: HubPost) => ({
+  topic: topic ?? undefined,
+  series: series ?? undefined,
+  seriesOrder: seriesOrder ?? undefined,
+});
 
 /**
  * Fonte única: o cortex (hub). Os artigos vivem em `knowledge/portfolio-ui/src/content/blog/`
@@ -22,6 +29,7 @@ export async function getPostSummaries(): Promise<BlogPostSummary[]> {
     date: hub.date?.slice(0, 10) || "",
     tags: hub.tags,
     readingTime: hub.readingTime || estimateReadingTime(hub.summary),
+    ...grouping(hub),
   }));
 }
 
@@ -37,19 +45,20 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     tags: hub.tags,
     content: hub.content,
     readingTime: hub.readingTime || estimateReadingTime(hub.content),
+    ...grouping(hub),
   };
 }
 
 export interface RelatedPosts {
-  /** "related": há tags em comum; "recent": nenhuma relação, mostra recentes. */
+  /** "related": há série, tópico ou tags em comum; "recent": nenhuma relação, mostra recentes. */
   kind: "related" | "recent";
   posts: BlogPostSummary[];
 }
 
 /**
- * Artigos relacionados por quantidade de tags em comum (normalizadas),
- * excluindo o atual; empate por data (mais recente) e depois slug.
- * Sem nenhuma tag em comum, devolve os mais recentes como "Outros artigos".
+ * Artigos relacionados, excluindo o atual: mesma série, depois mesmo tópico, depois
+ * quantidade de tags em comum (normalizadas); empate por data e slug.
+ * Sem nenhuma relação, devolve os mais recentes como "Outros artigos".
  */
 export function getRelatedPosts(slug: string, count = 2, posts: BlogPostSummary[]): RelatedPosts {
   const current = posts.find((post) => post.slug === slug);
@@ -59,12 +68,16 @@ export function getRelatedPosts(slug: string, count = 2, posts: BlogPostSummary[
   const scored = others
     .map((post) => ({
       post,
-      score: new Set(post.tags.map(normalizeText).filter((tag) => tags.has(tag))).size,
+      series: Number(!!current?.series && post.series === current.series),
+      topic: Number(!!current?.topic && post.topic === current.topic),
+      shared: new Set(post.tags.map(normalizeText).filter((tag) => tags.has(tag))).size,
     }))
-    .filter(({ score }) => score > 0)
+    .filter(({ series, topic, shared }) => series + topic + shared > 0)
     .sort(
       (a, b) =>
-        b.score - a.score ||
+        b.series - a.series ||
+        b.topic - a.topic ||
+        b.shared - a.shared ||
         b.post.date.localeCompare(a.post.date) ||
         a.post.slug.localeCompare(b.post.slug),
     );

@@ -131,6 +131,9 @@ export interface HubPost {
   date: string | null;
   tags: string[];
   readingTime: string | null;
+  topic?: string | null;
+  series?: string | null;
+  seriesOrder?: number | null;
 }
 
 export interface HubPostDetail extends HubPost {

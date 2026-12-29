@@ -927,7 +927,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/dois-links-de-internet-em-casa.md",
-   "readingTime": "4 min"
+   "readingTime": "4 min",
+   "topic": "homelab"
   },
   {
    "slug": "programar-no-mac-mini-pelo-notebook-ubuntu",
@@ -942,7 +943,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/programar-no-mac-mini-pelo-notebook-ubuntu.md",
-   "readingTime": "3 min"
+   "readingTime": "3 min",
+   "topic": "homelab"
   },
   {
    "slug": "chrome-devtools-mcp-auditoria-com-agente",
@@ -958,7 +960,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/chrome-devtools-mcp-auditoria-com-agente.md",
-   "readingTime": "6 min"
+   "readingTime": "6 min",
+   "topic": "ia"
   },
   {
    "slug": "openspec-claude-code-planejar-antes-de-codar",
@@ -973,7 +976,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/openspec-claude-code-planejar-antes-de-codar.md",
-   "readingTime": "8 min"
+   "readingTime": "8 min",
+   "topic": "ia"
   },
   {
    "slug": "engenharia-de-prompt-no-terminal",
@@ -988,7 +992,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/engenharia-de-prompt-no-terminal.md",
-   "readingTime": "4 min"
+   "readingTime": "4 min",
+   "topic": "ia"
   },
   {
    "slug": "mcp-gupy-vagas-personalizadas-com-ia",
@@ -1003,7 +1008,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/mcp-gupy-vagas-personalizadas-com-ia.md",
-   "readingTime": "7 min"
+   "readingTime": "7 min",
+   "topic": "ia"
   },
   {
    "slug": "busca-semantica-local-IA-navegador",
@@ -1018,7 +1024,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/busca-semantica-local-IA-navegador.md",
-   "readingTime": "5 min"
+   "readingTime": "5 min",
+   "topic": "ia"
   },
   {
    "slug": "prompt-injection-defesa-na-pratica",
@@ -1033,7 +1040,10 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/prompt-injection-defesa-na-pratica.md",
-   "readingTime": "6 min"
+   "readingTime": "6 min",
+   "topic": "ia",
+   "series": "serie-teste",
+   "seriesOrder": 2
   },
   {
    "slug": "instagram-graph-api-comentario-para-dm",
@@ -1048,7 +1058,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/instagram-graph-api-comentario-para-dm.md",
-   "readingTime": "6 min"
+   "readingTime": "6 min",
+   "topic": "desenvolvimento"
   },
   {
    "slug": "por-que-seu-prompt-nao-funciona",
@@ -1062,7 +1073,10 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/por-que-seu-prompt-nao-funciona.md",
-   "readingTime": "3 min"
+   "readingTime": "3 min",
+   "topic": "ia",
+   "series": "serie-teste",
+   "seriesOrder": 1
   },
   {
    "slug": "aws-lambda-jwt-autenticacao-serverless",
@@ -1077,7 +1091,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/aws-lambda-jwt-autenticacao-serverless.md",
-   "readingTime": "3 min"
+   "readingTime": "3 min",
+   "topic": "desenvolvimento"
   },
   {
    "slug": "envio-emails-nodemailer-gmail-smtp",
@@ -1092,7 +1107,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/envio-emails-nodemailer-gmail-smtp.md",
-   "readingTime": "2 min"
+   "readingTime": "2 min",
+   "topic": "desenvolvimento"
   },
   {
    "slug": "incorporando-pdf-em-paginas-web",
@@ -1107,7 +1123,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/incorporando-pdf-em-paginas-web.md",
-   "readingTime": "2 min"
+   "readingTime": "2 min",
+   "topic": "desenvolvimento"
   },
   {
    "slug": "pnp-js-vs-sql-crud-sharepoint",
@@ -1122,7 +1139,8 @@
    ],
    "projectSlug": "portfolio-ui",
    "path": "src/content/blog/pnp-js-vs-sql-crud-sharepoint.md",
-   "readingTime": "8 min"
+   "readingTime": "8 min",
+   "topic": "desenvolvimento"
   }
  ],
  "caseBySlug": {
@@ -2861,7 +2879,8 @@
     "Redes",
     "Home Lab",
     "Home Assistant"
-   ]
+   ],
+   "topic": "homelab"
   },
   "programar-no-mac-mini-pelo-notebook-ubuntu": {
    "slug": "programar-no-mac-mini-pelo-notebook-ubuntu",
@@ -2886,7 +2905,8 @@
     "Home Lab",
     "SSH",
     "Tailscale"
-   ]
+   ],
+   "topic": "homelab"
   },
   "chrome-devtools-mcp-auditoria-com-agente": {
    "slug": "chrome-devtools-mcp-auditoria-com-agente",
@@ -2913,7 +2933,8 @@
     "Claude Code",
     "Performance",
     "Acessibilidade"
-   ]
+   ],
+   "topic": "ia"
   },
   "openspec-claude-code-planejar-antes-de-codar": {
    "slug": "openspec-claude-code-planejar-antes-de-codar",
@@ -2937,7 +2958,8 @@
     "Claude Code",
     "OpenSpec",
     "Engenharia de Software"
-   ]
+   ],
+   "topic": "ia"
   },
   "engenharia-de-prompt-no-terminal": {
    "slug": "engenharia-de-prompt-no-terminal",
@@ -2962,7 +2984,8 @@
     "Prompt Engineering",
     "CLI",
     "Node.js"
-   ]
+   ],
+   "topic": "ia"
   },
   "mcp-gupy-vagas-personalizadas-com-ia": {
    "slug": "mcp-gupy-vagas-personalizadas-com-ia",
@@ -2987,7 +3010,8 @@
     "MCP",
     "Next.js",
     "Vercel AI SDK"
-   ]
+   ],
+   "topic": "ia"
   },
   "busca-semantica-local-IA-navegador": {
    "slug": "busca-semantica-local-IA-navegador",
@@ -3011,7 +3035,8 @@
     "Machine Learning",
     "TypeScript",
     "Next.js"
-   ]
+   ],
+   "topic": "ia"
   },
   "prompt-injection-defesa-na-pratica": {
    "slug": "prompt-injection-defesa-na-pratica",
@@ -3035,7 +3060,10 @@
     "Segurança",
     "Prompt Engineering",
     "LLM"
-   ]
+   ],
+   "topic": "ia",
+   "series": "serie-teste",
+   "seriesOrder": 2
   },
   "instagram-graph-api-comentario-para-dm": {
    "slug": "instagram-graph-api-comentario-para-dm",
@@ -3059,7 +3087,8 @@
     "Instagram Graph API",
     "Automação",
     "IA"
-   ]
+   ],
+   "topic": "desenvolvimento"
   },
   "por-que-seu-prompt-nao-funciona": {
    "slug": "por-que-seu-prompt-nao-funciona",
@@ -3081,7 +3110,10 @@
     "IA",
     "Prompt Engineering",
     "Produtividade"
-   ]
+   ],
+   "topic": "ia",
+   "series": "serie-teste",
+   "seriesOrder": 1
   },
   "aws-lambda-jwt-autenticacao-serverless": {
    "slug": "aws-lambda-jwt-autenticacao-serverless",
@@ -3105,7 +3137,8 @@
     "Node.js",
     "JWT",
     "MySQL"
-   ]
+   ],
+   "topic": "desenvolvimento"
   },
   "envio-emails-nodemailer-gmail-smtp": {
    "slug": "envio-emails-nodemailer-gmail-smtp",
@@ -3129,7 +3162,8 @@
     "Nodemailer",
     "Express",
     "SMTP"
-   ]
+   ],
+   "topic": "desenvolvimento"
   },
   "incorporando-pdf-em-paginas-web": {
    "slug": "incorporando-pdf-em-paginas-web",
@@ -3154,7 +3188,8 @@
     "JavaScript",
     "PDF",
     "Web"
-   ]
+   ],
+   "topic": "desenvolvimento"
   },
   "pnp-js-vs-sql-crud-sharepoint": {
    "slug": "pnp-js-vs-sql-crud-sharepoint",
@@ -3178,7 +3213,8 @@
     "PnP JS",
     "SQL",
     "Microsoft 365"
-   ]
+   ],
+   "topic": "desenvolvimento"
   }
  },
  "tldr": {

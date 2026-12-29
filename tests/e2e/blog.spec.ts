@@ -121,3 +121,25 @@ test.describe("artigo", () => {
     expect(hrefs).not.toContain("/blog/por-que-seu-prompt-nao-funciona");
   });
 });
+
+test.describe("categorias e série", () => {
+  test("filtra pela pill, grava na URL e busca em todos", async ({ page }) => {
+    await page.goto("/blog");
+    await page.getByRole("button", { name: "Home Lab & Redes" }).click();
+    await expect(page).toHaveURL(/\?categoria=homelab$/);
+    await expect(page.getByRole("link", { name: /SharePoint/ })).toHaveCount(0);
+
+    await search(page).fill("sharepoint");
+    await expect(page.getByRole("status")).toHaveText("0 artigos encontrados");
+    await page.getByRole("button", { name: "buscar em todos" }).click();
+    await expect(page.getByRole("link", { name: /SharePoint/ }).first()).toBeVisible();
+    await expect(page).toHaveURL(/\?q=sharepoint$/);
+  });
+
+  test("artigo de série mostra o índice e o próximo", async ({ page }) => {
+    await page.goto("/blog/por-que-seu-prompt-nao-funciona");
+    const nav = page.getByRole("navigation", { name: /Série/ });
+    await nav.getByRole("link", { name: /^Próximo/ }).click();
+    await expect(page).toHaveURL(/prompt-injection-defesa-na-pratica$/);
+  });
+});

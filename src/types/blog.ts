@@ -7,6 +7,9 @@ export interface BlogPost {
   tags: string[];
   content: string;
   readingTime: string;
+  topic?: string;
+  series?: string;
+  seriesOrder?: number;
 }
 
 /** Metadados do artigo, sem o Markdown: formato enviado a componentes client. */

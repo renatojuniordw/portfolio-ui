@@ -1,7 +1,7 @@
 import { memo } from "react";
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
-import { Tag } from "@/components/ui/Tag";
+import { PostLabels } from "@/components/blog/PostLabels";
 import { ArrowCta } from "@/components/ui/ArrowCta";
 import { formatPostDate, isIsoDate } from "@/lib/dates";
 import type { BlogPostSummary } from "@/types/blog";
@@ -41,9 +41,7 @@ export const BlogCard = memo(function BlogCard({ post }: BlogCardProps) {
 
       <div className="flex items-end justify-between mt-6 gap-4">
         <div className="flex flex-wrap gap-2">
-          {post.tags.map((tag) => (
-            <Tag key={tag}>{tag}</Tag>
-          ))}
+          <PostLabels post={post} />
         </div>
         <ArrowCta />
       </div>

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, BookOpen, Search, X } from "lucide-react";
 import { BlogCard } from "@/components/blog/BlogCard";
-import { Tag } from "@/components/ui/Tag";
+import { PostLabels } from "@/components/blog/PostLabels";
+import { TOPICS } from "@/lib/blog-topics";
 import { formatPostDate, isIsoDate } from "@/lib/dates";
 import { searchPosts } from "@/lib/search";
 import type { BlogPostSummary } from "@/types/blog";
@@ -90,21 +91,53 @@ function SearchableBlog({ posts }: BlogIndexProps) {
     return () => clearTimeout(timer);
   }, [query, urlQuery, searchParams, pathname, router]);
 
-  return <BlogListing posts={posts} query={query} onQueryChange={setQuery} />;
+  const requested = searchParams.get("categoria") ?? "";
+  const topic = Object.hasOwn(TOPICS, requested) ? requested : "";
+
+  const selectTopic = (next: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next) params.set("categoria", next);
+    else params.delete("categoria");
+    // leva junto o termo ainda não gravado, para o atraso da busca não se perder
+    if (query.trim()) params.set("q", query);
+    else params.delete("q");
+    const search = params.toString();
+    setLastWritten(query);
+    router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
+  };
+
+  return (
+    <BlogListing
+      posts={posts}
+      query={query}
+      onQueryChange={setQuery}
+      topic={topic}
+      onTopicChange={selectTopic}
+    />
+  );
 }
 
 function BlogListing({
   posts,
   query,
   onQueryChange,
-}: BlogIndexProps & { query: string; onQueryChange?: (query: string) => void }) {
+  topic = "",
+  onTopicChange,
+}: BlogIndexProps & {
+  query: string;
+  onQueryChange?: (query: string) => void;
+  topic?: string;
+  onTopicChange?: (topic: string) => void;
+}) {
   const inputId = useId();
   const searching = query.trim().length > 0;
-  const results = searchPosts(posts, query);
+  const visible = topic ? posts.filter((p) => p.topic === topic) : posts;
+  const results = searchPosts(visible, query);
+  const topics = Object.entries(TOPICS).filter(([slug]) => posts.some((p) => p.topic === slug));
   const semanticSlugs = useSemanticSlugs(query);
   const localSlugs = new Set(results.map((p) => p.slug));
-  const related = posts.filter((p) => semanticSlugs.includes(p.slug) && !localSlugs.has(p.slug));
-  const [featured, ...remaining] = posts;
+  const related = visible.filter((p) => semanticSlugs.includes(p.slug) && !localSlugs.has(p.slug));
+  const [featured, ...remaining] = visible;
 
   return (
     <>
@@ -154,7 +187,32 @@ function BlogListing({
         </p>
       </form>
 
-      {posts.length === 0 ? (
+      {topics.length > 0 && (
+        <div role="group" aria-label="Filtrar por categoria" className="-mt-6 mb-12 flex flex-wrap gap-2">
+          {[["", "Todos"], ...topics].map(([slug, name]) => (
+            <button
+              key={slug}
+              type="button"
+              aria-pressed={topic === slug}
+              onClick={() => onTopicChange?.(slug)}
+              className="min-h-11 rounded-full border border-border px-5 text-sm font-medium text-text-secondary hover:border-text hover:text-text aria-pressed:border-text aria-pressed:bg-text aria-pressed:text-bg"
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {searching && topic && (
+        <p className="mb-6 text-sm text-text-secondary">
+          Filtrando em {TOPICS[topic]} ·{" "}
+          <button type="button" onClick={() => onTopicChange?.("")} className="min-h-11 underline hover:text-text">
+            buscar em todos
+          </button>
+        </p>
+      )}
+
+      {visible.length === 0 && !searching ? (
         <p className="text-text-secondary text-lg">Nenhum artigo publicado ainda. Volte em breve!</p>
       ) : searching ? (
         <>
@@ -257,9 +315,7 @@ function FeaturedPost({ post }: { post: BlogPostSummary }) {
             </p>
 
             <div className="flex flex-wrap gap-2 mt-6">
-              {post.tags.map((tag) => (
-                <Tag key={tag}>{tag}</Tag>
-              ))}
+              <PostLabels post={post} />
             </div>
           </div>
 

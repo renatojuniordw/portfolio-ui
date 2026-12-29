@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import { Tag } from "@/components/ui/Tag";
 import { CodeBlock } from "@/components/blog/CodeBlock";
+import { SeriesNav } from "@/components/blog/SeriesNav";
 import { CopyLinkButton } from "@/components/blog/CopyLinkButton";
 import { TableOfContents } from "@/components/blog/TableOfContents";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -92,7 +93,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
-  const related = await getRelatedPostsSmart(slug, 2, await getPostSummaries());
+  const posts = await getPostSummaries();
+  const related = await getRelatedPostsSmart(slug, 2, posts);
   const headings = extractHeadings(post.content);
   const tldr = (await getHubTldr(slug))?.split("\n").map((l) => l.replace(/^[-*•]\s+|\*\*|`/g, "").trim()).filter(Boolean) ?? [];
 
@@ -221,6 +223,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               {post.content}
             </ReactMarkdown>
           </div>
+
+          {post.series && <SeriesNav slug={slug} series={post.series} posts={posts} />}
 
           <hr className="border-border my-16" />
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getRelatedPosts } from "../blog";
+import { postLabel, seriesPosts } from "../blog-topics";
 import { formatPostDate, isIsoDate } from "../dates";
 import { extractHeadings, slugify } from "../markdown-headings";
 import { normalizeText, searchPosts } from "../search";
@@ -113,5 +114,28 @@ describe("artigos relacionados", () => {
     expect(result.kind).toBe("recent");
     expect(result.posts.map((p) => p.slug)).not.toContain("sem-relacao");
     expect(result.posts[0].slug).toBe("uma-tag");
+  });
+});
+
+describe("tópicos e séries", () => {
+  const post = (slug: string, extra: Partial<BlogPostSummary> = {}): BlogPostSummary => ({
+    slug, title: slug, description: "", date: "2026-01-01", tags: [], readingTime: "1 min", ...extra,
+  });
+  const posts = [
+    post("atual", { topic: "ia", series: "s", seriesOrder: 2, tags: ["x"] }),
+    post("tag", { tags: ["x"] }),
+    post("topico", { topic: "ia" }),
+    post("serie", { topic: "ia", series: "s", seriesOrder: 1 }),
+  ];
+
+  it("relaciona por série, depois tópico, depois tags", () => {
+    expect(getRelatedPosts("atual", 3, posts).posts.map((p) => p.slug)).toEqual(["serie", "topico", "tag"]);
+  });
+
+  it("ordena a série e rotula o card", () => {
+    expect(seriesPosts("s", posts).map((p) => p.slug)).toEqual(["serie", "atual"]);
+    expect(postLabel(posts[0])).toBe("s · 2");
+    expect(postLabel(posts[2])).toBe("IA & PLN");
+    expect(postLabel(posts[1])).toBeUndefined();
   });
 });
