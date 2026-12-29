@@ -412,3 +412,20 @@ dialog.modal[open]::backdrop {
   }
 }
 
+
+/* /treino: as duas fotos empilhadas alternam (início ↔ fim); toque fixa uma delas. */
+.treino-demo { display: grid; width: 100%; gap: 0.5rem; }
+.treino-demo > * { grid-area: 1 / 1; }
+.treino-demo > * + * { animation: treino-alterna 2.4s ease-in-out infinite; }
+.treino-demo-inicio > * + * { animation: none; opacity: 0; }
+.treino-demo-fim > * + * { animation: none; opacity: 1; }
+@keyframes treino-alterna {
+  0%, 40% { opacity: 0; }
+  50%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* Sem movimento: as duas fotos, uma embaixo da outra. */
+@media (prefers-reduced-motion: reduce) {
+  .treino-demo > * { grid-area: auto; }
+  .treino-demo > * + * { animation: none; opacity: 1; }
+}

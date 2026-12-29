@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
 const GA_ID = "G-2WSFGQCP27";
@@ -35,7 +36,10 @@ export function Analytics() {
     window.dispatchEvent(new Event(EVENT));
   };
 
-  if (consent === "loading") return null;
+  const pathname = usePathname();
+
+  // /treino é pessoal: sem aviso nem medição.
+  if (consent === "loading" || pathname === "/treino") return null;
   if (consent === "granted") {
     return (
       <>

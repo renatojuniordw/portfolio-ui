@@ -18,7 +18,7 @@ import {
   SECONDARY_NAV_ROUTES,
 } from "@/lib/navigation";
 
-const ROTAS_SEM_CHROME = ["/links"];
+const ROTAS_SEM_CHROME = ["/links", "/treino"];
 
 function Logo() {
   return (

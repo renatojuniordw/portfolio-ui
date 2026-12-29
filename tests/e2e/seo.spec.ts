@@ -26,6 +26,14 @@ test.describe("SEO e dados estruturados", () => {
     expect(sitemap).toContain("/projetos/mundo-do-chocolate");
   });
 
+  test("/treino é noindex e fica fora do sitemap e do robots", async ({ page, request }) => {
+    await page.goto("/treino");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    for (const file of ["/sitemap.xml", "/robots.txt", "/llms.txt"]) {
+      expect(await (await request.get(file)).text()).not.toContain("treino");
+    }
+  });
+
   test("case e artigo mantêm canonical e schema próprios", async ({ page }) => {
     await page.goto("/projetos/unificando/med");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
