@@ -29,6 +29,10 @@ test.describe("SEO e dados estruturados", () => {
   test("/treino é noindex e fica fora do sitemap e do robots", async ({ page, request }) => {
     await page.goto("/treino");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    // Atalho na tela de início precisa abrir o treino, não a home.
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/treino/manifest.webmanifest");
+    const manifest = await (await request.get("/treino/manifest.webmanifest")).json();
+    expect(manifest.start_url).toBe("/treino");
     for (const file of ["/sitemap.xml", "/robots.txt", "/llms.txt"]) {
       expect(await (await request.get(file)).text()).not.toContain("treino");
     }
