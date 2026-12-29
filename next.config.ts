@@ -35,6 +35,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.renatobezerra.com.br" }],
+        destination: "https://renatobezerra.com.br/:path*",
+        permanent: true,
+      },
+      {
         source: "/projetos/unificando",
         destination: "/projetos/unificando/automacao",
         permanent: true,

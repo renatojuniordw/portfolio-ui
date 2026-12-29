@@ -62,10 +62,10 @@ describe("blog com o cortex como fonte única", () => {
     });
   });
 
-  it("slug que o hub não tem, ou hub fora do ar, devolve null", async () => {
+  it("slug que o hub não tem devolve null; hub fora do ar lança em vez de virar 404", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 404 })));
     expect(await getPostBySlug("post-que-nao-existe")).toBeNull();
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
-    expect(await getPostBySlug("qualquer")).toBeNull();
+    await expect(getPostBySlug("qualquer")).rejects.toThrow("Hub indisponível");
   });
 });

@@ -25,7 +25,7 @@ export async function getPostSummaries(): Promise<BlogPostSummary[]> {
   }));
 }
 
-/** Post do cortex (corpo e metadados); `null` se o hub não o tem ou está fora do ar. */
+/** Post do cortex (corpo e metadados); `null` se o hub não o tem. Falha do hub lança. */
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
   const hub = await getHubPost(slug);
   if (!hub) return null;

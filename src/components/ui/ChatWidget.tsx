@@ -46,7 +46,7 @@ export function ChatWidget() {
   async function ask(question: string) {
     if (chat.busy || !canSend(question)) return;
     stickToBottom();
-    await chat.ask(question);
+    await chat.ask(question, pathname?.match(/^\/blog\/([^/]+)$/)?.[1]);
     inputRef.current?.focus();
   }
 

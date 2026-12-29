@@ -20,7 +20,7 @@ interface TerminalLine {
   /** Presente em linhas atualizadas de forma assíncrona (ex.: busca). */
   id?: number;
   /** Resultados de `search`: links para as páginas do site. */
-  links?: { label: string; href: string }[];
+  links?: { label: string; href: string; snippet?: string }[];
 }
 
 const ROUTE_ALIASES: Record<string, string> = {
@@ -91,7 +91,7 @@ export function TerminalPane({
       const seen = new Set<string>();
       const links = [...posts.slice(0, 4), ...projects.slice(0, 4)]
         .filter((r) => !seen.has(r.href) && seen.add(r.href))
-        .map((r) => ({ label: r.title, href: r.href }));
+        .map((r) => ({ label: r.title, href: r.href, snippet: r.snippet }));
       updateLine(
         id,
         links.length
@@ -267,6 +267,7 @@ export function TerminalPane({
                         >
                           {l.label}
                         </a>
+                        {l.snippet && <p className="line-clamp-2 text-text-secondary">{l.snippet}</p>}
                       </li>
                     ))}
                   </ul>

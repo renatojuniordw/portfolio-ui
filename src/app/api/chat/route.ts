@@ -8,10 +8,11 @@ function fail(status: number, code: string, message: string) {
   return Response.json({ success: false, error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-function validate(raw: unknown): { message: string; history: { role: string; content: string }[] } | null {
+function validate(raw: unknown): { message: string; history: { role: string; content: string }[]; postSlug?: string } | null {
   if (!raw || typeof raw !== "object") return null;
-  const { message, history = [] } = raw as { message?: unknown; history?: unknown };
+  const { message, history = [], postSlug } = raw as { message?: unknown; history?: unknown; postSlug?: unknown };
   if (typeof message !== "string" || !message.trim() || message.length > CHAT_LIMITS.message) return null;
+  if (postSlug !== undefined && (typeof postSlug !== "string" || postSlug.length > 200)) return null;
   if (!Array.isArray(history) || history.length > CHAT_LIMITS.historyItems) return null;
   const clean = [];
   for (const turn of history) {
@@ -25,7 +26,7 @@ function validate(raw: unknown): { message: string; history: { role: string; con
     }
     clean.push({ role: t.role, content: t.content });
   }
-  return { message: message.trim(), history: clean };
+  return { message: message.trim(), history: clean, postSlug };
 }
 
 export async function POST(req: Request) {

@@ -1,6 +1,6 @@
 // Leituras do cortex para Server Components. Toda função devolve um fallback
 // (null/[]) se o hub estiver fora do ar: o site nunca quebra por causa dele.
-import { hubJson, isHubConfigured } from "./client";
+import { HubError, hubJson, isHubConfigured } from "./client";
 import type {
   HubCaseCard,
   HubCategory,
@@ -46,10 +46,18 @@ export const getHubCategories = () =>
 export const getHubPosts = () =>
   safe<HubPost[]>([], () => hubJson("/api/v1/posts?pageSize=100", { next: { revalidate: REVALIDATE } }));
 
-export const getHubPost = (slug: string) =>
-  safe<HubPostDetail | null>(null, () =>
-    hubJson(`/api/v1/posts/${encodeURIComponent(slug)}`, { next: { revalidate: REVALIDATE } }),
-  );
+/** `null` só quando o post não existe: falha do hub lança, senão o 404 ficaria em cache no ISR. */
+export async function getHubPost(slug: string): Promise<HubPostDetail | null> {
+  if (!isHubConfigured()) return null;
+  try {
+    return await hubJson<HubPostDetail>(`/api/v1/posts/${encodeURIComponent(slug)}`, {
+      next: { revalidate: REVALIDATE },
+    });
+  } catch (e) {
+    if (e instanceof HubError && e.status === 404) return null;
+    throw e;
+  }
+}
 
 /** 3 tópicos do post, gerados pelo hub (1ª chamada gera; as seguintes vêm do cache dele). */
 export const getHubTldr = (slug: string) =>
