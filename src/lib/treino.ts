@@ -16,7 +16,7 @@ export type Dia = { curto: string; titulo: string; nota?: string; exercicios: Ex
 export const TREINO: Dia[] = [
   {
     curto: "Seg",
-    titulo: "Quadríceps e panturrilha",
+    titulo: "Quadríceps",
     exercicios: [
       {
         nome: "Leg press",
@@ -49,14 +49,6 @@ export const TREINO: Dia[] = [
         foto: "Thigh_Adductor",
         reconhecer: "Almofadas na parte interna das coxas.",
         movimento: "Aproxime os joelhos de forma controlada.",
-      },
-      {
-        nome: "Panturrilha na máquina",
-        series: 3,
-        reps: 15,
-        foto: "Standing_Calf_Raises",
-        reconhecer: "Apoio para os ombros e plataforma para os pés.",
-        movimento: "Eleve os calcanhares e desça devagar.",
       },
     ],
   },
@@ -197,28 +189,12 @@ export const TREINO: Dia[] = [
         movimento: "Dobre os joelhos puxando o rolo para baixo.",
       },
       {
-        nome: "Elevação pélvica",
-        series: 3,
-        reps: 12,
-        foto: "Barbell_Hip_Thrust",
-        reconhecer: "Banco baixo ou máquina com apoio sobre o quadril.",
-        movimento: "Eleve o quadril sem exagerar a curvatura lombar.",
-      },
-      {
         nome: "Cadeira abdutora",
         series: 3,
         reps: 15,
         foto: "Thigh_Abductor",
         reconhecer: "Almofadas na parte externa das coxas.",
         movimento: "Afaste os joelhos de forma controlada.",
-      },
-      {
-        nome: "Panturrilha na máquina",
-        series: 3,
-        reps: 15,
-        foto: "Standing_Calf_Raises",
-        reconhecer: "Apoio para os ombros e plataforma para os pés.",
-        movimento: "Eleve os calcanhares e desça devagar.",
       },
       {
         nome: "Abdominal na máquina",
