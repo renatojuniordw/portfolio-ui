@@ -1,6 +1,10 @@
 // Treino da semana (segunda = 0). Único arquivo a editar no dia a dia.
 // `foto` é a pasta em public/treino/ com 0.jpg (início) e 1.jpg (fim).
-// Fotos: github.com/yuhonas/free-exercise-db (domínio público).
+//
+// Origem (registrada em 29/12/2026):
+// - Treinos e textos: arquivo "meu_treino_iphone.html" (Meu treino ilustrado).
+// - Fotos: https://github.com/yuhonas/free-exercise-db, pasta exercises/, licença Unlicense
+//   (domínio público). O nome em `foto` é o mesmo do repositório: exercises/<foto>/0.jpg e 1.jpg.
 
 export type Exercicio = {
   nome: string;
