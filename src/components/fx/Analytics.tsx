@@ -52,7 +52,7 @@ export function Analytics() {
     <div
       role="region"
       aria-label="Aviso de analytics"
-      className="fixed bottom-4 left-4 right-4 z-50 sm:right-auto max-w-sm rounded-2xl border border-border bg-surface-1 p-4 text-sm text-text-secondary shadow-lg"
+      className="fixed bottom-24 left-4 right-4 z-50 sm:bottom-4 sm:right-auto max-w-sm rounded-2xl border border-border bg-surface-1 p-4 text-sm text-text-secondary shadow-lg"
     >
       <p>
         Uso o Google Analytics para medir visitas. Só ativa se você aceitar.{" "}

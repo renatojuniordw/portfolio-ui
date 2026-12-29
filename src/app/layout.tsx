@@ -10,6 +10,7 @@ import LayoutWrapper from "@/components/layout/LayoutWrapper";
 import Script from "next/script";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { EasterEgg } from "@/components/fx/EasterEgg";
+import { ChatWidgetLoader } from "@/components/ui/ChatWidgetLoader";
 import { MotionProvider } from "@/components/fx/MotionProvider";
 import { Analytics } from "@/components/fx/Analytics";
 
@@ -83,6 +84,7 @@ export default function RootLayout({
           <MotionProvider>
             <EasterEgg />
             <LayoutWrapper>{children}</LayoutWrapper>
+            <ChatWidgetLoader />
           </MotionProvider>
         </ThemeProvider>
         {/* Analytics só em produção e só depois do aceite do visitante. Fica após o

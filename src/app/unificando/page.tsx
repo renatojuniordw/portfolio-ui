@@ -80,7 +80,7 @@ export default async function UnificandoPage() {
         {health && (
           <p className="text-sm text-text-secondary">
             <span aria-hidden="true">{health.status === "ok" ? "🟢" : "🟡"} </span>
-            Hub de conhecimento:{" "}
+            Hub de conhecimento (IA do site):{" "}
             {health.status === "ok" ? "operacional" : "degradado"}
             {health.data?.embeddedChunks != null &&
               ` · ${health.data.embeddedChunks} trechos indexados`}
