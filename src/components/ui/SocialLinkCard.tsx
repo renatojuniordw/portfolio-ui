@@ -17,7 +17,7 @@ export function SocialLinkCard({
   return (
     <a
       href={href}
-      className="group flex items-center justify-between py-2 text-sm text-text-secondary hover:text-text transition-colors"
+      className="group flex min-h-11 items-center justify-between py-2 text-sm text-text-secondary hover:text-text transition-colors"
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${label} (abre em nova aba)`}

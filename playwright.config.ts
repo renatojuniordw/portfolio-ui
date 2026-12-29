@@ -14,6 +14,10 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = Number(process.env.E2E_PORT ?? 3210);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const build = process.env.E2E_SKIP_BUILD ? "" : "npm run build && ";
+// O hub (cortex) é substituído por um mock com snapshot, para o e2e rodar igual local e no CI.
+// Atualize o snapshot com `node scripts/record-hub-fixture.mjs` (HUB_API_URL do hub real).
+const HUB_PORT = Number(process.env.E2E_HUB_PORT ?? 11099);
+const HUB_URL = `http://127.0.0.1:${HUB_PORT}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -29,15 +33,25 @@ export default defineConfig({
     reducedMotion: "reduce",
     locale: "pt-BR",
   },
-  webServer: {
-    command: `${build}npm run start:standalone`,
-    env: { PORT: String(PORT), HOSTNAME: "127.0.0.1" },
-    url: BASE_URL,
-    timeout: 240_000,
-    // Nunca reaproveita um servidor já aberto na porta: ele pode servir um
-    // build antigo. Use outra E2E_PORT se a porta estiver ocupada.
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: "node tests/e2e/mock-hub/server.mjs",
+      env: { MOCK_HUB_PORT: String(HUB_PORT) },
+      url: `${HUB_URL}/health`,
+      timeout: 30_000,
+      reuseExistingServer: false,
+    },
+    {
+      // O build também lê o hub (generateStaticParams), então o env vale para build e servidor.
+      command: `${build}npm run start:standalone`,
+      env: { PORT: String(PORT), HOSTNAME: "127.0.0.1", HUB_API_URL: HUB_URL, HUB_TIMEOUT_MS: "5000" },
+      url: BASE_URL,
+      timeout: 240_000,
+      // Nunca reaproveita um servidor já aberto na porta: ele pode servir um
+      // build antigo. Use outra E2E_PORT se a porta estiver ocupada.
+      reuseExistingServer: false,
+    },
+  ],
   projects: [
     {
       name: "chromium-desktop",

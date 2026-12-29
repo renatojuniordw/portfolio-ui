@@ -8,21 +8,21 @@ test.describe("filtros de projetos", () => {
     const group = page.getByRole("group", { name: "Filtrar projetos por área" });
     const all = group.getByRole("button", { name: "Todos" });
     await expect(all).toHaveAttribute("aria-pressed", "true");
-    const total = await page.getByRole("link", { name: /^Ver projeto/ }).count();
+    const total = await page.getByRole("link", { name: /^Ver case/ }).count();
     await expect(status(page)).toHaveText(`${total} projetos encontrados`);
 
     await group.getByRole("button", { name: "Automação" }).click();
     await expect(page).toHaveURL(/\?area=automacao$/);
     await expect(group.getByRole("button", { name: "Automação" })).toHaveAttribute("aria-pressed", "true");
     await expect(status(page)).toContainText("em Automação");
-    const automacao = await page.getByRole("link", { name: /^Ver projeto/ }).count();
+    const automacao = await page.getByRole("link", { name: /^Ver case/ }).count();
     expect(automacao).toBeGreaterThan(0);
     expect(automacao).toBeLessThan(total);
-    await expect(page.getByRole("link", { name: "Ver projeto Seu Barraco Esperto" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ver case Seu Barraco Esperto" })).toBeVisible();
 
     await group.getByRole("button", { name: "IA" }).click();
     await expect(page).toHaveURL(/\?area=ia$/);
-    await expect(page.getByRole("link", { name: "Ver projeto Seu Barraco Esperto" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Ver case Seu Barraco Esperto" })).toHaveCount(0);
 
     await page.reload();
     await expect(group.getByRole("button", { name: "IA" })).toHaveAttribute("aria-pressed", "true");
@@ -62,7 +62,7 @@ test.describe("filtros de projetos", () => {
   test("cases e rotas antigas continuam válidos; desconhecidas dão 404 @smoke", async ({ page, request }) => {
     await page.goto("/projetos");
     const hrefs = await page
-      .getByRole("link", { name: /^Ver projeto/ })
+      .getByRole("link", { name: /^Ver case/ })
       .evaluateAll((links) => links.map((l) => l.getAttribute("href")!));
     for (const href of hrefs) {
       const response = await request.get(href);
@@ -74,11 +74,13 @@ test.describe("filtros de projetos", () => {
     expect((await request.get("/blog/nao-existe")).status()).toBe(404);
   });
 
-  test("case mostra contexto antes de participação e estudo de caso", async ({ page }) => {
+  test("case mostra o resumo (participação) antes do estudo de caso", async ({ page }) => {
     await page.goto("/projetos/unificando/automacao");
-    const headings = await page.locator("article h2").allTextContents();
-    const participation = headings.indexOf("Participação");
-    expect(participation).toBeGreaterThan(0);
-    expect(headings.indexOf("Case Study")).toBeGreaterThan(participation);
+    const participation = page.getByRole("term").filter({ hasText: "Participação" });
+    const caseStudy = page.locator("article h2", { hasText: "Case Study" });
+    await expect(participation).toBeVisible();
+    await expect(caseStudy).toBeVisible();
+    const [p, c] = await Promise.all([participation.boundingBox(), caseStudy.boundingBox()]);
+    expect(p!.y).toBeLessThan(c!.y);
   });
 });

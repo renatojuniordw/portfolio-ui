@@ -1,0 +1,78 @@
+import { HubError, hubJson } from "@/lib/hub/client";
+import type { HubSearchHit, SearchResult } from "@/lib/hub/types";
+import { getProjects, type Project } from "@/lib/projects";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const Q_MAX = 200;
+const SNIPPET_CHARS = 200;
+
+function fail(status: number, code: string, message: string) {
+  return Response.json({ success: false, error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+/** Slug do post a partir do caminho ingerido (src/content/blog/<slug>.md). */
+function blogSlug(hit: HubSearchHit): string | null {
+  if (hit.contentKind !== "blog-post") return null;
+  const slug = hit.path.split("/").pop()?.replace(/\.md$/, "") ?? "";
+  return slug || null;
+}
+
+/** Página pública do resultado: post do blog ou case do projeto. Sem página → o hit não é exibido. */
+function hrefFor(hit: HubSearchHit, slug: string | null, projects: Project[]): string | null {
+  if (hit.contentKind === "blog-post") return slug ? `/blog/${encodeURIComponent(slug)}` : null;
+  return projects.find((p) => p.id === hit.projectSlug)?.link ?? null;
+}
+
+export async function GET(req: Request) {
+  const params = new URL(req.url).searchParams;
+  const q = params.get("q")?.trim() ?? "";
+  if (!q || q.length > Q_MAX) return fail(400, "VALIDATION_ERROR", "Busca inválida.");
+
+  const query = new URLSearchParams({ q, pageSize: "20" });
+  // Nunca busca fora do que é público: posts publicados ou projetos da superfície "portfolio".
+  if (params.get("kind") === "blog-post") query.set("contentKind", "blog-post");
+  else query.set("surface", "portfolio");
+
+  // O rate limit do hub é por IP: repassa o do visitante.
+  const headers: Record<string, string> = {};
+  const ip =
+    req.headers.get("x-real-ip") ??
+    req.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
+  if (ip) headers["X-Forwarded-For"] = ip;
+
+  try {
+    const { hits } = await hubJson<{ hits: HubSearchHit[] }>(`/api/v1/search?${query}`, {
+      headers,
+      cache: "no-store",
+    });
+    // O catálogo só é necessário para linkar hits de projeto (não para posts do blog).
+    const projects = hits.some((h) => h.contentKind !== "blog-post") ? await getProjects() : [];
+    const seen = new Set<string>();
+    const results: SearchResult[] = [];
+    for (const hit of hits) {
+      // hits vêm por trecho; fica o melhor de cada documento (o path sozinho colide entre projetos: README.md)
+      const key = `${hit.projectSlug}:${hit.path}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const slug = blogSlug(hit);
+      const href = hrefFor(hit, slug, projects);
+      if (!href) continue;
+      results.push({
+        path: hit.path,
+        slug,
+        href,
+        title: hit.title,
+        heading: hit.heading,
+        snippet: (hit.content ?? "").slice(0, SNIPPET_CHARS),
+        projectSlug: hit.projectSlug,
+      });
+    }
+    return Response.json({ success: true, data: results }, { headers: { "Cache-Control": "no-store" } });
+  } catch (e) {
+    const err = e instanceof HubError ? e : null;
+    const status = err?.status ?? 503;
+    return fail(status, err?.code ?? "HUB_UNAVAILABLE", status === 429 ? "Muitas buscas. Tente de novo em instantes." : "Busca indisponível.");
+  }
+}

@@ -69,7 +69,7 @@ export default function CurriculoPage() {
             </h2>
             <div className="flex flex-col border-t border-border mt-4">
               {EXPERIENCES.map((exp, index) => (
-                <article key={index} className="flex flex-col md:flex-row gap-6 py-8 border-b border-border hover:bg-surface-1/50 transition-colors px-4 -mx-4 rounded-xl">
+                <article key={index} className="flex flex-col md:flex-row gap-6 py-8 border-b border-border">
                   <div className="md:w-1/3 shrink-0">
                     <time className="text-sm text-text-secondary font-medium block mb-1">
                       {exp.period}
@@ -83,7 +83,7 @@ export default function CurriculoPage() {
                     <ul className="space-y-3 text-sm text-text-secondary">
                       {exp.responsibilities.map((resp, i) => (
                         <li key={i} className="flex gap-3 items-start">
-                          <span className="mt-2 block w-1.5 h-1.5 shrink-0 rounded-full bg-border"></span>
+                          <span aria-hidden="true" className="mt-2 block w-1.5 h-1.5 shrink-0 rounded-full bg-border"></span>
                           <span className="leading-relaxed"><FormattedText text={resp} /></span>
                         </li>
                       ))}

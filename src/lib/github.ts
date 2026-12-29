@@ -53,8 +53,8 @@ export async function fetchGitHubStats(): Promise<GitHubStats | null> {
     if (!Array.isArray(repos) || typeof user?.public_repos !== "number") return null;
 
     const totalStars = repos.reduce(
-      (sum: number, repo: { stargazers_count: number }) =>
-        sum + repo.stargazers_count,
+      (sum: number, repo: { stargazers_count?: unknown }) =>
+        sum + (typeof repo?.stargazers_count === "number" ? repo.stargazers_count : 0),
       0,
     );
 
@@ -80,7 +80,7 @@ export async function fetchGitHubStats(): Promise<GitHubStats | null> {
       sampledRepos: repos.length,
       totalStars,
       topLanguages,
-      followers: user.followers,
+      followers: typeof user.followers === "number" ? user.followers : 0,
     };
   } catch (err) {
     if (process.env.NODE_ENV === "development") {

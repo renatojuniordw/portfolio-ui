@@ -17,11 +17,31 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
+  // shortcut: sem CSP, o GA e os scripts inline do layout exigiriam nonce. Upgrade: CSP com nonce via proxy.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       {
         source: "/projetos/unificando",
         destination: "/projetos/unificando/automacao",
+        permanent: true,
+      },
+      {
+        source: "/projetos/loja-doces",
+        destination: "/projetos/mundo-do-chocolate",
         permanent: true,
       },
     ];

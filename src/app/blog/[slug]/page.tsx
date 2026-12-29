@@ -7,12 +7,14 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import { Tag } from "@/components/ui/Tag";
 import { CodeBlock } from "@/components/blog/CodeBlock";
+import { CopyLinkButton } from "@/components/blog/CopyLinkButton";
 import { TableOfContents } from "@/components/blog/TableOfContents";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { SOCIALS, PROFILE } from "@/lib/constants";
-import { getAllPosts, getPostBySlug, getRelatedPosts } from "@/lib/blog";
+import { getHubTldr } from "@/lib/hub/data";
+import { getPostBySlug, getPostSummaries, getRelatedPostsSmart } from "@/lib/blog";
 import { formatPostDate, isIsoDate } from "@/lib/dates";
 import { TOC_MIN_HEADINGS, extractHeadings, remarkHeadingIds } from "@/lib/markdown-headings";
 import { articleJsonLd } from "@/lib/structured-data";
@@ -22,17 +24,19 @@ type BlogPostPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+export async function generateStaticParams() {
+  return (await getPostSummaries()).map((post) => ({ slug: post.slug }));
 }
 
-export const dynamicParams = false;
+// Post novo no cortex ganha página sob demanda, sem novo deploy; o conteúdo revalida a cada 5 min.
+export const dynamicParams = true;
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(slug);
 
   if (!post) {
     return buildMetadata({ title: "Post não encontrado", noIndex: true });
@@ -75,33 +79,22 @@ function ShareButton({
 function ReadingProgress() {
   return (
     <div aria-hidden="true" className="fixed top-0 left-0 right-0 z-[60] h-0.5 bg-border motion-reduce:hidden">
-      <div
-        className="h-full bg-tech origin-left scale-x-0 transition-transform duration-150"
-        style={{
-          animation: "reading-progress linear",
-          animationTimeline: "scroll(root)",
-        }}
-      />
-      <style>{`
-        @keyframes reading-progress {
-          0% { transform: scaleX(0); }
-          100% { transform: scaleX(1); }
-        }
-      `}</style>
+      <div className="reading-progress-bar h-full bg-tech origin-left scale-x-0 transition-transform duration-150" />
     </div>
   );
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(slug);
 
   if (!post) {
     notFound();
   }
 
-  const related = getRelatedPosts(slug);
+  const related = await getRelatedPostsSmart(slug, 2, await getPostSummaries());
   const headings = extractHeadings(post.content);
+  const tldr = (await getHubTldr(slug))?.split("\n").map((l) => l.replace(/^[-*•]\s*/, "").trim()).filter(Boolean) ?? [];
 
   const breadcrumbs = [
     { name: "Home", item: "/" },
@@ -131,7 +124,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <nav aria-label="Breadcrumb" className="mb-12 text-sm font-medium">
             <ol className="flex flex-wrap items-center gap-2 text-text-secondary">
               <li>
-                <Link href="/" className="hover:text-text transition-colors">
+                <Link href="/" className="inline-flex min-h-11 items-center hover:text-text transition-colors">
                   Home
                 </Link>
               </li>
@@ -139,7 +132,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 ›
               </li>
               <li>
-                <Link href="/blog" className="hover:text-text transition-colors">
+                <Link href="/blog" className="inline-flex min-h-11 items-center hover:text-text transition-colors">
                   Blog
                 </Link>
               </li>
@@ -183,6 +176,17 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           </header>
 
+          {tldr.length > 0 && (
+            <aside aria-label="Resumo do artigo" className="mb-10 rounded-xl border border-border bg-surface-1 p-5">
+              <p className="mb-2 text-sm font-semibold text-ia">Resumo rápido (gerado por IA)</p>
+              <ul className="list-disc space-y-1 pl-5 text-text-secondary">
+                {tldr.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </aside>
+          )}
+
           {headings.length >= TOC_MIN_HEADINGS && <TableOfContents headings={headings} />}
 
           <div className="blog-content">
@@ -203,6 +207,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                       {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     >
                       {children}
+                      {isExternal && <span className="sr-only"> (abre em nova aba)</span>}
                     </a>
                   );
                 },
@@ -224,7 +229,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               <span className="text-sm text-muted uppercase tracking-widest font-medium">
                 Compartilhe
               </span>
-              <div className="flex gap-3 mt-3">
+              <div className="flex flex-wrap gap-3 mt-3">
                 <ShareButton
                   href={linkedinShareUrl(postUrl)}
                   icon={Linkedin}
@@ -235,12 +240,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   icon={MessageCircle}
                   label="WhatsApp"
                 />
+                <CopyLinkButton url={postUrl} />
               </div>
             </div>
 
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text transition-colors group shrink-0"
+              className="inline-flex min-h-11 items-center gap-2 text-sm text-text-secondary hover:text-text transition-colors group shrink-0"
             >
               <ArrowLeft aria-hidden="true" className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
               Voltar para o blog

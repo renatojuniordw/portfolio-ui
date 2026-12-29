@@ -1,28 +1,41 @@
-import { PROJECT_CASES } from "@/lib/project-cases";
+import { getHubCases } from "@/lib/hub/data";
+import type { HubCaseCard, HubCounts } from "@/lib/hub/types";
 import type { ProjectCard } from "@/types/project";
 
 /** DTO serializável do card com o link já resolvido. */
-export type Project = ProjectCard & { link: string };
+export type Project = ProjectCard & { link: string; featured: boolean; hubCounts?: HubCounts };
 
-export const PROJECTS: Project[] = PROJECT_CASES.map(({ card, pathSegments }) => ({
-  ...card,
-  link: `/projetos/${pathSegments?.join("/") ?? card.id}`,
-}));
+const STATUS: Record<string, Project["status"]> = {
+  development: "em-desenvolvimento",
+  disabled: "desativado",
+};
+
+export function toProject(c: HubCaseCard): Project {
+  const hasDocs = c.counts.documents > 0;
+  return {
+    id: c.slug,
+    title: c.cardTitle,
+    category: c.category,
+    description: c.summary,
+    accent: c.accent,
+    techs: c.techs,
+    areas: c.areas,
+    link: `/projetos/${c.path}`,
+    featured: c.featured,
+    status: STATUS[c.status],
+    ...(c.group && { group: c.group }),
+    ...(c.thumbnail && { thumbnail: c.thumbnail }),
+    ...(hasDocs && { hubCounts: c.counts }),
+  };
+}
 
 /**
- * Seleção editorial exibida na home, em ordem. É uma escolha de apresentação
- * (ecossistema Unificando), não um ranking de uso ou receita.
+ * Catálogo de projetos, na ordem editorial do cortex. A fonte única é o hub
+ * (cases em `knowledge/portfolio-ui/src/content/projects/`): com ele fora do ar, a lista fica vazia.
  */
-export const FEATURED_PROJECT_IDS = [
-  "radar-unificando",
-  "unificando-pdf",
-  "unificando-automacao",
-] as const;
-
-export function getFeaturedProjects(): Project[] {
-  return FEATURED_PROJECT_IDS.map((id) => {
-    const project = PROJECTS.find((item) => item.id === id);
-    if (!project) throw new Error(`Projeto em destaque não encontrado: ${id}`);
-    return project;
-  });
+export async function getProjects(): Promise<Project[]> {
+  return (await getHubCases()).map(toProject);
 }
+
+/** Seleção editorial exibida na home (`featured` no hub), na ordem do catálogo. */
+export const pickFeatured = (projects: Project[]): Project[] => projects.filter((p) => p.featured);

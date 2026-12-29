@@ -47,7 +47,7 @@ export default function CertificacoesPage() {
               <span className="text-sm font-medium text-muted uppercase tracking-widest flex flex-wrap items-center gap-3 mb-3">
                 {edu.period && (
                   <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5" />
+                    <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                     {edu.period}
                   </span>
                 )}

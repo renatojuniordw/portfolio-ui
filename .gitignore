@@ -144,3 +144,8 @@ npm-debug.log*
 /test-results/
 /playwright-report/
 /playwright/.cache/
+# Gerado pelo Next a cada build
+next-env.d.ts
+
+# Gerado pelo Next a cada build
+next-env.d.ts

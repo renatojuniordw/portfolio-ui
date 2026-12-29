@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPostBySlug, getPostSummaries, getRelatedPosts } from "../blog";
+import { getRelatedPosts } from "../blog";
 import { formatPostDate, isIsoDate } from "../dates";
 import { extractHeadings, slugify } from "../markdown-headings";
 import { normalizeText, searchPosts } from "../search";
@@ -27,12 +27,6 @@ describe("busca do blog", () => {
   it("consulta vazia devolve tudo; sem resultado devolve vazio", () => {
     expect(searchPosts(posts, "   ")).toHaveLength(3);
     expect(searchPosts(posts, "kubernetes")).toEqual([]);
-  });
-
-  it("resumos enviados ao client não carregam o Markdown", () => {
-    for (const summary of getPostSummaries()) {
-      expect(summary).not.toHaveProperty("content");
-    }
   });
 });
 
@@ -62,11 +56,10 @@ describe("headings e sumário", () => {
     ]);
   });
 
-  it("artigo real: comentário de shell no código não entra no sumário", () => {
-    const post = getPostBySlug("engenharia-de-prompt-no-terminal")!;
-    const texts = extractHeadings(post.content).map((h) => h.text);
-    expect(texts).toContain("O padrão UNIX aplicado a prompt");
-    expect(texts.some((t) => t.startsWith("cola o texto"))).toBe(false);
+  it("comentário de shell no código não entra no sumário", () => {
+    const md = "## O padrão UNIX\n\n```bash\n# cola o texto aqui\ncat prompt.md\n```\n";
+    const texts = extractHeadings(md).map((h) => h.text);
+    expect(texts).toEqual(["O padrão UNIX"]);
   });
 });
 
@@ -85,10 +78,6 @@ describe("datas", () => {
 
   it("data inválida é exibida sem conversão", () => {
     expect(formatPostDate("em breve")).toBe("em breve");
-  });
-
-  it("todos os artigos têm data ISO válida", () => {
-    for (const post of getPostSummaries()) expect(isIsoDate(post.date), post.slug).toBe(true);
   });
 });
 

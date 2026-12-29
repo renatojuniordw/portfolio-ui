@@ -1,10 +1,6 @@
-import fs from "fs";
-import path from "path";
-import matter from "gray-matter";
 import type { BlogPost, BlogPostSummary } from "@/types/blog";
 import { normalizeText } from "./search";
-
-const BLOG_DIR = path.join(process.cwd(), "src/content/blog");
+import { getHubPost, getHubPosts, getHubSimilarPostSlugs } from "./hub/data";
 
 function estimateReadingTime(content: string): string {
   const wordsPerMinute = 200;
@@ -13,59 +9,35 @@ function estimateReadingTime(content: string): string {
   return `${minutes} min`;
 }
 
-function getAllSlugs(): string[] {
-  const files = fs.readdirSync(BLOG_DIR).filter((f) => f.endsWith(".md"));
-  return files.map((f) => f.replace(/\.md$/, ""));
+/**
+ * Fonte única: o cortex (hub). Os artigos vivem em `knowledge/portfolio-ui/src/content/blog/`
+ * no repositório do cortex. Com o hub fora do ar a lista fica vazia (o hub guarda cache de 5 min).
+ */
+export async function getPostSummaries(): Promise<BlogPostSummary[]> {
+  const hubPosts = await getHubPosts();
+  return hubPosts.map((hub) => ({
+    slug: hub.slug,
+    title: hub.title || hub.slug,
+    description: hub.summary || "",
+    date: hub.date?.slice(0, 10) || "",
+    tags: hub.tags,
+    readingTime: hub.readingTime || estimateReadingTime(hub.summary),
+  }));
 }
 
-function parsePost(slug: string): BlogPost | null {
-  try {
-    const filePath = path.join(BLOG_DIR, `${slug}.md`);
-    const raw = fs.readFileSync(filePath, "utf-8");
-    const { data, content } = matter(raw);
-
-    return {
-      slug,
-      title: data.title || slug,
-      description: data.description || "",
-      date: data.date || "",
-      tags: data.tags || [],
-      content,
-      readingTime: data.readingTime || estimateReadingTime(content),
-    };
-  } catch {
-    return null;
-  }
-}
-
-function sortByDate(posts: BlogPost[]): BlogPost[] {
-  return [...posts].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
-}
-
-export function getAllPosts(): BlogPost[] {
-  const slugs = getAllSlugs();
-  const posts = slugs.map(parsePost).filter((p): p is BlogPost => p !== null);
-  return sortByDate(posts);
-}
-
-export function getPostBySlug(slug: string): BlogPost | null {
-  return parsePost(slug);
-}
-
-export function getRecentPosts(count: number = 3): BlogPostSummary[] {
-  return getPostSummaries().slice(0, count);
-}
-
-/** Metadados de todos os artigos, sem o Markdown (seguro para enviar ao client). */
-export function getPostSummaries(): BlogPostSummary[] {
-  return getAllPosts().map(toSummary);
-}
-
-function toSummary(post: BlogPost): BlogPostSummary {
-  const { slug, title, description, date, tags, readingTime } = post;
-  return { slug, title, description, date, tags, readingTime };
+/** Post do cortex (corpo e metadados); `null` se o hub não o tem ou está fora do ar. */
+export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
+  const hub = await getHubPost(slug);
+  if (!hub) return null;
+  return {
+    slug,
+    title: hub.title || slug,
+    description: hub.summary || "",
+    date: hub.date?.slice(0, 10) || "",
+    tags: hub.tags,
+    content: hub.content,
+    readingTime: hub.readingTime || estimateReadingTime(hub.content),
+  };
 }
 
 export interface RelatedPosts {
@@ -79,11 +51,7 @@ export interface RelatedPosts {
  * excluindo o atual; empate por data (mais recente) e depois slug.
  * Sem nenhuma tag em comum, devolve os mais recentes como "Outros artigos".
  */
-export function getRelatedPosts(
-  slug: string,
-  count = 2,
-  posts: BlogPostSummary[] = getPostSummaries(),
-): RelatedPosts {
+export function getRelatedPosts(slug: string, count = 2, posts: BlogPostSummary[]): RelatedPosts {
   const current = posts.find((post) => post.slug === slug);
   const others = posts.filter((post) => post.slug !== slug);
   const tags = new Set((current?.tags ?? []).map(normalizeText));
@@ -108,4 +76,18 @@ export function getRelatedPosts(
     (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
   );
   return { kind: "recent", posts: recent.slice(0, count) };
+}
+
+/**
+ * Relacionados com fallback semântico: sem tags em comum, usa a busca por embedding do hub
+ * (título + descrição do post) antes de cair nos mais recentes.
+ */
+export async function getRelatedPostsSmart(slug: string, count = 2, posts: BlogPostSummary[]): Promise<RelatedPosts> {
+  const byTags = getRelatedPosts(slug, count, posts);
+  if (byTags.kind === "related") return byTags;
+  const current = posts.find((p) => p.slug === slug);
+  if (!current) return byTags;
+  const slugs = await getHubSimilarPostSlugs(slug, `${current.title}. ${current.description}`, count);
+  const similar = slugs.map((s) => posts.find((p) => p.slug === s)).filter((p): p is BlogPostSummary => !!p);
+  return similar.length > 0 ? { kind: "related", posts: similar } : byTags;
 }

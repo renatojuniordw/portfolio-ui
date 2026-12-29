@@ -1,286 +1,258 @@
+import type { ReactNode } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ExternalLink, Github } from "lucide-react";
 import { SplitText } from "@/components/fx/SplitText";
 import { Button } from "@/components/ui/button";
-import { CaseStudyBlock } from "@/components/ui/CaseStudyBlock";
-import { ExternalLink, Github, Code2 } from "lucide-react";
-import Link from "next/link";
-import { projectJsonLd, breadcrumbJsonLd } from "@/lib/structured-data";
+import {
+  breadcrumbJsonLd,
+  organizationJsonLd,
+  projectJsonLd,
+  serviceJsonLd,
+} from "@/lib/structured-data";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { ProjectCase } from "@/types/project";
-import { extraSectionIds } from "@/lib/projects/helpers";
+import { CaseMarkdown } from "@/components/projects/CaseMarkdown";
+import { CaseFooter } from "@/components/projects/CaseFooter";
+import { CaseSections } from "@/components/projects/CaseSections";
+import { CaseSidebar } from "@/components/projects/CaseSidebar";
+import type { HubCase } from "@/lib/hub/types";
+import type { Project } from "@/lib/projects";
+import { PROJECT_AREAS } from "@/lib/project-areas";
+import { ACCENT_DOT } from "@/lib/project-theme";
+import { extraSectionIds } from "@/lib/project-sections";
+import { projectBreadcrumbs, projectJsonLdData } from "@/lib/project-seo";
+
+// Classes completas e estáticas: o Tailwind só gera o que encontra escrito.
+const ACCENT_TEXT = { ia: "text-ia", tech: "text-tech", barraco: "text-barraco" } as const;
+const ACCENT_BG = { ia: "bg-ia", tech: "bg-tech", barraco: "bg-barraco" } as const;
+const SCHEMAS = { organization: organizationJsonLd, service: serviceJsonLd } as const;
 
 interface ProjectTemplateProps {
-  project: ProjectCase;
+  project: HubCase;
+  nextProject: Project | null;
+  hubInsights?: ReactNode;
 }
 
-export function ProjectTemplate({ project }: ProjectTemplateProps) {
+export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTemplateProps) {
   const {
-    id,
-    jsonLd,
-    breadcrumbs,
-    categoryBadge,
+    slug: id,
+    badge,
     title,
-    shortDescription,
+    tagline,
     githubUrl,
     liveUrl,
-    overviewTitle = "O Projeto",
-    overviewContent,
-    featuresTitle = "Funcionalidades Principais",
+    overviewTitle,
+    featuresTitle,
     features,
-    extraSections,
-    sidebarTechStackTitle = "Tech Stack",
-    sidebarTechStack,
-    sidebarExtraCards,
+    sections,
+    accent,
+    thumbnail,
+    areas,
+    techs,
+    counts,
   } = project;
 
+  const iconClass = ACCENT_TEXT[accent];
+  const accentDot = ACCENT_DOT[accent] ?? "bg-text";
+  const hasHubInsights = counts.documents > 0 || counts.decisions > 0;
+
+  const tocItems: { id: string; label: string }[] = [
+    { id: "visao-geral", label: overviewTitle },
+    ...(project.caseStudy ? [{ id: "case-study", label: "Case Study" }] : []),
+    ...(features.length > 0 ? [{ id: "funcionalidades", label: featuresTitle }] : []),
+    ...sections.map((section, idx) => ({
+      id: extraSectionIds(id, section.id, idx).anchor,
+      label: section.title,
+    })),
+    ...(hasHubInsights ? [{ id: "hub-insights-section", label: "Documentação e decisões" }] : []),
+  ];
+
+  const metaItems = [
+    ...(project.role ? [{ label: "Participação", value: project.role }] : []),
+    ...(areas.length > 0
+      ? [{ label: "Áreas", value: areas.map((a) => PROJECT_AREAS[a]).join(" · ") }]
+      : []),
+    ...(techs.length > 0
+      ? [{ label: "Stack principal", value: techs.slice(0, 4).join(" · ") }]
+      : []),
+    ...(hasHubInsights
+      ? [
+          {
+            label: "Hub de conhecimento",
+            value: `${counts.documents} docs${counts.decisions > 0 ? ` · ${counts.decisions} ADRs` : ""}`,
+            href: "#hub-insights-section",
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <div className="pt-32 pb-24 px-6 max-w-5xl mx-auto">
-      <JsonLd data={projectJsonLd(jsonLd)} />
-      <JsonLd data={breadcrumbJsonLd(breadcrumbs)} />
-      {project.schemas?.map((schema, index) => (
-        <JsonLd key={`${id}-schema-${index}`} data={schema} />
-      ))}
+    <>
+      <div
+        aria-hidden="true"
+        className={`reading-progress-bar fixed top-0 left-0 right-0 z-40 h-[2px] origin-left ${ACCENT_BG[accent]}`}
+      />
 
-      <nav aria-label="Breadcrumb" className="mb-8 text-sm font-medium">
-        <ol className="flex flex-wrap items-center gap-2 text-text-secondary">
-          <li>
-            <Link href="/" className="hover:text-text transition-colors">
-              Home
-            </Link>
-          </li>
-          <li aria-hidden="true" className="text-muted">
-            ›
-          </li>
-          <li>
-            <Link href="/projetos" className="hover:text-text transition-colors">
-              Projetos
-            </Link>
-          </li>
-          <li aria-hidden="true" className="text-muted">
-            ›
-          </li>
-          <li aria-current="page" className="text-text line-clamp-1">
-            {project.title}
-          </li>
-        </ol>
-      </nav>
+      <div className="mx-auto max-w-5xl px-6 pt-24 pb-24">
+        <JsonLd data={projectJsonLd(projectJsonLdData(project))} />
+        <JsonLd data={breadcrumbJsonLd(projectBreadcrumbs(project))} />
+        {project.schemas.map((name) => (
+          <JsonLd key={`${id}-schema-${name}`} data={SCHEMAS[name]()} />
+        ))}
 
-      <article>
-        <header className="mb-16">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2 mb-4">
-                <span className="inline-block px-4 py-1.5 bg-surface-1 text-text text-xs font-medium rounded-full uppercase tracking-wider">
-                  {categoryBadge}
+        <nav aria-label="Breadcrumb" className="mb-6 text-sm font-medium">
+          <ol className="flex flex-wrap items-center gap-1.5 text-text-secondary">
+            <li>
+              <Link href="/" className="inline-flex min-h-11 items-center hover:text-text transition-colors">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true" className="text-muted">
+              ›
+            </li>
+            <li>
+              <Link href="/projetos" className="inline-flex min-h-11 items-center hover:text-text transition-colors">
+                Projetos
+              </Link>
+            </li>
+            <li aria-hidden="true" className="text-muted">
+              ›
+            </li>
+            <li aria-current="page" className="text-text line-clamp-1">
+              {title}
+            </li>
+          </ol>
+        </nav>
+
+        <article>
+          <header className="mb-10">
+            <div className="flex flex-wrap items-center gap-2 mb-5">
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-1 px-3.5 py-1 text-xs font-medium uppercase tracking-wider text-text">
+                <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${accentDot}`} />
+                {badge}
+              </span>
+              {project.status === "development" && (
+                <span className="inline-block rounded-full border border-border px-3.5 py-1 text-xs font-medium uppercase tracking-wider text-text-secondary">
+                  Em desenvolvimento
                 </span>
-                {project.card.status === "em-desenvolvimento" && (
-                  <span className="inline-block px-4 py-1.5 border border-border text-text-secondary text-xs font-medium rounded-full uppercase tracking-wider">
-                    Em desenvolvimento
-                  </span>
-                )}
-                {project.card.status === "desativado" && (
-                  <span className="inline-block px-4 py-1.5 border border-border text-text-secondary text-xs font-medium rounded-full uppercase tracking-wider">
-                    Desativado
-                  </span>
-                )}
-                {project.card.group === "unificando" && (
-                  <Link
-                    href="/unificando"
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 border border-ia/30 bg-ia/5 text-ia text-xs font-medium rounded-full uppercase tracking-wider transition-colors hover:bg-ia/10"
-                  >
-                    ⬡ Parte do Unificando
-                  </Link>
-                )}
-              </div>
-              <SplitText
-                as="h1"
-                text={title}
-                className="text-4xl md:text-6xl font-display font-light tracking-tight mb-6 text-text"
-              />
-              <div className="text-xl text-text-secondary font-light leading-relaxed">
-                {shortDescription}
-              </div>
-            </div>
-            
-            <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-              {githubUrl && (
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="h-auto min-h-12 w-full whitespace-normal py-3 text-center sm:w-auto rounded-full border-border text-text hover:border-text hover:bg-transparent font-medium text-sm"
-                  asChild
-                >
-                  <a href={githubUrl} target="_blank" rel="noopener noreferrer">
-                    <Github className="mr-2" size={18} aria-hidden="true" />
-                    Ver no GitHub
-                    <span className="sr-only"> (abre em nova aba)</span>
-                  </a>
-                </Button>
               )}
-              {liveUrl && (
-                <Button
-                  size="lg"
-                  className="h-auto min-h-12 whitespace-normal py-3 text-center bg-text text-bg hover:opacity-90 transition-opacity font-medium w-full sm:w-auto rounded-full text-sm"
-                  asChild
+              {project.status === "disabled" && (
+                <span className="inline-block rounded-full border border-border px-3.5 py-1 text-xs font-medium uppercase tracking-wider text-text-secondary">
+                  Desativado
+                </span>
+              )}
+              {project.group === "unificando" && (
+                <Link
+                  href="/unificando"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ia/30 bg-ia/5 px-3.5 py-1 text-xs font-medium uppercase tracking-wider text-ia transition-colors hover:bg-ia/10"
                 >
-                  <a href={liveUrl} target="_blank" rel="noopener noreferrer">
-                    Acesse o site
-                    <span className="sr-only"> de {project.card.title} (abre em nova aba)</span>
-                    <ExternalLink className="ml-2" size={18} aria-hidden="true" />
-                  </a>
-                </Button>
+                  Parte do Unificando
+                </Link>
               )}
             </div>
-          </div>
-        </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-          <div className="md:col-span-2 space-y-16">
-            {/* Overview */}
-            {overviewContent && (
-              <section className="space-y-6">
-                <h2 className="text-2xl lg:text-3xl font-display font-light tracking-tight text-text">
-                  {overviewTitle}
-                </h2>
-                <div className="text-text-secondary space-y-4 text-lg font-light leading-relaxed">
-                  {overviewContent}
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-3xl">
+                <SplitText
+                  as="h1"
+                  text={title}
+                  className="mb-5 font-display text-4xl font-medium tracking-tight leading-[1.08] text-text text-balance md:text-5xl lg:text-6xl"
+                />
+                <div className="max-w-[65ch] text-lg font-light leading-relaxed text-text-secondary md:text-xl">
+                  <CaseMarkdown inline>{tagline}</CaseMarkdown>
                 </div>
-              </section>
-            )}
+              </div>
 
-            {/* Participação */}
-            {project.role && (
-              <section aria-labelledby="participacao-heading" className="space-y-4">
-                <h2
-                  id="participacao-heading"
-                  className="text-2xl lg:text-3xl font-display font-light tracking-tight text-text"
-                >
-                  Participação
-                </h2>
-                <div className="text-text-secondary text-lg font-light leading-relaxed">
-                  {project.role}
-                </div>
-              </section>
-            )}
-
-            {/* Case Study */}
-            {project.caseStudy && (
-              <section className="space-y-8">
-                <h2 className="text-2xl lg:text-3xl font-display font-light tracking-tight text-text">
-                  Case Study
-                </h2>
-                <div className="grid grid-cols-1 gap-6">
-                  <CaseStudyBlock type="challenge">{project.caseStudy.challenge}</CaseStudyBlock>
-                  <CaseStudyBlock type="solution">{project.caseStudy.solution}</CaseStudyBlock>
-                  <CaseStudyBlock type="result">{project.caseStudy.result}</CaseStudyBlock>
-                </div>
-              </section>
-            )}
-
-            {/* Features */}
-            {features && features.length > 0 && (
-              <section className="space-y-8">
-                <h2 className="text-2xl lg:text-3xl font-display font-light tracking-tight text-text">
-                  {featuresTitle}
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {features.map((feature, i) => (
-                    <article
-                      key={i}
-                      className="project-card hover:border-text transition-colors duration-300 flex flex-col justify-between"
+              {(githubUrl || liveUrl) && (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center shrink-0">
+                  {liveUrl && (
+                    <Button
+                      size="lg"
+                      className="h-12 w-full sm:w-auto rounded-full bg-text px-6 text-sm font-medium text-bg whitespace-nowrap transition-all hover:opacity-90 active:scale-[0.98]"
+                      asChild
                     >
-                      <div>
-                        {feature.icon && (
-                          <div aria-hidden="true" className="mb-6 bg-bg w-12 h-12 rounded-full border border-border flex items-center justify-center">
-                             {feature.icon}
-                          </div>
-                        )}
-                        <h3 className="text-xl font-medium text-text mb-2">{feature.title}</h3>
-                        <p className="text-text-secondary text-sm font-light leading-relaxed">{feature.description}</p>
-                      </div>
-                      {feature.link && (
-                        <a
-                          href={feature.link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-ia hover:opacity-80 transition-opacity"
-                        >
-                          {feature.link.label}
-                          <span className="sr-only"> (abre em nova aba)</span>
-                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                        </a>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Extra Sections */}
-            {extraSections && extraSections.map((section, idx) => {
-              const ids = extraSectionIds(id, section.id, idx);
-              return (
-                <section
-                  key={ids.anchor}
-                  id={ids.anchor}
-                  className="project-card space-y-6"
-                  aria-labelledby={ids.heading}
-                >
-                  {section.icon && (
-                     <div aria-hidden="true" className="w-12 h-12 rounded-full bg-bg border border-border flex items-center justify-center">
-                        {section.icon}
-                     </div>
+                      <a href={liveUrl} target="_blank" rel="noopener noreferrer">
+                        Acessar projeto
+                        <span className="sr-only"> {project.cardTitle} (abre em nova aba)</span>
+                        <ExternalLink className="ml-2" size={16} aria-hidden="true" />
+                      </a>
+                    </Button>
                   )}
-                  <h2
-                    id={ids.heading}
-                    className="text-2xl lg:text-3xl font-display font-light tracking-tight text-text flex items-center gap-3"
-                  >
-                    {section.title}
-                  </h2>
+                  {githubUrl && (
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="h-12 w-full sm:w-auto rounded-full border-border px-6 text-sm font-medium text-text whitespace-nowrap transition-all hover:border-text hover:bg-transparent active:scale-[0.98]"
+                      asChild
+                    >
+                      <a href={githubUrl} target="_blank" rel="noopener noreferrer">
+                        <Github className="mr-2" size={16} aria-hidden="true" />
+                        GitHub
+                        <span className="sr-only"> (abre em nova aba)</span>
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          </header>
 
-                  <div className="text-text-secondary text-lg font-light leading-relaxed space-y-4">
-                    {section.content}
-                  </div>
-                </section>
-              );
-            })}
+          {metaItems.length > 0 && (
+            <dl
+              aria-label="Resumo do projeto"
+              className="mb-12 grid grid-cols-1 gap-6 border-y border-border py-5 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {metaItems.map((item) => (
+                <div key={item.label} className="space-y-1">
+                  <dt className="text-xs font-medium uppercase tracking-widest text-muted">
+                    {item.label}
+                  </dt>
+                  <dd className="text-sm font-medium leading-snug text-text">
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 transition-colors hover:decoration-text"
+                      >
+                        {item.value}
+                      </a>
+                    ) : (
+                      item.value
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {thumbnail && (
+            <figure className="mb-14 overflow-hidden rounded-3xl border border-border bg-surface-1">
+              <Image
+                src={thumbnail.src}
+                width={thumbnail.width}
+                height={thumbnail.height}
+                alt={thumbnail.alt}
+                priority
+                sizes="(max-width: 1024px) 100vw, 976px"
+                className="h-auto w-full object-cover"
+              />
+            </figure>
+          )}
+
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+            <div className="space-y-16 lg:col-span-8">
+              <CaseSections project={project} iconClass={iconClass} />
+            </div>
+
+            <aside className="space-y-6 lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
+              <CaseSidebar project={project} tocItems={tocItems} iconClass={iconClass} />
+            </aside>
           </div>
 
-          <aside className="space-y-8">
-            {/* Tech Stack */}
-            {sidebarTechStack && sidebarTechStack.length > 0 && (
-              <div className="project-card">
-                <h3 className="text-lg font-medium mb-6 flex items-center gap-2 text-text">
-                  <Code2 size={20} className="text-text" aria-hidden="true" />{" "}
-                  {sidebarTechStackTitle}
-                </h3>
-                <div className="space-y-4 text-sm">
-                  {sidebarTechStack.map((tech, i) => (
-                    <div key={i} className="flex flex-col">
-                      <span className="text-xs text-muted uppercase font-medium tracking-wider">
-                        {tech.label}
-                      </span>
-                      <span className="text-text font-medium">{tech.name}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+          {hubInsights}
 
-            {/* Extra Cards */}
-            {sidebarExtraCards && sidebarExtraCards.map((card, i) => (
-              <div key={i} className="project-card">
-                <h3 className="text-lg font-medium mb-4 flex items-center gap-2 text-text">
-                  {card.icon}
-                  {card.title}
-                </h3>
-                <div className="text-sm text-text-secondary leading-relaxed font-light">
-                  {card.content}
-                </div>
-              </div>
-            ))}
-          </aside>
-        </div>
-      </article>
-    </div>
+          <CaseFooter nextProject={nextProject} />
+        </article>
+      </div>
+    </>
   );
 }
