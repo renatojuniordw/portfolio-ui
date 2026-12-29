@@ -15,6 +15,13 @@ const STATIC_SOURCE_ROUTES: Record<string, string> = {
   "education.md": "/certificacoes",
   "contato.md": "/contato",
   "blog.md": "/blog",
+  "carreira.md": "/curriculo",
+  "curriculo.md": "/curriculo",
+  "certificacoes.md": "/certificacoes",
+  "links.md": "/links",
+  "mcp.md": "/mcp",
+  "privacidade.md": "/privacidade",
+  "unificando.md": "/unificando",
 };
 
 /** Só as fontes que a resposta realmente cita ([n]); os demais trechos recuperados ficam de fora. */
@@ -36,6 +43,8 @@ export function sourceHref(source: ChatSource): string | null {
   if (blogMatch) return `/blog/${blogMatch[1]}`;
   const projectMatch = normalized.match(/(?:^|\/)projetos\/([^/]+)\.md$/i);
   if (projectMatch) return `/projetos/${projectMatch[1]}`;
+  // o nome do arquivo do case não é a rota (radar-unificando -> unificando/radar): leva à lista
+  if (/(?:^|\/)content\/projects\/[^/]+\.md$/i.test(normalized)) return "/projetos";
   const file = normalized.split("/").pop()?.toLowerCase() ?? "";
   return STATIC_SOURCE_ROUTES[file] ?? null;
 }

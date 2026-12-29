@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CHAT_LIMITS } from "@/lib/hub/types";
 import { canSend, toHistory } from "./messages";
 import { getSuggestedPrompts } from "./prompts";
+import { sourceHref } from "./sources";
 
 describe("chat", () => {
   it("canSend recusa vazio e acima do limite", () => {
@@ -24,5 +25,19 @@ describe("chat", () => {
     expect(getSuggestedPrompts("/blog/x")[0]).toMatch(/Resuma os principais pontos/);
     expect(getSuggestedPrompts("/blog")[0]).toMatch(/artigos recentes/);
     expect(getSuggestedPrompts(null)).toEqual(getSuggestedPrompts("/"));
+  });
+});
+
+describe("fontes e sugestões do chat", () => {
+  it("linka o índice, os documentos fixos e os cases sem cair em rota inexistente", () => {
+    const href = (path: string) => sourceHref({ n: 1, path, title: "t", heading: null });
+    expect(href("catalogo/blog.md")).toBe("/blog");
+    expect(href("catalogo/projetos.md")).toBe("/projetos");
+    expect(href("docs/carreira.md")).toBe("/curriculo");
+    expect(href("src/content/projects/radar-unificando.md")).toBe("/projetos");
+  });
+
+  it("não sugere perguntas de um projeto na comparação", () => {
+    expect(getSuggestedPrompts("/projetos/comparar")).not.toContain("Explique a arquitetura deste projeto");
   });
 });

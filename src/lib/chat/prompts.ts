@@ -26,6 +26,15 @@ const ROUTE_PROMPTS: { route: RegExp; prompts: string[] }[] = [
     ],
   },
   {
+    route: /^\/projetos\/comparar/,
+    prompts: [
+      "Qual a diferença entre o Radar e o PDF Unificando?",
+      "Quais projetos usam IA?",
+      "Quais projetos estão no ar?",
+      "Qual é a stack técnica do Renato?",
+    ],
+  },
+  {
     route: /^\/projetos\/[^/]+/,
     prompts: [
       "Explique a arquitetura deste projeto",
@@ -53,7 +62,7 @@ const ROUTE_PROMPTS: { route: RegExp; prompts: string[] }[] = [
     ],
   },
   {
-    route: /^\/(experiencia|curriculo)/,
+    route: /^\/curriculo/,
     prompts: [
       "Resuma a trajetória profissional do Renato",
       "Qual é a stack técnica principal dele?",
