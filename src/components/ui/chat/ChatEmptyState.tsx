@@ -9,7 +9,7 @@ export function ChatEmptyState({ prompts, onPick }: { prompts: string[]; onPick:
           <span>Baseado no portfólio e blog</span>
         </div>
         <p className="text-sm leading-relaxed text-text">
-          Oi! Sou o <strong className="font-semibold">Tinho</strong>, apelido de colégio do Renato que virou IA.
+          Oi! Sou o <strong className="font-semibold">Tinho</strong>, a IA do portfólio do Renato.
         </p>
         <p className="text-xs leading-relaxed text-text-secondary">
           Pergunte sobre a trajetória, projetos, decisões de arquitetura ou artigos dele.
