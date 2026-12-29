@@ -6,6 +6,8 @@ import type {
   HubCategory,
   HubCompare,
   HubEducation,
+  HubMcpTool,
+  HubProfile,
   HubPost,
   HubPostDetail,
   HubSearchHit,
@@ -30,6 +32,13 @@ export const getHubEducation = () =>
   safe<HubEducation>({ educations: [], certificationsIntro: null, certifications: [] }, () =>
     hubJson("/api/v1/education", { next: { revalidate: REVALIDATE } }),
   );
+
+/** Resumo, cargo atual e experiência (`src/content/profile.md` no cortex). */
+export const getHubProfile = () =>
+  safe<HubProfile | null>(null, () => hubJson("/api/v1/profile", { next: { revalidate: REVALIDATE } }));
+
+export const getHubMcpTools = () =>
+  safe<HubMcpTool[]>([], () => hubJson("/api/v1/mcp/tools", { next: { revalidate: REVALIDATE } }));
 
 export const getHubCategories = () =>
   safe<HubCategory[]>([], () => hubJson("/api/v1/categories", { next: { revalidate: REVALIDATE } }));

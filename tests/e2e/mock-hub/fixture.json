@@ -422,6 +422,20 @@
     "documents": 27,
     "chunks": 163,
     "decisions": 0
+   },
+   "tool": {
+    "order": 4,
+    "name": "Radar Unificando (Extensão)",
+    "tagline": "Extensão Chrome — análise de vagas no side panel",
+    "description": "Analisa a vaga aberta na página atual e mostra score ATS e cursos recomendados sem sair do site da empresa. Publicada e disponível na Chrome Web Store.",
+    "command": null,
+    "npmUrl": null,
+    "githubUrl": "https://github.com/renatojuniordw/radar-unificando",
+    "docs": {
+     "href": "https://chromewebstore.google.com/detail/radar-unificando-%E2%80%94-an%C3%A1lis/kcbfealbhifapbhnlbajfgefafjiobdh",
+     "label": "Chrome Web Store"
+    },
+    "stats": "Disponível na Chrome Web Store"
    }
   },
   {
@@ -487,6 +501,17 @@
     "documents": 13,
     "chunks": 137,
     "decisions": 0
+   },
+   "tool": {
+    "order": 3,
+    "name": "MCP Med Unificando",
+    "tagline": "Servidor MCP (desativado) — código aberto no GitHub",
+    "description": "A base ANVISA/CMED exposta, até dez/2026, como 12 ferramentas read-only para agentes de IA (Claude, Cursor, opencode) via Model Context Protocol — a mesma busca híbrida do site, sem scraping.",
+    "command": null,
+    "npmUrl": null,
+    "githubUrl": "https://github.com/renatojuniordw/med-unificando",
+    "docs": null,
+    "stats": null
    }
   },
   {
@@ -516,6 +541,17 @@
     "documents": 69,
     "chunks": 285,
     "decisions": 0
+   },
+   "tool": {
+    "order": 1,
+    "name": "@unificando/prompts",
+    "tagline": "Biblioteca de prompts para assistentes de código",
+    "description": "28 prompts versionados para auditoria, segurança e LGPD, front-end, back-end, testes, SEO e documentação. Agnóstica de stack e de LLM (Claude, ChatGPT, Gemini).",
+    "command": "npx @unificando/prompts list",
+    "npmUrl": "https://www.npmjs.com/package/@unificando/prompts",
+    "githubUrl": "https://github.com/Unificando/prompts",
+    "docs": null,
+    "stats": null
    }
   },
   {
@@ -545,6 +581,17 @@
     "documents": 7,
     "chunks": 52,
     "decisions": 0
+   },
+   "tool": {
+    "order": 2,
+    "name": "@unificando/refina",
+    "tagline": "CLI de engenharia de prompt via npx",
+    "description": "Monta um prompt de Engenheiro de Prompt a partir de texto cru e imprime no stdout — pronto para pipe em Claude Code e Gemini CLI, com persistência em .md.",
+    "command": "npx @unificando/refina \"ideia\" | claude",
+    "npmUrl": "https://www.npmjs.com/package/@unificando/refina",
+    "githubUrl": "https://github.com/Unificando/refina",
+    "docs": null,
+    "stats": null
    }
   },
   {
@@ -3149,5 +3196,177 @@
   "envio-emails-nodemailer-gmail-smtp": "- Nodemailer é um módulo do Node.js que permite o envio de e-mails utilizando JavaScript no lado do servidor.\n- Para configurar o SMTP do Gmail, é necessário gerar uma senha de app em vez de usar a senha normal da conta.\n- A aplicação deve ter o Express configurado e uma rota `POST` para enviar e-mails, utilizando o método `sendMail` do Nodemailer.",
   "incorporando-pdf-em-paginas-web": "- O PDF é um formato desenvolvido pela Adobe em 1993, conhecido como Portable Document Format.  \n- Existem dois métodos principais para incorporar PDFs em páginas web: usando tags HTML e a biblioteca PDFObject.  \n- Para exibir PDFs em tela cheia, é necessário configurar o CSS adequadamente, ajustando margens e alturas.",
   "pnp-js-vs-sql-crud-sharepoint": "- O PnP JS é uma coleção de bibliotecas para consumir APIs REST do SharePoint, Graph e Microsoft 365, enquanto o SQL é uma linguagem de consulta estruturada amplamente utilizada.\n- A sintaxe do PnP JS difere do SQL, com terminologias e operadores lógicos adaptados, como `eq` para igualdade e `expand()` para junções.\n- O PnP JS e o SQL suportam operações CRUD, mas o PnP JS não exige a declaração de todas as colunas ao inserir dados, e utiliza métodos como `get()` e `getAll()` para leitura."
- }
+ },
+ "education": {
+  "educations": [
+   {
+    "institution": "UFG - Universidade Federal de Goiás",
+    "degree": "Pós-graduação Lato Sensu - Especialização, Processamento de Linguagem Natural",
+    "period": "Set 2026 - Set 2027",
+    "inProgress": true
+   },
+   {
+    "institution": "FIAP",
+    "degree": "Pós-graduação Lato Sensu - Especialização, Software Architecture",
+    "period": "Abr 2023 - Mai 2024",
+    "inProgress": false
+   },
+   {
+    "institution": "FICR - Faculdade Imaculada Conceição do Recife",
+    "degree": "Graduação, Sistemas para Internet",
+    "period": "2017 - 2019",
+    "inProgress": false
+   }
+  ],
+  "certificationsIntro": "Uma certificação comprova, por meio de uma prova aplicada por quem a concede, o conhecimento em um assunto. É diferente de um certificado de curso, que atesta a participação ou a conclusão das aulas.",
+  "certifications": [
+   {
+    "name": "Exam 480: Programming in HTML5 with JavaScript and CSS3",
+    "issuer": "Microsoft",
+    "year": null,
+    "description": "Prova sobre criação de páginas web: HTML5 estrutura o conteúdo, CSS3 define o visual e JavaScript cuida da interação. Descontinuada pela Microsoft em 2021."
+   },
+   {
+    "name": "MTA: Introduction to Programming Using JavaScript",
+    "issuer": "Microsoft",
+    "year": "2019",
+    "description": "Certificação de entrada sobre os fundamentos de programação em JavaScript: variáveis, decisões, repetições, funções e interação com a página. O programa MTA foi encerrado em 2022."
+   }
+  ]
+ },
+ "profile": {
+  "summary": "Sou Engenheiro de Software com mais de 9 anos de experiência em arquitetura de software, integração de sistemas e construção de aplicações escaláveis. Hoje minha atuação principal é IA aplicada à engenharia de software e automação de processos — agentes, RAG, engenharia de prompts, orquestração com n8n e integração de APIs, com atenção a segurança e arquitetura.\n\nEssa direção se apoia numa base sólida de front-end: anos com Angular, React e Next.js, da implementação técnica às decisões de arquitetura, desenho de solução e testes automatizados.\n\nAo longo da minha trajetória, participei do desenvolvimento de soluções de alto impacto para o setor petrolífero, atuando na construção de aplicações performáticas e orientadas às necessidades do negócio, com foco em qualidade, escalabilidade e experiência do usuário.\n\nTambém desenvolvo produtos independentes, explorando aplicações reais de IA, busca semântica, automação, processamento de dados e integração de sistemas — do desenho da arquitetura à implementação e operação.\n\nSou pós-graduado em Arquitetura de Software pela FIAP, estou cursando especialização em Processamento de Linguagem Natural pela UFG e possuo certificações Microsoft em HTML5, JavaScript e CSS3. Minha atuação combina uma base sólida em engenharia de software e front-end com foco atual em IA, automação, arquitetura e desenvolvimento de produtos digitais.",
+  "currentRole": {
+   "title": "Software Engineer",
+   "summary": "CESAR & Unificando Digital • IA aplicada, automação e front-end"
+  },
+  "experiences": [
+   {
+    "company": "Unificando (Laboratório de Projetos Autorais / P&D)",
+    "role": "Software Engineer / Criador de Produtos",
+    "period": "Nov 2025 - Presente",
+    "responsibilities": [
+     "**Radar Unificando** (radar.unificando.com.br) — Plataforma de busca de vagas em tempo real, para todas as áreas e modalidades, integrando **Gupy via MCP oficial** com fallback para a API REST da InHire. Inclui assistente de carreira com IA: **score ATS 0-100**, currículo adaptado por vaga, carta de apresentação e recomendação de cursos. Stack: Next.js 16, Prisma, Redis, Vercel AI SDK.",
+     "**Segurança e Custo no Radar:** defesa contra **prompt injection em 3 camadas**, redação LGPD automática (CPF/CNPJ/RG/telefone) e limites de tokens por usuário (100k/dia, 2M/mês) para manter o produto gratuito de forma sustentável.",
+     "**Med Unificando** (desativado em dez/2026; código no GitHub) — Busca semântica em linguagem natural sobre **medicamentos intercambiáveis da ANVISA** com **embeddings 100% locais** (Xenova Transformers/ONNX, sem APIs externas de IA), comparação lado a lado, preços da tabela CMED, navegação ATC e sincronização automática de dados abertos. Expõe um **MCP Server** (12 ferramentas read-only em /api/mcp) para agentes de IA como Claude, Cursor e opencode consultarem a mesma base sem scraping.",
+     "**PDF Unificando** (pdf.unificando.com.br) — Suíte com **16 ferramentas de PDF** com **privacidade por design**: processamento server-side efêmero (arquivos em /tmp descartados após download, sem persistência), engine híbrida (pdf-lib/pdfjs-dist + Ghostscript, LibreOffice, Poppler, qpdf) e fila com controle de concorrência.",
+     "**Engenharia de IA & Automação:** agentes de IA (GPT) para automação de atendimento (WhatsApp/Instagram) com detecção de intenção e sentimento para roteamento dinâmico; agentes de triagem com **saída estruturada JSON via n8n**, **RAG sobre Google Docs** e persistência de estado no Supabase; integração com a **Instagram Graph API** (comentário → DM).",
+     "**Estudo de Caso Prático (Cliente de Advocacia):** agente jurídico via WhatsApp integrado à API oficial do CNJ (DataJud) para consultas processuais, validação de documentos, cache de dados e **handoff estruturado** para atendimento humano.",
+     "**@unificando/prompts:** biblioteca de prompts publicada como **pacote npm/CLI** (npx @unificando/prompts list) com 28 prompts (auditoria, segurança e LGPD, front-end, back-end, testes, SEO e documentação), agnóstica de stack e de LLM.",
+     "**@unificando/refina:** CLI via npx que monta prompts de engenharia a partir de texto cru, com pipe validado em Claude Code e Gemini CLI e persistência em .md (npx @unificando/refina \"ideia\" | claude).",
+     "**Desenvolvimento Web:** construção de ecossistema front-end moderno com **React 19, Next.js e TailwindCSS**, priorizando Core Web Vitals, performance e SEO."
+    ]
+   },
+   {
+    "company": "CESAR",
+    "role": "Software Engineer",
+    "period": "Out 2021 - Presente",
+    "responsibilities": [
+     "**Plataforma de Gestão de Moedas:** Atuei com Angular e C#, além de participar das decisões de design e testes automatizados.",
+     "**Projeto para ONG Social:** Responsável pelo front-end, utilizando React JS.",
+     "**Empresa do Setor Petrolífero:** Participei de dois projetos, atuando no front-end e colaborando ativamente nas decisões junto à equipe de design.",
+     "**Contribuições Adicionais:** Minha atuação vai além do desenvolvimento, participando de decisões estratégicas sobre design e testes em cada projeto."
+    ]
+   },
+   {
+    "company": "Avanade",
+    "role": "Software Engineer (Pleno)",
+    "period": "Mai 2019 - Set 2021",
+    "responsibilities": [
+     "Desenvolvimento e manutenção de sistemas no SharePoint.",
+     "Desenvolvimento e manutenção de sistemas web utilizando HTML5, CSS3 e JavaScript.",
+     "Manipulação de Banco de Dados utilizando o Microsoft SQL Server.",
+     "Desenvolvimento de aplicações SharePoint Framework com React.",
+     "Desenvolvimento e manutenção de sistemas em Angular."
+    ]
+   },
+   {
+    "company": "Avanade",
+    "role": "Associate Software Engineer (Junior)",
+    "period": "Mai 2018 - Mai 2019",
+    "responsibilities": [
+     "Desenvolvimento web utilizando HTML5, CSS3 e JavaScript.",
+     "Desenvolvimento de soluções no SharePoint.",
+     "Testes automatizados de software.",
+     "Implementação de serviços corporativos de conectividade no SharePoint, utilizando o Microsoft SQL Server no ambiente do Azure.",
+     "Desenvolvimento de Web APIs com C#."
+    ]
+   },
+   {
+    "company": "MV S/A",
+    "role": "Desenvolvedor 1",
+    "period": "Jul 2017 - Mai 2018",
+    "responsibilities": [
+     "Execução de testes manuais na aplicação Sistemas Estratégicos para liberação de releases.",
+     "Elaboração de casos de teste do produto.",
+     "Elaboração de testes automatizados do produto utilizando Selenium, C# e JavaScript.",
+     "Abertura de tickets para sinalização de erros e possíveis melhorias no software."
+    ]
+   },
+   {
+    "company": "Iterpe - Instituto de Terras e Reforma Agrária do Estado de Pernambuco",
+    "role": "Estagiário de Suporte de Informática",
+    "period": "Mar 2017 - Jun 2017",
+    "responsibilities": [
+     "Suporte técnico direto aos colaboradores, incluindo formatação e configuração de máquinas.",
+     "Realização de ajustes em redes locais.",
+     "Configuração de software e hardware e resolução de problemas técnicos dos usuários."
+    ]
+   },
+   {
+    "company": "CPRH - Agência Estadual de Meio Ambiente",
+    "role": "Estagiário",
+    "period": "Jan 2014 - Dez 2014",
+    "responsibilities": [
+     "Suporte administrativo e técnico aos colaboradores da agência estadual de meio ambiente."
+    ]
+   }
+  ]
+ },
+ "mcpTools": [
+  {
+   "name": "listar_projetos",
+   "description": "Lista o registry de projetos do ecossistema Unificando (slug, nome, descrição, repo, stack, tags, contagem de documentos)."
+  },
+  {
+   "name": "detalhe_projeto",
+   "description": "Detalhe completo de um projeto: dados do registry, documentos indexados e decisões (ADRs)."
+  },
+  {
+   "name": "listar_documentos",
+   "description": "Lista documentos indexados com filtros opcionais de projeto, categoria, tipo e termo."
+  },
+  {
+   "name": "obter_documento",
+   "description": "Conteúdo integral de um documento indexado (por path ou id), incluindo trechos (chunks) ordenados."
+  },
+  {
+   "name": "buscar_trechos",
+   "description": "Busca híbrida (vetorial + keyword + fuzzy com RRF) por trechos citáveis no conhecimento indexado."
+  },
+  {
+   "name": "resumo_documento",
+   "description": "Resumo contextual de um documento: título, categoria, headings (sumário) e prévia do conteúdo."
+  },
+  {
+   "name": "resumo_projeto",
+   "description": "Resumo contextual de um projeto: visão geral, contagens, categorias dominantes, decisões recentes."
+  },
+  {
+   "name": "comparar_documentos",
+   "description": "Compara dois documentos indexados: sobreposição de headings e conteúdo, similaridade e seções comuns."
+  },
+  {
+   "name": "exportar_contexto_llm",
+   "description": "Pacote de contexto pronto para LLM: visão geral, arquitetura, design system (com fallback para ui-unificando), componentes reutilizáveis, exemplos, decisões prévias, convenções e fontes — com citações e orçamento de tokens."
+  },
+  {
+   "name": "listar_categorias",
+   "description": "Taxonomia de conteúdo do Hub: categorias, descrições e número de documentos classificados em cada uma."
+  },
+  {
+   "name": "consultar_decisao",
+   "description": "Busca decisões de arquitetura (ADRs) do ecossistema, com filtros de projeto, termo e status."
+  }
+ ]
 }

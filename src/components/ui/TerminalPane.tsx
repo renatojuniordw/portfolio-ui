@@ -105,6 +105,18 @@ export function TerminalPane({
     }
   }
 
+  async function showAbout() {
+    const id = ++lineId.current;
+    setLines((prev) => [...prev, { type: "output", text: "lendo…", id }]);
+    try {
+      const res = await fetch("/api/profile");
+      if (!res.ok) throw new Error(String(res.status));
+      updateLine(id, { text: ((await res.json()) as { summary: string }).summary });
+    } catch {
+      updateLine(id, { type: "error", text: "cat: sobre.md indisponível no momento." });
+    }
+  }
+
   React.useEffect(() => {
     if (logRef.current) {
       logRef.current.scrollTop = logRef.current.scrollHeight;
@@ -167,7 +179,8 @@ export function TerminalPane({
 
       case "cat":
         if (args.join(" ") === "sobre.md") {
-          return [{ type: "output", text: PROFILE.summary }];
+          void showAbout();
+          return [];
         }
         return [{ type: "error", text: `cat: arquivo não encontrado: ${args.join(" ")}` }];
 

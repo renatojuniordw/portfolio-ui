@@ -22,23 +22,20 @@ async function getHubHealth(): Promise<HubHealth | null> {
   }
 }
 
-export const generateMetadata = () =>
-  buildMetadata({
+export async function generateMetadata() {
+  const names = (await getProjects()).filter((p) => p.group === "unificando").map((p) => p.title);
+  return buildMetadata({
     title: "Unificando — Laboratório de Produtos",
-    description:
-      "Unificando é o laboratório de produtos e P&D de Renato Bezerra: ferramentas de IA aplicada, automação e utilitários — Radar (vagas com IA), Med (busca semântica local, desativado), PDF (suíte de documentos) e pacotes open source no npm.",
+    description: [
+      "Unificando é o laboratório de produtos e P&D de Renato Bezerra: IA aplicada, automação e utilitários.",
+      names.length ? `Ferramentas: ${names.join(", ")}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
     path: "/unificando",
-    keywords: [
-      "Unificando",
-      "Laboratório de produtos",
-      "P&D",
-      "IA aplicada",
-      "Automação",
-      "Radar Unificando",
-      "Med Unificando",
-      "PDF Unificando",
-    ],
+    keywords: ["Unificando", "Laboratório de produtos", "P&D", "IA aplicada", "Automação", ...names],
   });
+}
 
 export default async function UnificandoPage() {
   const health = await getHubHealth();
@@ -49,6 +46,7 @@ export default async function UnificandoPage() {
 
   const [allProjects, categories] = await Promise.all([getProjects(), getHubCategories()]);
   const tools = allProjects.filter((project) => project.group === "unificando");
+  const disabled = tools.filter((t) => t.status === "desativado").length;
   const topCategories = categories
     .filter((c) => (c.documentCount ?? 0) > 0)
     .sort((a, b) => (b.documentCount ?? 0) - (a.documentCount ?? 0));
@@ -67,7 +65,8 @@ export default async function UnificandoPage() {
         <p className="text-lg font-light leading-relaxed text-text-secondary">
           O <strong>Unificando</strong> nasceu de organizar repositórios soltos
           em um lugar só: uma organização no GitHub e um site que reúne{" "}
-          <strong>{tools.length} ferramentas</strong> (uma delas já desativada, com código aberto). É onde eu
+          <strong>{tools.length} ferramentas</strong>
+          {disabled > 0 && ` (${disabled === 1 ? "uma delas já desativada" : `${disabled} delas já desativadas`})`}. É onde eu
           desenho arquitetura, integro sistemas e opero produtos autorais de
           ponta a ponta — de agentes e RAG a automações com n8n.
         </p>

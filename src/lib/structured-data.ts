@@ -10,7 +10,7 @@ const SKILLS = [
   "SharePoint", "SQL Server", "MySQL", "HTML5", "CSS3",
 ];
 
-export function personJsonLd(educations: { institution: string }[]) {
+export function personJsonLd(educations: { institution: string }[], summary?: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -29,7 +29,7 @@ export function personJsonLd(educations: { institution: string }[]) {
       addressRegion: "PE",
       addressCountry: "BR",
     },
-    description: PROFILE.summary.slice(0, 300),
+    description: summary?.slice(0, 300) ?? PROFILE.title,
     knowsAbout: SKILLS,
     alumniOf: educations.map((edu) => ({
       "@type": "EducationalOrganization",
@@ -65,7 +65,7 @@ export function organizationJsonLd() {
     name: "Unificando",
     url: SOCIALS.unificando.site,
     description:
-      "Laboratório de produtos e P&D: ferramentas de IA aplicada, automação e utilitários — Radar (vagas com IA), Med (busca semântica local), PDF (suíte de documentos) e pacotes open source no npm.",
+      "Laboratório de produtos e P&D: ferramentas de IA aplicada, automação, utilitários e pacotes open source no npm.",
     sameAs: [SOCIALS.unificando.insta, SOCIALS.unificando.github],
   };
 }

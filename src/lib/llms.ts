@@ -14,7 +14,7 @@ const LLMS_BASE = `# Renato Bezerra — Engenheiro de Software
 https://renatobezerra.com.br
 
 ## Summary
-Engenheiro de Software com +${getYearsOfExperience()} anos de experiência. Foco atual em IA aplicada à engenharia de software e automação: agentes autônomos, engenharia de prompts, RAG, n8n. Base sólida em front-end (Angular, React, Next.js) e arquitetura de software — pós-graduado pela FIAP e cursando especialização em NLP pela UFG.
+{{RESUMO}}
 
 ## Páginas principais
 - [Home](https://renatobezerra.com.br/): Portfólio completo
@@ -78,8 +78,11 @@ function articlesSection(posts: BlogPostSummary[]): string {
 
 const block = (text: string) => (text ? `${text}\n\n` : "");
 
-export function buildLlmsTxt(posts: BlogPostSummary[], projects: Project[]): string {
-  return LLMS_BASE.replace("{{PROJETOS}}\n\n", block(projectsSection(projects))).replace(
+export function buildLlmsTxt(posts: BlogPostSummary[], projects: Project[], summary?: string): string {
+  const about =
+    summary?.split("\n\n").slice(0, 2).join("\n\n") ??
+    `Engenheiro de Software com +${getYearsOfExperience()} anos de experiência.`;
+  return LLMS_BASE.replace("{{RESUMO}}", () => about).replace("{{PROJETOS}}\n\n", block(projectsSection(projects))).replace(
     "{{ARTIGOS}}\n\n",
     block(articlesSection(posts)),
   );

@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
+import { getHubMcpTools } from "@/lib/hub/data";
 
 export const generateMetadata = () =>
   buildMetadata({
@@ -14,22 +15,10 @@ export const generateMetadata = () =>
     keywords: ["MCP", "Model Context Protocol", "RAG", "busca híbrida", "contexto para LLM", "Cortex"],
   });
 
-// Ferramentas de leitura do servidor MCP do Cortex (a de ingestão é interna e não entra aqui).
-const TOOLS = [
-  ["buscar_trechos", "Busca híbrida (vetor, palavras e trigramas) que devolve trechos citáveis."],
-  ["exportar_contexto_llm", "Monta um pacote de contexto por seções, com fontes e limite de tokens."],
-  ["listar_projetos", "Lista os projetos do ecossistema e quanto de conhecimento cada um tem."],
-  ["detalhe_projeto", "Detalhes de um projeto e seus documentos indexados."],
-  ["resumo_projeto", "Resumo factual de um projeto, com as decisões mais recentes."],
-  ["listar_documentos", "Documentos indexados, filtráveis por projeto, categoria e tipo."],
-  ["obter_documento", "Metadados e todos os trechos de um documento, em ordem."],
-  ["resumo_documento", "Título, resumo, seções e tamanho estimado em tokens de um documento."],
-  ["comparar_documentos", "Compara dois documentos: similaridade e seções em comum."],
-  ["listar_categorias", "A taxonomia de categorias, com a contagem de documentos."],
-  ["consultar_decisao", "Busca registros de decisão de arquitetura (ADRs)."],
-] as const;
+export const revalidate = 300;
 
-export default function McpPage() {
+export default async function McpPage() {
+  const tools = await getHubMcpTools();
   const breadcrumbs = [
     { name: "Home", item: "/" },
     { name: "MCP", item: "/mcp" },
@@ -58,9 +47,11 @@ export default function McpPage() {
 
       <section className="mb-12">
         <h2 className="mb-4 text-2xl font-display font-bold text-text">Ferramentas</h2>
-        <p className="mb-4 text-text-secondary">Todas são somente leitura:</p>
+        <p className="mb-4 text-text-secondary">
+          {tools.length ? "Todas são somente leitura:" : "A lista de ferramentas está indisponível no momento."}
+        </p>
         <dl className="divide-y divide-border rounded-xl border border-border">
-          {TOOLS.map(([name, description]) => (
+          {tools.map(({ name, description }) => (
             <div key={name} className="p-4">
               <dt className="font-mono text-sm text-ia">{name}</dt>
               <dd className="mt-1 text-text-secondary">{description}</dd>

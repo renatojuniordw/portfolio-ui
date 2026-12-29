@@ -56,6 +56,9 @@ createServer((req, res) => {
 
   const [, , kind, id, sub] = seg;
   if (kind === "categories") return ok(res, fx.categories);
+  if (kind === "education") return ok(res, fx.education);
+  if (kind === "profile") return ok(res, fx.profile);
+  if (kind === "mcp") return ok(res, fx.mcpTools);
   if (kind === "cases") return id ? (fx.caseBySlug[id] ? ok(res, fx.caseBySlug[id]) : notFound(res)) : ok(res, fx.cases);
   if (kind === "posts") {
     if (!id) return ok(res, fx.posts);

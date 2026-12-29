@@ -4,17 +4,25 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
+import { courseLabel } from "@/lib/education";
 import { getHubEducation } from "@/lib/hub/data";
 
 export const revalidate = 300; // o build roda sem o hub; o conteúdo entra na revalidação
 
-export const generateMetadata = () =>
-  buildMetadata({
+export async function generateMetadata() {
+  const { educations, certifications } = await getHubEducation();
+  return buildMetadata({
     title: "Certificações | Renato Bezerra — Engenheiro de Software",
-    description:
-      "Formação acadêmica e certificações profissionais de Renato Bezerra: Especialização em Processamento de Linguagem Natural pela UFG, Pós-graduação em Arquitetura de Software pela FIAP, certificações Microsoft em HTML5, JavaScript e CSS3.",
+    description: [
+      "Formação acadêmica e certificações profissionais de Renato Bezerra.",
+      educations.map(courseLabel).join("; "),
+      certifications.map((c) => c.name).join("; "),
+    ]
+      .filter(Boolean)
+      .join(" "),
     path: "/certificacoes",
   });
+}
 
 export default async function CertificacoesPage() {
   const { educations, certificationsIntro, certifications } = await getHubEducation();

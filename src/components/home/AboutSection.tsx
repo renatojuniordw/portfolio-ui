@@ -2,9 +2,17 @@ import Link from "next/link";
 import { Accessibility } from "lucide-react";
 import { PROFILE, getYearsOfExperience } from "@/lib/constants";
 import { ScrollReveal } from "@/components/fx/ScrollReveal";
+import { courseLabel } from "@/lib/education";
+import { getHubEducation, getHubProfile } from "@/lib/hub/data";
 
-export function AboutSection() {
+export async function AboutSection() {
   const yearsOfExperience = getYearsOfExperience();
+  const [{ educations, certifications }, profile] = await Promise.all([getHubEducation(), getHubProfile()]);
+  const issuers = [...new Set(certifications.map((c) => c.issuer).filter(Boolean))];
+  const formation = [
+    ...educations.slice(0, 2).map(courseLabel),
+    ...(certifications.length ? [`${certifications.length} certificações ${issuers.join(", ")}`.trim()] : []),
+  ].join(" • ");
 
   return (
     <section
@@ -47,24 +55,18 @@ export function AboutSection() {
                   Foco e Formação
                 </span>
                 <div className="space-y-6">
-                  <div>
-                    <h3 className="text-xl font-medium text-text mb-1">
-                      Software Engineer
-                    </h3>
-                    <p className="text-text-secondary leading-relaxed">
-                      CESAR & Unificando Digital • IA aplicada, automação e
-                      front-end
-                    </p>
-                  </div>
-                  <div className="pt-6 border-t border-border">
-                    <h3 className="text-xl font-medium text-text mb-1">
-                      Formação
-                    </h3>
-                    <p className="text-text-secondary leading-relaxed">
-                      Especialização em NLP (UFG, em andamento) • Arquitetura de
-                      Software (FIAP) • Microsoft Specialist Certified
-                    </p>
-                  </div>
+                  {profile && (
+                    <div>
+                      <h3 className="text-xl font-medium text-text mb-1">{profile.currentRole.title}</h3>
+                      <p className="text-text-secondary leading-relaxed">{profile.currentRole.summary}</p>
+                    </div>
+                  )}
+                  {formation && (
+                    <div className="pt-6 border-t border-border">
+                      <h3 className="text-xl font-medium text-text mb-1">Formação</h3>
+                      <p className="text-text-secondary leading-relaxed">{formation}</p>
+                    </div>
+                  )}
                 </div>
               </article>
             </div>

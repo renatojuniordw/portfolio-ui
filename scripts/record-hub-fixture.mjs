@@ -16,6 +16,9 @@ const get = async (path) => {
 
 const enc = encodeURIComponent;
 const fixture = { health: await get("/health"), categories: await get("/api/v1/categories") };
+fixture.education = await get("/api/v1/education");
+fixture.profile = await get("/api/v1/profile");
+fixture.mcpTools = await get("/api/v1/mcp/tools");
 fixture.cases = (await get("/api/v1/cases?pageSize=100")) ?? [];
 fixture.posts = (await get("/api/v1/posts?pageSize=100")) ?? [];
 fixture.caseBySlug = {};

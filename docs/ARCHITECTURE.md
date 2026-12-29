@@ -13,13 +13,14 @@ Portfólio de Renato Bezerra em Next.js 16 (App Router), React 19, TypeScript, T
 | `/unificando` | `src/app/unificando/page.tsx` | Estática | Laboratório de produtos |
 | `/blog` | `src/app/blog/page.tsx` | Estática | Listagem com busca local (`?q=`) |
 | `/blog/[slug]` | `src/app/blog/[slug]/page.tsx` | SSG + ISR 5 min (`dynamicParams = true`) | Artigo com sumário, cópia de código, compartilhamento e relacionados |
-| `/curriculo`, `/certificacoes` | `src/app/*/page.tsx` | ISR 5 min | Formação e certificações do hub (`/api/v1/education`) |
+| `/curriculo`, `/certificacoes` | `src/app/*/page.tsx` | ISR 5 min | Experiência (`/api/v1/profile`), formação e certificações (`/api/v1/education`) do hub |
 | `/contato` | `src/app/contato/page.tsx` | Estática | |
 | `/links` | `src/app/links/page.tsx` | Estática, `noindex` | "Link na bio", sem cabeçalho/rodapé globais |
 | `/projetos/comparar` | `src/app/projetos/comparar/page.tsx` | ISR 5 min | Compara o README de dois projetos (`/api/v1/compare`). A rota do hub é pública só para READMEs de projetos públicos |
 | `/mcp`, `/privacidade` | `src/app/*/page.tsx` | Estáticas | Servidor MCP do Cortex; política de privacidade |
 | `/llms.txt` | `src/app/llms.txt/route.ts` | ISR 5 min | Resumo do site para agentes |
 | `/api/chat`, `/api/chat/feedback` | `src/app/api/chat/**/route.ts` | Dinâmicas | Proxy do chat (SSE) e da avaliação para o hub |
+| `/api/profile` | `src/app/api/profile/route.ts` | Dinâmica | Resumo para o `cat sobre.md` do terminal |
 | `/api/search` | `src/app/api/search/route.ts` | Dinâmica | Proxy da busca do terminal; só devolve posts e cases públicos |
 | `/feed.xml` | `src/app/feed.xml/route.ts` | ISR 5 min | RSS do blog a partir do cortex |
 | `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | `src/app/*.ts` | Estáticas | |
@@ -42,7 +43,7 @@ Rotas desconhecidas de projetos e artigos retornam 404.
 | Arquivo | Conteúdo |
 | --- | --- |
 | `src/lib/constants.ts` | Perfil, redes, `getYearsOfExperience()` (use em textos em vez de "+7 anos" fixo) |
-| `src/lib/experience.ts` | Experiência do currículo. Formação e certificações vêm do hub (`/api/v1/education`, escritas em `knowledge/portfolio-ui/src/content/education.md` no cortex) |
+| `src/lib/education.ts` | Rótulo curto de um curso. Formação, certificações, resumo, cargo atual e experiência vêm do hub (`/api/v1/education` e `/api/v1/profile`, escritos em `knowledge/portfolio-ui/src/content/` no cortex) |
 | `src/lib/project-cases.ts` | Rotas (`getCasePaths`) e case completo por rota (`getProjectCaseByPath`), do hub |
 | `src/lib/projects.ts` | `getProjects()` (DTOs dos cards, na ordem do hub) e `getFeaturedProjects()` (`featured` do hub) |
 | `src/components/projects/case-icons.ts` | Nomes de ícones Lucide que um case pode pedir; nome desconhecido não quebra (o ícone some) |

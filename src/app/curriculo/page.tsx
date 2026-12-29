@@ -2,8 +2,8 @@ import { FileText, Award, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import { SplitText } from "@/components/fx/SplitText";
 import { PROFILE, getYearsOfExperience } from "@/lib/constants";
-import { EXPERIENCES } from "@/lib/experience";
-import { getHubEducation } from "@/lib/hub/data";
+import { courseLabel } from "@/lib/education";
+import { getHubEducation, getHubProfile } from "@/lib/hub/data";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
@@ -23,20 +23,25 @@ function FormattedText({ text }: { text: string }): ReactNode {
 
 export const revalidate = 300; // o build roda sem o hub; o conteúdo entra na revalidação
 
-export const generateMetadata = () =>
-  buildMetadata({
+export async function generateMetadata() {
+  const [{ educations }, profile] = await Promise.all([getHubEducation(), getHubProfile()]);
+  const companies = [...new Set(profile?.experiences.map((e) => e.company.split(" (")[0]).slice(0, 3))];
+  return buildMetadata({
     title: "Currículo | Renato Bezerra — Engenheiro de Software",
-    description:
-      `Currículo profissional de Renato Bezerra: Engenheiro de Software com +${getYearsOfExperience()} anos de experiência. Foco atual em IA aplicada à engenharia de software e automação (agentes, RAG, n8n); base em front-end (React, Angular, Next.js) e arquitetura de software (FIAP), certificado Microsoft. Experiência na CESAR, Avanade e produtos autorais no Unificando — Radar (job board com IA), Med (IA local) e PDF (ferramentas).`,
+    description: [
+      `Currículo profissional de Renato Bezerra: Engenheiro de Software com +${getYearsOfExperience()} anos de experiência em IA aplicada, automação, front-end e arquitetura.`,
+      companies.length ? `Experiência: ${companies.join(", ")}.` : "",
+      educations.length ? `Formação: ${educations.map(courseLabel).join("; ")}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
     path: "/curriculo",
-    keywords: [
-      "Currículo", "Renato Bezerra", "Software Engineer",
-      "Experiência", "CESAR", "Avanade", "FIAP", "Microsoft Certified",
-    ],
+    keywords: ["Currículo", "Renato Bezerra", "Software Engineer", "Experiência", ...companies],
   });
+}
 
 export default async function CurriculoPage() {
-  const { educations, certifications } = await getHubEducation();
+  const [{ educations, certifications }, profile] = await Promise.all([getHubEducation(), getHubProfile()]);
   const breadcrumbs = [
     { name: "Home", item: "/" },
     { name: "Currículo", item: "/curriculo" },
@@ -71,7 +76,8 @@ export default async function CurriculoPage() {
               Experiência Profissional
             </h2>
             <div className="flex flex-col border-t border-border mt-4">
-              {EXPERIENCES.map((exp, index) => (
+              {!profile && <p className="py-8 text-text-secondary">Experiência indisponível no momento.</p>}
+              {profile?.experiences.map((exp, index) => (
                 <article key={index} className="flex flex-col md:flex-row gap-6 py-8 border-b border-border">
                   <div className="md:w-1/3 shrink-0">
                     <time className="text-sm text-text-secondary font-medium block mb-1">

@@ -30,6 +30,30 @@ export interface HubCounts {
   decisions: number;
 }
 
+/** Card de um projeto na seção de ferramentas da home. */
+export interface HubTool {
+  order: number;
+  name: string;
+  tagline: string;
+  description: string;
+  command: string | null;
+  npmUrl: string | null;
+  githubUrl: string | null;
+  docs: { href: string; label: string } | null;
+  stats: string | null;
+}
+
+export interface HubProfile {
+  summary: string;
+  currentRole: { title: string; summary: string };
+  experiences: { company: string; role: string; period: string; responsibilities: string[] }[];
+}
+
+export interface HubMcpTool {
+  name: string;
+  description: string;
+}
+
 /** Case de projeto (padrão único, `knowledge/portfolio-ui/src/content/projects/<slug>.md` no cortex). */
 export interface HubCaseCard {
   slug: string;
@@ -50,6 +74,7 @@ export interface HubCaseCard {
   status: string;
   featured: boolean;
   counts: HubCounts;
+  tool?: HubTool | null;
 }
 
 export interface HubCaseLink {
