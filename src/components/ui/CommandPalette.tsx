@@ -85,8 +85,8 @@ export function CommandPalette() {
         <TerminalPane
           inputRef={inputRef}
           onNavigate={(path) => runCommand(() => router.push(path))}
-          toggleTheme={() => runCommand(toggleTheme)}
-          setTheme={(t) => runCommand(() => setTheme(t))}
+          toggleTheme={toggleTheme}
+          setTheme={setTheme}
           onDownloadCv={() => runCommand(downloadCv)}
           onOpenChat={(question) => runCommand(() => openChatWidget(question))}
         />

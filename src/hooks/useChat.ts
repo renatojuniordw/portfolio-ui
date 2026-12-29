@@ -68,7 +68,7 @@ export function useChat(announce: (text: string) => void) {
     } catch (e) {
       if (ac.signal.aborted) {
         patchById(assistantId, {
-          text: text ? `${text}\n\n_(resposta interrompida)_` : "Resposta interrompida.",
+          text: text ? `${text}\n\n(resposta interrompida)` : "Resposta interrompida.",
           error: true,
           retryQuestion: trimmed,
         });

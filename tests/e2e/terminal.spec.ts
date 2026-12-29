@@ -41,6 +41,7 @@ test.describe("terminal interativo", () => {
     await input.fill("theme dark");
     await input.press("Enter");
     await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.getByRole("dialog", { name: "Terminal interativo" })).toBeVisible();
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/dark/);
 

@@ -90,7 +90,7 @@ export function ChatWidget() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.18 }}
                 onClick={close}
-                className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] sm:hidden"
+                className="fixed inset-0 z-[55] bg-black/50 backdrop-blur-[2px] sm:hidden"
               />
             )}
 
@@ -116,7 +116,7 @@ export function ChatWidget() {
                       bottom: "calc(max(1.5rem, env(safe-area-inset-bottom)) + 7.25rem)",
                     }
               }
-              className="fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] max-h-[88dvh] flex-col overflow-hidden rounded-t-2xl border-t border-border bg-bg text-sm text-text shadow-[var(--shadow-2)] sm:inset-x-auto sm:h-[min(36rem,calc(100dvh-9rem))] sm:w-[25rem] sm:rounded-2xl sm:border"
+              className="fixed inset-x-0 bottom-0 z-[60] flex h-[88dvh] max-h-[88dvh] flex-col overflow-hidden rounded-t-2xl border-t border-border bg-bg text-sm text-text shadow-[var(--shadow-2)] sm:inset-x-auto sm:h-[min(36rem,calc(100dvh-9rem))] sm:w-[25rem] sm:rounded-2xl sm:border"
             >
               {/* Alça visual sutil no mobile sheet. */}
               <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
