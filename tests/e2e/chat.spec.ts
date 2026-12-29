@@ -160,4 +160,69 @@ test.describe("ChatWidget (Tinho)", () => {
     await dialog.getByRole("button", { name: "Limpar conversa" }).click();
     await expect(dialog).toContainText("Sugestões para começar");
   });
+
+  test("rascunho sobrevive a fechar; Shift+Enter quebra linha e o botão envia", async ({ page }) => {
+    await page.route("**/api/chat", (route) =>
+      route.fulfill({ status: 200, headers: { "Content-Type": "text/event-stream" }, body: SSE }),
+    );
+    await page.goto("/");
+    const fab = page.getByRole("button", { name: "Abrir assistente de IA" });
+    await fab.click();
+    const dialog = page.getByRole("dialog", { name: "Tinho" });
+    const composer = dialog.getByRole("textbox", { name: "Sua pergunta" });
+    await composer.fill("linha um");
+    await composer.press("Shift+Enter");
+    await composer.pressSequentially("linha dois");
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await fab.click();
+    await expect(composer).toHaveValue("linha um\nlinha dois");
+
+    await dialog.getByRole("button", { name: "Enviar pergunta" }).click();
+    await expect(composer).toHaveValue("");
+    await expect(composer).toBeFocused();
+    await expect(dialog.getByRole("log")).toContainText("Ele criou o Unificando 1.");
+  });
+
+  test("fontes abertas continuam abertas ao reabrir e copiar confirma", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.route("**/api/chat", (route) =>
+      route.fulfill({ status: 200, headers: { "Content-Type": "text/event-stream" }, body: SSE }),
+    );
+    await page.goto("/");
+    const fab = page.getByRole("button", { name: "Abrir assistente de IA" });
+    await fab.click();
+    const dialog = page.getByRole("dialog", { name: "Tinho" });
+    const composer = dialog.getByRole("textbox", { name: "Sua pergunta" });
+    await composer.fill("projetos?");
+    await composer.press("Enter");
+
+    await dialog.getByText("Fontes (1)").click();
+    const source = dialog.getByRole("link", { name: /Projetos › Unificando/ });
+    await expect(source).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await fab.click();
+    await expect(source).toBeVisible();
+
+    await dialog.getByRole("button", { name: "Copiar resposta" }).click();
+    await expect(dialog.getByRole("button", { name: "Resposta copiada" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("Ele criou o Unificando");
+  });
+
+  test("parar resposta interrompe o stream e oferece nova tentativa", async ({ page }) => {
+    // Rota sem resposta: o stream fica pendente até o usuário parar.
+    await page.route("**/api/chat", () => {});
+    await page.goto("/");
+    await page.getByRole("button", { name: "Abrir assistente de IA" }).click();
+    const dialog = page.getByRole("dialog", { name: "Tinho" });
+    const composer = dialog.getByRole("textbox", { name: "Sua pergunta" });
+    await composer.fill("demorada");
+    await composer.press("Enter");
+
+    await dialog.getByRole("button", { name: "Parar resposta" }).click();
+    await expect(dialog.getByRole("log")).toContainText("Resposta interrompida.");
+    await expect(dialog.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
+  });
 });
