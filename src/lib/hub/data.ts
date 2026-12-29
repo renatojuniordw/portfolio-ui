@@ -24,27 +24,35 @@ async function safe<T>(fallback: T, load: () => Promise<T>): Promise<T> {
   }
 }
 
+/**
+ * Conteúdo sem o qual a página sai vazia. Com `REQUIRE_HUB` (só no build do deploy) a falha
+ * derruba o build, em vez de gravar a página vazia na imagem.
+ */
+async function essential<T>(fallback: T, load: () => Promise<T>): Promise<T> {
+  return process.env.REQUIRE_HUB ? load() : safe(fallback, load);
+}
+
 export const getHubCases = () =>
-  safe<HubCaseCard[]>([], () => hubJson("/api/v1/cases?pageSize=100", { next: { revalidate: REVALIDATE } }));
+  essential<HubCaseCard[]>([], () => hubJson("/api/v1/cases?pageSize=100", { next: { revalidate: REVALIDATE } }));
 
 /** Formação e certificações (`src/content/education.md` no cortex). */
 export const getHubEducation = () =>
-  safe<HubEducation>({ educations: [], certificationsIntro: null, certifications: [] }, () =>
+  essential<HubEducation>({ educations: [], certificationsIntro: null, certifications: [] }, () =>
     hubJson("/api/v1/education", { next: { revalidate: REVALIDATE } }),
   );
 
 /** Resumo, cargo atual e experiência (`src/content/profile.md` no cortex). */
 export const getHubProfile = () =>
-  safe<HubProfile | null>(null, () => hubJson("/api/v1/profile", { next: { revalidate: REVALIDATE } }));
+  essential<HubProfile | null>(null, () => hubJson("/api/v1/profile", { next: { revalidate: REVALIDATE } }));
 
 export const getHubMcpTools = () =>
-  safe<HubMcpTool[]>([], () => hubJson("/api/v1/mcp/tools", { next: { revalidate: REVALIDATE } }));
+  essential<HubMcpTool[]>([], () => hubJson("/api/v1/mcp/tools", { next: { revalidate: REVALIDATE } }));
 
 export const getHubCategories = () =>
   safe<HubCategory[]>([], () => hubJson("/api/v1/categories", { next: { revalidate: REVALIDATE } }));
 
 export const getHubPosts = () =>
-  safe<HubPost[]>([], () => hubJson("/api/v1/posts?pageSize=100", { next: { revalidate: REVALIDATE } }));
+  essential<HubPost[]>([], () => hubJson("/api/v1/posts?pageSize=100", { next: { revalidate: REVALIDATE } }));
 
 /** `null` só quando o post não existe: falha do hub lança, senão o 404 ficaria em cache no ISR. */
 export async function getHubPost(slug: string): Promise<HubPostDetail | null> {

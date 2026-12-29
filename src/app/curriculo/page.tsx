@@ -21,7 +21,7 @@ function FormattedText({ text }: { text: string }): ReactNode {
 }
 
 
-export const revalidate = 300; // o build roda sem o hub; o conteúdo entra na revalidação
+export const revalidate = 300; // mesma janela do cache do hub
 
 export async function generateMetadata() {
   const [{ educations }, profile] = await Promise.all([getHubEducation(), getHubProfile()]);

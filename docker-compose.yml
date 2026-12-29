@@ -3,6 +3,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        # O build grava as páginas com o conteúdo do hub e falha se não o alcançar.
+        # Para construir sem hub: REQUIRE_HUB= docker compose build
+        - HUB_API_URL=${HUB_API_URL:-}
+        - REQUIRE_HUB=${REQUIRE_HUB-1}
     container_name: renato-portfolio
     restart: always
     ports:

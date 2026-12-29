@@ -12,7 +12,9 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Variáveis de ambiente durante a build (se necessário)
+# ARG vira variável de ambiente só neste estágio (ver docker-compose.yml)
+ARG HUB_API_URL
+ARG REQUIRE_HUB
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN npm run build

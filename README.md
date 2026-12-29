@@ -47,6 +47,8 @@ npm run start:standalone   # copia public/ e .next/static para o build standalon
 docker compose up --build   # expõe 127.0.0.1:3100
 ```
 
+O build do compose grava as páginas já com o conteúdo do hub e **falha** se `HUB_API_URL` faltar ou o hub não responder (o container antigo continua no ar). Para construir sem hub: `REQUIRE_HUB= docker compose build`. Fora do compose (`npm run build`, CI) a exigência não vale.
+
 O `Dockerfile` faz o build em estágios e roda `node server.js` como usuário sem privilégios na porta 3100. O `docker-compose.yml` sobe o container somente leitura, com `/tmp` e `.next/cache` em tmpfs.
 
 ## Testes

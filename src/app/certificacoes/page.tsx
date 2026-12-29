@@ -7,7 +7,7 @@ import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { courseLabel } from "@/lib/education";
 import { getHubEducation } from "@/lib/hub/data";
 
-export const revalidate = 300; // o build roda sem o hub; o conteúdo entra na revalidação
+export const revalidate = 300; // mesma janela do cache do hub
 
 export async function generateMetadata() {
   const { educations, certifications } = await getHubEducation();

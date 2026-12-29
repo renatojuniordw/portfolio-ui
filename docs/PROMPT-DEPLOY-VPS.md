@@ -90,7 +90,7 @@ docker compose ps
 docker compose logs --tail=80 portfolio
 ```
 
-Se o build falhar, não derrube o container atual: mostre o erro e pare.
+Se o build falhar, não derrube o container atual: mostre o erro e pare. `HUB_UNAVAILABLE` ou `HUB_NOT_CONFIGURED` no log indicam que o build não alcançou o hub; confira `HUB_API_URL` e a API antes de tentar de novo. Não contorne com `REQUIRE_HUB=`: o site subiria com páginas vazias.
 
 ## Fase 5: validação
 
