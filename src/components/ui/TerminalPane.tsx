@@ -248,7 +248,7 @@ export function TerminalPane({
         role="log"
         aria-live="polite"
         aria-label="Saída do terminal"
-        className="relative min-h-24 flex-1 space-y-1 overflow-y-auto break-words p-4"
+        className="relative min-h-24 flex-1 space-y-1 overflow-y-auto overscroll-contain break-words p-4"
       >
         {lines.map((line, i) => (
           <div
@@ -307,7 +307,7 @@ export function TerminalPane({
 
       <form
         onSubmit={handleSubmit}
-        className="flex shrink-0 items-center gap-2 border-t border-border px-4 py-3 focus-within:bg-surface-1 focus-within:ring-2 focus-within:ring-inset focus-within:ring-tech"
+        className="flex shrink-0 items-center gap-2 border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] focus-within:bg-surface-1 focus-within:ring-2 focus-within:ring-inset focus-within:ring-tech"
       >
         <span className="hidden shrink-0 text-ia sm:inline" aria-hidden="true">
           renato@portfolio

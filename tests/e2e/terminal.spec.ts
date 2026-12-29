@@ -100,4 +100,25 @@ test.describe("terminal interativo", () => {
       await page.keyboard.press("Escape");
     }
   });
+
+  test("no celular abre como painel inferior e o log rola", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 660 });
+    await page.goto("/");
+    await page.getByRole("button", { name: /Abrir terminal interativo/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Terminal interativo" });
+    const input = dialog.getByRole("textbox", { name: "Terminal de comandos" });
+    for (let i = 0; i < 3; i++) {
+      await input.fill("help");
+      await input.press("Enter");
+    }
+    const log = dialog.getByRole("log");
+    expect(await log.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    // poll: o painel entra animado de baixo para cima
+    await expect
+      .poll(async () => {
+        const box = (await dialog.boundingBox())!;
+        return [box.x, box.width, Math.round(box.y + box.height)];
+      })
+      .toEqual([0, 390, 660]);
+  });
 });

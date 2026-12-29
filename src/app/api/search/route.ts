@@ -16,7 +16,7 @@ function fail(status: number, code: string, message: string) {
 function plainText(markdown: string): string {
   return markdown
     .replace(/^---\r?\n[\s\S]*?\r?\n---(\r?\n|$)/, "") // frontmatter
-    .replace(/^\s*(```.*|\|?[\s|:-]{3,})$/gm, "") // cercas de código e separadores de tabela
+    .replace(/^\s*(```.*|\|.*|[\s|:-]{3,})$/gm, "") // cercas de código e tabelas (ex.: variáveis de ambiente)
     .replace(/!?\[([^\]]*)\]\([^)]*\)?/g, "$1") // links e imagens
     .replace(/^\s*(#{1,6}|>|[-*+])\s+/gm, "") // títulos, citações e listas
     .replace(/\*\*|`|\|/g, " ")

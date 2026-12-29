@@ -18,15 +18,12 @@ const nextConfig: NextConfig = {
     ],
   },
   // shortcut: sem CSP, o GA e os scripts inline do layout exigiriam nonce. Upgrade: CSP com nonce via proxy.
+  // X-Frame-Options, nosniff, Referrer-Policy e HSTS vêm do proxy de produção; repetir aqui duplica.
   async headers() {
     return [
       {
         source: "/:path*",
         headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Strict-Transport-Security", value: "max-age=31536000" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },

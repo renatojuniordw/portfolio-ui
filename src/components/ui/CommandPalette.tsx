@@ -80,7 +80,9 @@ export function CommandPalette() {
         title="Terminal interativo"
         closeLabel="Fechar terminal"
         initialFocusRef={inputRef}
-        className="mx-auto mt-[max(1rem,12dvh)] mb-auto w-[calc(100%-2rem)] max-w-[640px] max-h-[min(36rem,calc(100dvh-max(1rem,12dvh)-1rem))] overflow-hidden rounded-2xl border border-border bg-bg shadow-2xl open:flex flex-col"
+        sheetHandle
+        // Abaixo de `sm` é painel inferior, como o menu; altura fixa para o log sempre ter onde rolar.
+        className="m-0 mt-auto h-[88dvh] max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-3xl border-0 border-t border-border bg-bg shadow-2xl open:flex flex-col max-sm:[--dialog-from:translateY(100%)] sm:mx-auto sm:mt-[max(1rem,12dvh)] sm:mb-auto sm:h-auto sm:w-[calc(100%-2rem)] sm:max-w-[640px] sm:max-h-[min(36rem,calc(100dvh-max(1rem,12dvh)-1rem))] sm:rounded-2xl sm:border sm:[&>div[aria-hidden]]:hidden"
       >
         <TerminalPane
           inputRef={inputRef}
