@@ -15,13 +15,17 @@ Portfólio de Renato Bezerra em Next.js 16 (App Router), React 19, TypeScript, T
 | `/blog/[slug]` | `src/app/blog/[slug]/page.tsx` | SSG, `dynamicParams = false` | Artigo com sumário, cópia de código, compartilhamento e relacionados |
 | `/curriculo`, `/certificacoes`, `/contato` | `src/app/*/page.tsx` | Estáticas | |
 | `/links` | `src/app/links/page.tsx` | Estática, `noindex` | "Link na bio", sem cabeçalho/rodapé globais |
-| `/projetos/comparar` | `src/app/projetos/comparar/page.tsx` | ISR 5 min | Compara o README de dois projetos do catálogo (`/api/v1/compare`) |
+| `/projetos/comparar` | `src/app/projetos/comparar/page.tsx` | ISR 5 min | Compara o README de dois projetos (`/api/v1/compare`). **Pendente:** o hub exige admin nessa rota, então a comparação falha hoje |
+| `/mcp`, `/privacidade` | `src/app/*/page.tsx` | Estáticas | Servidor MCP do Cortex; política de privacidade |
+| `/llms.txt` | `src/app/llms.txt/route.ts` | ISR 5 min | Resumo do site para agentes |
+| `/api/chat`, `/api/chat/feedback` | `src/app/api/chat/**/route.ts` | Dinâmicas | Proxy do chat (SSE) e da avaliação para o hub |
+| `/api/search` | `src/app/api/search/route.ts` | Dinâmica | Proxy da busca do terminal; só devolve posts e cases públicos |
 | `/feed.xml` | `src/app/feed.xml/route.ts` | ISR 5 min | RSS do blog a partir do cortex |
 | `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | `src/app/*.ts` | Estáticas | |
 
 Rotas desconhecidas de projetos e artigos retornam 404.
 
-**Build e servidor.** `output: "standalone"` empacota um servidor Node (`.next/standalone/server.js`); não é exportação estática. Ele serve as páginas pré-renderizadas e revalida a home a cada hora (ISR), que é o único ponto com dado buscado em tempo de execução: a API pública do GitHub (`src/lib/github.ts`). O Docker copia `public/` e `.next/static` para junto do servidor; `npm run start:standalone` faz o mesmo localmente.
+**Build e servidor.** `output: "standalone"` empacota um servidor Node (`.next/standalone/server.js`); não é exportação estática. Ele serve as páginas pré-renderizadas, revalida por ISR o que vem do hub (5 min) e do GitHub (1 h, `src/lib/github.ts`) e atende as rotas `/api/*`. O Docker copia `public/` e `.next/static` para junto do servidor; `npm run start:standalone` faz o mesmo localmente.
 
 ## Fronteiras server/client
 
@@ -29,7 +33,7 @@ Rotas desconhecidas de projetos e artigos retornam 404.
 - `src/lib/blog.ts` consulta o hub (cortex) e só roda no servidor; sem o hub a lista fica vazia. Componentes client recebem `BlogPostSummary` (metadados, **sem** o Markdown).
 - Os projetos vêm do hub (`src/lib/projects.ts`, `src/lib/project-cases.ts`) e só são buscados no servidor. O catálogo client (`ProjectsClient`) recebe `Project[]`, o DTO serializável do card. Um teste unitário impede que componentes client busquem dados ou importem os cases.
 - Módulos puros e seguros para o client: `project-areas.ts` (taxonomia e filtro), `search.ts` (normalização e busca), `dates.ts`, `share.ts`.
-- Componentes client: `LayoutWrapper` (cabeçalho e menu), `ModalDialog`, `CommandPalette`/`TerminalPane` (carregados sob demanda, sem SSR), `ThemeToggle`, `ProjectsClient`, `BlogIndex`, `CodeBlock`, `DifferentialsSection`, `ScrollReveal`, `ParticleField`, `MagneticButton`, `ParallaxSection`.
+- Componentes client: `LayoutWrapper` (cabeçalho e menu), `ModalDialog`, `CommandPalette`/`TerminalPane` e `ChatWidget` (carregados sob demanda, sem SSR), `ThemeToggle`, `ProjectsClient`, `BlogIndex`, `CodeBlock`, `DifferentialsSection`, `ScrollReveal`, `ParticleField`, `MagneticButton`, `ParallaxSection`.
 - Filtros e busca leem a URL com `useSearchParams` dentro de `Suspense`; o fallback do Suspense é o catálogo/listagem completo, então o HTML estático (e a página sem JS) mostra todo o conteúdo e as páginas continuam estáticas.
 
 ## Dados
@@ -52,6 +56,20 @@ Nenhum texto de projeto vive neste repositório. Cada projeto é **um arquivo de
 - **Página:** `ProjectTemplate` segue visão geral → participação (`role`) → desafio/solução/resultado → funcionalidades → seções extras → stack e cartões laterais. O texto longo é Markdown (`CaseMarkdown`). `role` só é preenchido com informação explícita; não invente função, período, status ou métricas.
 - **O front só mapeia nomes:** ícones (`case-icons.ts`), JSON-LD `organization`/`service` (`ProjectTemplate`) e o widget `videos` (`VideoGallery`). Para um ícone, JSON-LD ou widget novo, acrescente aqui e use o nome no case.
 - **Status e destaque** (`live`/`development`/`disabled`, `featured`) são do projeto no registry do cortex, não do case.
+
+## Chat (Tinho)
+
+O navegador só fala com `/api/chat`; o Route Handler valida o corpo, repassa o IP do visitante e devolve o SSE do hub (`src/lib/hub/client.ts`, só servidor). `ChatWidget` apenas monta as peças:
+
+| Responsabilidade | Onde |
+| --- | --- |
+| Conversa (stream, histórico, feedback) | `src/hooks/useChat.ts` |
+| Foco, Esc, focus trap e trava de scroll | `src/hooks/useDialogBehavior.ts` |
+| Scroll, fontes, abertura externa, anúncios, mobile | `src/hooks/use{StickToBottom,SourceHighlight,ExternalChatOpen,Announcer,IsMobileViewport}.ts` |
+| Visual | `src/components/ui/chat/` |
+| Regras puras, sessionStorage, sugestões por rota, SSE | `src/lib/chat/` |
+
+Sugestão para uma rota nova é uma linha em `ROUTE_PROMPTS` (`src/lib/chat/prompts.ts`). Testes: `src/lib/chat/messages.test.ts` e `tests/e2e/chat.spec.ts`.
 
 ## Adicionar conteúdo
 
