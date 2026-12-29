@@ -69,11 +69,16 @@ export default function CertificacoesPage() {
       <section aria-labelledby="certs-title">
         <h2
           id="certs-title"
-          className="text-2xl font-display font-bold mb-8 flex items-center gap-3"
+          className="text-2xl font-display font-bold mb-4 flex items-center gap-3"
         >
           <Star className="text-tech" size={28} aria-hidden="true" />
           Certificações Profissionais
         </h2>
+        <p className="text-text-secondary mb-8">
+          Uma certificação comprova, por meio de uma prova aplicada por quem a
+          concede, o conhecimento em um assunto. É diferente de um certificado de
+          curso, que atesta a participação ou a conclusão das aulas.
+        </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {CERTIFICATIONS.map((cert, index) => (
@@ -92,6 +97,11 @@ export default function CertificacoesPage() {
               {cert.year && (
                 <p className="text-text-secondary text-sm">
                   Certificado em {cert.year}
+                </p>
+              )}
+              {cert.description && (
+                <p className="text-text-secondary text-sm mt-3">
+                  {cert.description}
                 </p>
               )}
             </article>
