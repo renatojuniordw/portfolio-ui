@@ -19,6 +19,8 @@ interface TerminalLine {
   text: string;
   /** Presente em linhas atualizadas de forma assíncrona (ex.: busca). */
   id?: number;
+  /** Saída do `help`: pares comando/descrição, empilhados em tela estreita. */
+  rows?: [string, string][];
   /** Resultados de `search`: links para as páginas do site. */
   links?: { label: string; href: string; snippet?: string }[];
 }
@@ -36,19 +38,18 @@ const ROUTE_ALIASES: Record<string, string> = {
   ),
 };
 
-const HELP_TEXT = [
-  "Comandos disponíveis:",
-  "  help                mostra esta lista",
-  `  cd <rota>           navega (${Object.keys(ROUTE_ALIASES).join(", ")})`,
-  "  theme [light|dark]  alterna ou define o tema",
-  "  search <termo>      busca semântica em posts e projetos",
-  "  ask [pergunta]      abre o Tinho (assistente de IA)",
-  "  cv                  baixa o currículo em PDF",
-  "  whoami              quem sou eu",
-  "  cat sobre.md        resumo profissional",
-  "  sudo hire-me        ;)",
-  "  clear               limpa a tela",
-].join("\n");
+const HELP_ROWS: [string, string][] = [
+  ["help", "mostra esta lista"],
+  ["cd <rota>", `navega (${Object.keys(ROUTE_ALIASES).join(", ")})`],
+  ["theme [light|dark]", "alterna ou define o tema"],
+  ["search <termo>", "busca semântica em posts e projetos"],
+  ["ask [pergunta]", "abre o Tinho (assistente de IA)"],
+  ["cv", "baixa o currículo em PDF"],
+  ["whoami", "quem sou eu"],
+  ["cat sobre.md", "resumo profissional"],
+  ["sudo hire-me", ";)"],
+  ["clear", "limpa a tela"],
+];
 
 const WELCOME_LINE: TerminalLine = {
   type: "output",
@@ -117,19 +118,22 @@ export function TerminalPane({
     }
   }
 
+  // Leva o último comando ao topo, para respostas longas serem lidas do começo.
+  // O navegador limita a rolagem ao fim, então respostas curtas ficam como antes.
   React.useEffect(() => {
-    if (logRef.current) {
-      logRef.current.scrollTop = logRef.current.scrollHeight;
-    }
+    const log = logRef.current;
+    if (!log) return;
+    const last = Array.from(log.querySelectorAll<HTMLElement>("[data-input]")).pop();
+    log.scrollTop = last?.parentElement ? last.parentElement.offsetTop : 0;
   }, [lines]);
 
   function runCommand(raw: string): TerminalLine[] {
     const [cmd, ...args] = raw.trim().split(/\s+/).filter(Boolean);
     if (!cmd) return [];
 
-    switch (cmd) {
+    switch (cmd.toLowerCase()) {
       case "help":
-        return [{ type: "output", text: HELP_TEXT }];
+        return [{ type: "output", text: "Comandos disponíveis:", rows: HELP_ROWS }];
 
       case "cd": {
         const target = args[0]?.toLowerCase();
@@ -244,7 +248,7 @@ export function TerminalPane({
         role="log"
         aria-live="polite"
         aria-label="Saída do terminal"
-        className="min-h-24 flex-1 space-y-1 overflow-y-auto p-4"
+        className="relative min-h-24 flex-1 space-y-1 overflow-y-auto break-words p-4"
       >
         {lines.map((line, i) => (
           <div
@@ -258,7 +262,7 @@ export function TerminalPane({
             }
           >
             {line.type === "input" ? (
-              <span>
+              <span data-input>
                 <span className="text-ia">renato@portfolio</span>
                 <span className="text-text-secondary">:~$ </span>
                 {line.text}
@@ -266,6 +270,16 @@ export function TerminalPane({
             ) : (
               <>
                 <pre className="whitespace-pre-wrap font-mono">{line.text}</pre>
+                {line.rows && (
+                  <dl className="mt-1 pl-2 sm:grid sm:grid-cols-[max-content_1fr] sm:gap-x-4">
+                    {line.rows.map(([command, description]) => (
+                      <React.Fragment key={command}>
+                        <dt className="text-text">{command}</dt>
+                        <dd className="mb-1 pl-4 sm:mb-0 sm:pl-0">{description}</dd>
+                      </React.Fragment>
+                    ))}
+                  </dl>
+                )}
                 {line.links && (
                   <ul className="mt-1 space-y-0.5 pl-4">
                     {line.links.map((l) => (
@@ -309,6 +323,8 @@ export function TerminalPane({
           name="terminal-command"
           aria-label="Terminal de comandos"
           autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
           spellCheck={false}
           enterKeyHint="send"
           className="min-w-0 flex-1 bg-transparent text-base text-text caret-ia outline-none md:text-sm"

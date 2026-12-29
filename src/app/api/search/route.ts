@@ -12,6 +12,25 @@ function fail(status: number, code: string, message: string) {
   return Response.json({ success: false, error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+/** Trecho em texto puro: o hub devolve o Markdown cru do documento. */
+function plainText(markdown: string): string {
+  return markdown
+    .replace(/^---\r?\n[\s\S]*?\r?\n---(\r?\n|$)/, "") // frontmatter
+    .replace(/^\s*(```.*|\|?[\s|:-]{3,})$/gm, "") // cercas de código e separadores de tabela
+    .replace(/!?\[([^\]]*)\]\([^)]*\)?/g, "$1") // links e imagens
+    .replace(/^\s*(#{1,6}|>|[-*+])\s+/gm, "") // títulos, citações e listas
+    .replace(/\*\*|`|\|/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/ ([,.;:!?])/g, "$1")
+    .trim();
+}
+
+/** Trecho que é só frontmatter fica vazio: cai na `description` dele. */
+function snippetFor(content: string): string {
+  const text = plainText(content) || (content.match(/^description:\s*"?(.*?)"?\s*$/m)?.[1] ?? "");
+  return text.slice(0, SNIPPET_CHARS);
+}
+
 /** Slug do post a partir do caminho ingerido (src/content/blog/<slug>.md). */
 function blogSlug(hit: HubSearchHit): string | null {
   if (hit.contentKind !== "blog-post") return null;
@@ -65,7 +84,7 @@ export async function GET(req: Request) {
         href,
         title: hit.title,
         heading: hit.heading,
-        snippet: (hit.content ?? "").slice(0, SNIPPET_CHARS),
+        snippet: snippetFor(hit.content ?? ""),
         projectSlug: hit.projectSlug,
       });
     }

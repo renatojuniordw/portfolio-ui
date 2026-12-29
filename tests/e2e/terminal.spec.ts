@@ -62,6 +62,22 @@ test.describe("terminal interativo", () => {
     expect(download.suggestedFilename()).toBe("Renato_Bezerra_Curriculo.pdf");
   });
 
+  test("tela estreita: sem rolagem lateral, input visível e comando sem diferenciar maiúscula", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/");
+    await page.getByRole("button", { name: /Abrir terminal interativo/ }).click();
+    const input = page.getByRole("textbox", { name: "Terminal de comandos" });
+    const log = page.getByRole("log");
+    await input.fill("HELP");
+    await input.press("Enter");
+    await expect(log).toContainText("Comandos disponíveis");
+    await input.fill("a".repeat(150));
+    await input.press("Enter");
+    await expect(log).toContainText("comando não encontrado");
+    expect(await log.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    await expect(input).toBeInViewport({ ratio: 1 });
+  });
+
   test("utilizável em 375×667 e em paisagem baixa", async ({ page }) => {
     for (const viewport of [
       { width: 375, height: 667 },

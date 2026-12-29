@@ -64,6 +64,20 @@ describe("/api/search", () => {
     expect(body.data.map((r: { href: string }) => r.href)).toEqual(["/projetos/unificando/radar"]);
   });
 
+  it("trecho sai sem frontmatter nem marcação Markdown", async () => {
+    const content = '---\ntitle: "X"\n---\n## Título\n\n- injeção **indireta**, ver [o post](/blog/a) e `npm`\n```bash\nls\n```';
+    hub([{ ...hit("portfolio-ui", "src/content/blog/a.md", "blog-post"), content }]);
+    const body = await (await call("q=x&kind=blog-post")).json();
+    expect(body.data[0].snippet).toBe("Título injeção indireta, ver o post e npm ls");
+  });
+
+  it("trecho só de frontmatter usa a description", async () => {
+    const content = '---\ntitle: "X"\ndescription: "Resumo do post."\ntags:\n  - IA\n---';
+    hub([{ ...hit("portfolio-ui", "src/content/blog/a.md", "blog-post"), content }]);
+    const body = await (await call("q=x&kind=blog-post")).json();
+    expect(body.data[0].snippet).toBe("Resumo do post.");
+  });
+
   it("busca só em posts não consulta o catálogo de projetos", async () => {
     hub([hit("portfolio-ui", "src/content/blog/a.md", "blog-post")]);
     await call("q=x&kind=blog-post");

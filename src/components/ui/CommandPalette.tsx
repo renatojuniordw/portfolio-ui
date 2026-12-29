@@ -80,7 +80,7 @@ export function CommandPalette() {
         title="Terminal interativo"
         closeLabel="Fechar terminal"
         initialFocusRef={inputRef}
-        className="mx-auto mt-[max(1rem,12dvh)] mb-auto w-[calc(100%-2rem)] max-w-[640px] max-h-[min(36rem,calc(100dvh-2rem))] overflow-hidden rounded-2xl border border-border bg-bg shadow-2xl open:flex flex-col"
+        className="mx-auto mt-[max(1rem,12dvh)] mb-auto w-[calc(100%-2rem)] max-w-[640px] max-h-[min(36rem,calc(100dvh-max(1rem,12dvh)-1rem))] overflow-hidden rounded-2xl border border-border bg-bg shadow-2xl open:flex flex-col"
       >
         <TerminalPane
           inputRef={inputRef}
