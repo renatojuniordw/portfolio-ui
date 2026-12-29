@@ -11,6 +11,7 @@ import { ToolsSection } from "@/components/home/ToolsSection";
 import { ContactSection } from "@/components/home/ContactSection";
 import { PROFILE, getYearsOfExperience } from "@/lib/constants";
 import { getPostSummaries } from "@/lib/blog";
+import { getHubEducation } from "@/lib/hub/data";
 
 export const revalidate = 300; // mesma janela do cache do hub (projetos e artigos)
 
@@ -29,9 +30,11 @@ export const generateMetadata = () =>
 export default async function Home() {
   const recentPosts = (await getPostSummaries()).slice(0, 2);
 
+  const { educations } = await getHubEducation();
+
   return (
     <div className="w-full bg-bg text-text relative transition-colors duration-300">
-      <JsonLd data={personJsonLd()} />
+      <JsonLd data={personJsonLd(educations)} />
       <JsonLd data={websiteJsonLd()} />
 
       <HeroSection />

@@ -1,5 +1,4 @@
 import { SOCIALS, PROFILE } from "./constants";
-import { EDUCATIONS } from "./education";
 
 const SITE_URL = SOCIALS.personal.site;
 
@@ -11,7 +10,7 @@ const SKILLS = [
   "SharePoint", "SQL Server", "MySQL", "HTML5", "CSS3",
 ];
 
-export function personJsonLd() {
+export function personJsonLd(educations: { institution: string }[]) {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -32,7 +31,7 @@ export function personJsonLd() {
     },
     description: PROFILE.summary.slice(0, 300),
     knowsAbout: SKILLS,
-    alumniOf: EDUCATIONS.map((edu) => ({
+    alumniOf: educations.map((edu) => ({
       "@type": "EducationalOrganization",
       name: edu.institution,
     })),

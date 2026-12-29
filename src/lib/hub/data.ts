@@ -5,6 +5,7 @@ import type {
   HubCaseCard,
   HubCategory,
   HubCompare,
+  HubEducation,
   HubPost,
   HubPostDetail,
   HubSearchHit,
@@ -23,6 +24,12 @@ async function safe<T>(fallback: T, load: () => Promise<T>): Promise<T> {
 
 export const getHubCases = () =>
   safe<HubCaseCard[]>([], () => hubJson("/api/v1/cases?pageSize=100", { next: { revalidate: REVALIDATE } }));
+
+/** Formação e certificações (`src/content/education.md` no cortex). */
+export const getHubEducation = () =>
+  safe<HubEducation>({ educations: [], certificationsIntro: null, certifications: [] }, () =>
+    hubJson("/api/v1/education", { next: { revalidate: REVALIDATE } }),
+  );
 
 export const getHubCategories = () =>
   safe<HubCategory[]>([], () => hubJson("/api/v1/categories", { next: { revalidate: REVALIDATE } }));

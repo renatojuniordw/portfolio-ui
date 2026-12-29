@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { SplitText } from "@/components/fx/SplitText";
 import { PROFILE, getYearsOfExperience } from "@/lib/constants";
 import { EXPERIENCES } from "@/lib/experience";
-import { EDUCATIONS, CERTIFICATIONS } from "@/lib/education";
+import { getHubEducation } from "@/lib/hub/data";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
@@ -21,6 +21,8 @@ function FormattedText({ text }: { text: string }): ReactNode {
 }
 
 
+export const revalidate = 300; // o build roda sem o hub; o conteúdo entra na revalidação
+
 export const generateMetadata = () =>
   buildMetadata({
     title: "Currículo | Renato Bezerra — Engenheiro de Software",
@@ -33,7 +35,8 @@ export const generateMetadata = () =>
     ],
   });
 
-export default function CurriculoPage() {
+export default async function CurriculoPage() {
+  const { educations, certifications } = await getHubEducation();
   const breadcrumbs = [
     { name: "Home", item: "/" },
     { name: "Currículo", item: "/curriculo" },
@@ -103,7 +106,7 @@ export default function CurriculoPage() {
               Formação Acadêmica
             </h2>
             <div className="space-y-6">
-              {EDUCATIONS.map((edu, index) => (
+              {educations.map((edu, index) => (
                 <article key={index}>
                   <h3 className="font-bold">
                     {edu.degree}
@@ -132,7 +135,7 @@ export default function CurriculoPage() {
               Certificações
             </h2>
             <ul className="space-y-3 text-sm text-text-secondary">
-              {CERTIFICATIONS.map((cert, index) => (
+              {certifications.map((cert, index) => (
                 <li key={index}>
                   • {cert.name} {cert.year && `- Certified ${cert.year}`}
                 </li>

@@ -8,7 +8,7 @@ import {
 
 describe("structured-data", () => {
   it("personJsonLd expõe nome e rede social", () => {
-    const data = personJsonLd();
+    const data = personJsonLd([{ institution: "FIAP" }]);
     expect(data.name).toBe(PROFILE.fullName);
     expect(data.sameAs.length).toBeGreaterThan(0);
   });

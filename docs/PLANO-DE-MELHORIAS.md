@@ -50,7 +50,7 @@ A falha de download de fontes não comprova defeito no código. Também não sig
 | Catálogo e cases | `src/lib/project-cases.ts`, `src/lib/projects.ts`, `src/lib/projects/*`, `src/types/project.ts` |
 | Listagem e detalhe de projetos | `src/components/ui/ProjectsClient.tsx`, `ProjectGrid.tsx`, `src/components/layout/ProjectTemplate.tsx`, `src/app/projetos/[...slug]/page.tsx` |
 | Blog | `src/lib/blog.ts`, `src/types/blog.ts`, `src/content/blog/*.md`, `src/app/blog/*`, `src/components/blog/BlogCard.tsx` |
-| Dados profissionais | `src/lib/constants.ts`, `experience.ts`, `education.ts`, `public/Profile.pdf` |
+| Dados profissionais | `src/lib/constants.ts`, `experience.ts`, `public/Profile.pdf` |
 | SEO | `src/lib/seo.ts`, `structured-data.ts`, `src/app/sitemap.ts`, `robots.ts`, `src/components/seo/JsonLd.tsx` |
 | Offline | `public/sw.js`, `public/offline.html`, registro em `src/app/layout.tsx`, `src/app/manifest.ts` |
 | Testes e deploy | `vitest.config.mts`, `src/lib/__tests__/*`, `package.json`, `Dockerfile`, `docker-compose.yml`, `next.config.ts` |

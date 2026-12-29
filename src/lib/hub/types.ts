@@ -142,3 +142,9 @@ export interface HubCompare {
   commonSections: { heading: string; aSnippet: string; bSnippet: string }[];
   duplicated: boolean;
 }
+
+export interface HubEducation {
+  educations: { institution: string; degree: string; period: string; inProgress: boolean }[];
+  certificationsIntro: string | null;
+  certifications: { name: string; issuer: string | null; year: string | null; description: string | null }[];
+}

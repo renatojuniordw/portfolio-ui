@@ -41,7 +41,7 @@ Rotas desconhecidas de projetos e artigos retornam 404.
 | Arquivo | Conteúdo |
 | --- | --- |
 | `src/lib/constants.ts` | Perfil, redes, `getYearsOfExperience()` (use em textos em vez de "+7 anos" fixo) |
-| `src/lib/experience.ts`, `education.ts` | Currículo |
+| `src/lib/experience.ts` | Experiência do currículo. Formação e certificações vêm do hub (`/api/v1/education`, escritas em `knowledge/portfolio-ui/src/content/education.md` no cortex) |
 | `src/lib/project-cases.ts` | Rotas (`getCasePaths`) e case completo por rota (`getProjectCaseByPath`), do hub |
 | `src/lib/projects.ts` | `getProjects()` (DTOs dos cards, na ordem do hub) e `getFeaturedProjects()` (`featured` do hub) |
 | `src/components/projects/case-icons.ts` | Nomes de ícones Lucide que um case pode pedir; nome desconhecido não quebra (o ícone some) |

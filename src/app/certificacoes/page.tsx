@@ -4,7 +4,9 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
-import { EDUCATIONS, CERTIFICATIONS } from "@/lib/education";
+import { getHubEducation } from "@/lib/hub/data";
+
+export const revalidate = 300; // o build roda sem o hub; o conteúdo entra na revalidação
 
 export const generateMetadata = () =>
   buildMetadata({
@@ -14,7 +16,8 @@ export const generateMetadata = () =>
     path: "/certificacoes",
   });
 
-export default function CertificacoesPage() {
+export default async function CertificacoesPage() {
+  const { educations, certificationsIntro, certifications } = await getHubEducation();
   const breadcrumbs = [
     { name: "Home", item: "/" },
     { name: "Certificações", item: "/certificacoes" },
@@ -39,7 +42,7 @@ export default function CertificacoesPage() {
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {EDUCATIONS.map((edu, index) => (
+          {educations.map((edu, index) => (
             <article
               key={index}
               className="p-8 project-card hover:border-text transition-colors"
@@ -75,13 +78,11 @@ export default function CertificacoesPage() {
           Certificações Profissionais
         </h2>
         <p className="text-text-secondary mb-8">
-          Uma certificação comprova, por meio de uma prova aplicada por quem a
-          concede, o conhecimento em um assunto. É diferente de um certificado de
-          curso, que atesta a participação ou a conclusão das aulas.
+          {certificationsIntro}
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {CERTIFICATIONS.map((cert, index) => (
+          {certifications.map((cert, index) => (
             <article
               key={index}
               className="p-8 project-card hover:border-text transition-colors"
