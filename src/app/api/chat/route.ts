@@ -8,11 +8,11 @@ function fail(status: number, code: string, message: string) {
   return Response.json({ success: false, error: { code, message } }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-function validate(raw: unknown): { message: string; history: { role: string; content: string }[]; postSlug?: string } | null {
+function validate(raw: unknown): { message: string; history: { role: string; content: string }[]; page?: string } | null {
   if (!raw || typeof raw !== "object") return null;
-  const { message, history = [], postSlug } = raw as { message?: unknown; history?: unknown; postSlug?: unknown };
+  const { message, history = [], page } = raw as { message?: unknown; history?: unknown; page?: unknown };
   if (typeof message !== "string" || !message.trim() || message.length > CHAT_LIMITS.message) return null;
-  if (postSlug !== undefined && (typeof postSlug !== "string" || postSlug.length > 200)) return null;
+  if (page !== undefined && (typeof page !== "string" || page.length > 200)) return null;
   if (!Array.isArray(history) || history.length > CHAT_LIMITS.historyItems) return null;
   const clean = [];
   for (const turn of history) {
@@ -26,7 +26,7 @@ function validate(raw: unknown): { message: string; history: { role: string; con
     }
     clean.push({ role: t.role, content: t.content });
   }
-  return { message: message.trim(), history: clean, postSlug };
+  return { message: message.trim(), history: clean, page };
 }
 
 export async function POST(req: Request) {

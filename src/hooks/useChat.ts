@@ -32,7 +32,7 @@ export function useChat(announce: (text: string) => void) {
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)));
   }, []);
 
-  async function ask(question: string, postSlug?: string) {
+  async function ask(question: string, page?: string) {
     const trimmed = question.trim();
     if (busy || !canSend(trimmed)) return;
 
@@ -51,7 +51,7 @@ export function useChat(announce: (text: string) => void) {
     let text = "";
     let sources: ChatSource[] = [];
     try {
-      for await (const ev of streamChat({ message: trimmed, history, postSlug }, ac.signal)) {
+      for await (const ev of streamChat({ message: trimmed, history, page }, ac.signal)) {
         if (ev.type === "meta") {
           patchById(assistantId, { traceId: ev.traceId });
         } else if (ev.type === "sources") {

@@ -26,7 +26,7 @@ export default function PrivacyPage() {
           endereço IP do visitante, só para limitar o uso.
         </li>
         <li>
-          <strong className="text-text">Chat com o Tinho.</strong> As perguntas, o histórico recente da conversa e o
+          <strong className="text-text">Chat com o Tinho.</strong> As perguntas, o histórico recente da conversa, a página aberta e o
           seu endereço IP (para limitar o uso) são enviados ao hub de conhecimento, que usa a OpenAI para gerar a
           resposta e registra pergunta e resposta para acompanhar qualidade e custo. A conversa fica guardada no seu
           navegador durante a sessão. Não informe dados pessoais no chat.

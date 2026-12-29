@@ -65,7 +65,7 @@ function toChatEvent(event: string, data: string): ChatEvent | null {
 
 /** POST /api/chat e entrega os eventos SSE; erros HTTP antes do stream viram ChatRequestError. */
 export async function* streamChat(
-  body: { message: string; history: ChatTurn[]; postSlug?: string },
+  body: { message: string; history: ChatTurn[]; page?: string },
   signal?: AbortSignal,
 ): AsyncGenerator<ChatEvent> {
   const res = await fetch("/api/chat", {

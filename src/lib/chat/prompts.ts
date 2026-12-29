@@ -44,6 +44,15 @@ const ROUTE_PROMPTS: { route: RegExp; prompts: string[] }[] = [
     ],
   },
   {
+    route: /^\/(certificacoes|unificando|mcp|privacidade|contato|links)/,
+    prompts: [
+      "Resuma esta página",
+      "Quais são os principais projetos do Renato?",
+      "Qual é a stack técnica principal dele?",
+      "Como entrar em contato com o Renato?",
+    ],
+  },
+  {
     route: /^\/(experiencia|curriculo)/,
     prompts: [
       "Resuma a trajetória profissional do Renato",
