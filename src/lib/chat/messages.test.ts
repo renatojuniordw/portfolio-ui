@@ -35,6 +35,12 @@ describe("fontes e sugestões do chat", () => {
     expect(href("catalogo/projetos.md")).toBe("/projetos");
     expect(href("docs/carreira.md")).toBe("/curriculo");
     expect(href("src/content/projects/radar-unificando.md")).toBe("/projetos");
+    expect(href("docs/paginas/inicio.md")).toBe("/");
+    const source = { n: 1, title: "Post", heading: "Post > O mito" };
+    expect(sourceHref({ ...source, path: "src/content/blog/x.md" })).toBe("/blog/x#o-mito");
+    expect(sourceHref({ ...source, path: "src/content/projects/pdf.md", route: "unificando/pdf" })).toBe(
+      "/projetos/unificando/pdf",
+    );
   });
 
   it("não sugere perguntas de um projeto na comparação", () => {

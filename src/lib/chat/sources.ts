@@ -1,4 +1,5 @@
 import type { ChatSource } from "@/lib/hub/types";
+import { slugify } from "@/lib/markdown-headings";
 
 export const TINHO_OPEN_EVENT = "tinho:open";
 
@@ -18,6 +19,7 @@ const STATIC_SOURCE_ROUTES: Record<string, string> = {
   "carreira.md": "/curriculo",
   "curriculo.md": "/curriculo",
   "certificacoes.md": "/certificacoes",
+  "inicio.md": "/",
   "links.md": "/links",
   "mcp.md": "/mcp",
   "privacidade.md": "/privacidade",
@@ -40,10 +42,16 @@ export function sourceLabel(s: ChatSource): string {
 export function sourceHref(source: ChatSource): string | null {
   const normalized = source.path.replace(/^\/+/, "");
   const blogMatch = normalized.match(/(?:^|\/)content\/blog\/([^/]+)\.md$/i);
-  if (blogMatch) return `/blog/${blogMatch[1]}`;
+  if (blogMatch) {
+    // mesmo slugify que gera os IDs do artigo; o H1 do heading é o próprio título
+    const section = source.heading?.split(">").pop()?.trim();
+    const anchor = section && section !== source.title ? `#${slugify(section)}` : "";
+    return `/blog/${blogMatch[1]}${anchor}`;
+  }
+  if (source.route) return `/projetos/${source.route}`;
   const projectMatch = normalized.match(/(?:^|\/)projetos\/([^/]+)\.md$/i);
   if (projectMatch) return `/projetos/${projectMatch[1]}`;
-  // o nome do arquivo do case não é a rota (radar-unificando -> unificando/radar): leva à lista
+  // sem `route` (hub antigo), o nome do arquivo não é a rota do case: leva à lista
   if (/(?:^|\/)content\/projects\/[^/]+\.md$/i.test(normalized)) return "/projetos";
   const file = normalized.split("/").pop()?.toLowerCase() ?? "";
   return STATIC_SOURCE_ROUTES[file] ?? null;

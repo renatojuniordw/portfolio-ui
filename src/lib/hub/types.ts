@@ -4,6 +4,8 @@ export interface ChatSource {
   path: string;
   title: string;
   heading: string | null;
+  /** Só em case de projeto: rota após `/projetos/`. */
+  route?: string;
 }
 
 export interface ChatTurn {
