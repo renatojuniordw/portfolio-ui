@@ -92,14 +92,6 @@ export interface HubCase extends HubCaseCard {
   videos: string[];
 }
 
-export interface HubDecision {
-  id: string;
-  title: string;
-  date: string;
-  status: string;
-  summary: string;
-}
-
 export interface HubCategory {
   slug: string;
   name: string;
@@ -118,11 +110,6 @@ export interface HubPost {
 
 export interface HubPostDetail extends HubPost {
   content: string;
-}
-
-export interface HubProjectSummary {
-  counts: { documents: number; chunks: number; decisions: number; embeddedChunks: number };
-  categories: { slug: string; count: number }[];
 }
 
 export interface HubSearchHit {

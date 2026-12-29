@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, Github } from "lucide-react";
@@ -30,10 +29,9 @@ const SCHEMAS = { organization: organizationJsonLd, service: serviceJsonLd } as 
 interface ProjectTemplateProps {
   project: HubCase;
   nextProject: Project | null;
-  hubInsights?: ReactNode;
 }
 
-export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTemplateProps) {
+export function ProjectTemplate({ project, nextProject }: ProjectTemplateProps) {
   const {
     slug: id,
     badge,
@@ -236,8 +234,6 @@ export function ProjectTemplate({ project, nextProject, hubInsights }: ProjectTe
               <CaseSidebar project={project} tocItems={tocItems} iconClass={iconClass} />
             </aside>
           </div>
-
-          {hubInsights}
 
           <CaseFooter nextProject={nextProject} />
         </article>

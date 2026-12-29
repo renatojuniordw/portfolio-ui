@@ -5,10 +5,8 @@ import type {
   HubCaseCard,
   HubCategory,
   HubCompare,
-  HubDecision,
   HubPost,
   HubPostDetail,
-  HubProjectSummary,
   HubSearchHit,
 } from "./types";
 
@@ -25,20 +23,6 @@ async function safe<T>(fallback: T, load: () => Promise<T>): Promise<T> {
 
 export const getHubCases = () =>
   safe<HubCaseCard[]>([], () => hubJson("/api/v1/cases?pageSize=100", { next: { revalidate: REVALIDATE } }));
-
-export const getHubDecisions = (slug: string) =>
-  safe<HubDecision[]>([], () =>
-    hubJson(`/api/v1/projects/${encodeURIComponent(slug)}/decisions?pageSize=50`, {
-      next: { revalidate: REVALIDATE },
-    }),
-  );
-
-export const getHubProjectSummary = (slug: string) =>
-  safe<HubProjectSummary | null>(null, () =>
-    hubJson(`/api/v1/summary?target=project&project=${encodeURIComponent(slug)}`, {
-      next: { revalidate: REVALIDATE },
-    }),
-  );
 
 export const getHubCategories = () =>
   safe<HubCategory[]>([], () => hubJson("/api/v1/categories", { next: { revalidate: REVALIDATE } }));

@@ -47,7 +47,7 @@ const full = hubCase("full", {
 });
 
 const render = (p = full, n: Project | null = next) =>
-  renderToStaticMarkup(createElement(ProjectTemplate, { project: p, nextProject: n, hubInsights: createElement("i", null, "insights") }));
+  renderToStaticMarkup(createElement(ProjectTemplate, { project: p, nextProject: n }));
 
 describe("ProjectTemplate (caracterização)", () => {
   it("case completo", () => expect(render()).toMatchSnapshot());

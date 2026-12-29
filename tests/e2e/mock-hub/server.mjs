@@ -62,11 +62,6 @@ createServer((req, res) => {
     if (!fx.postBySlug[id]) return notFound(res);
     return sub === "tldr" ? ok(res, { tldr: fx.tldr[id] ?? "" }) : ok(res, fx.postBySlug[id]);
   }
-  if (kind === "projects" && sub === "decisions") return ok(res, fx.decisions[id] ?? []);
-  if (kind === "summary") {
-    const s = fx.summary[url.searchParams.get("project") ?? ""];
-    return s ? ok(res, s) : notFound(res);
-  }
   if (kind === "search") return ok(res, { hits: search(url.searchParams) });
   return notFound(res); // documents/by-path e compare: a página mostra "sem README indexado"
 }).listen(port, "127.0.0.1", () => console.log(`mock-hub em http://127.0.0.1:${port}`));

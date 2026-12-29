@@ -19,12 +19,8 @@ const fixture = { health: await get("/health"), categories: await get("/api/v1/c
 fixture.cases = (await get("/api/v1/cases?pageSize=100")) ?? [];
 fixture.posts = (await get("/api/v1/posts?pageSize=100")) ?? [];
 fixture.caseBySlug = {};
-fixture.decisions = {};
-fixture.summary = {};
 for (const c of fixture.cases) {
   fixture.caseBySlug[c.slug] = await get(`/api/v1/cases/${enc(c.slug)}`);
-  fixture.decisions[c.slug] = (await get(`/api/v1/projects/${enc(c.slug)}/decisions?pageSize=50`)) ?? [];
-  fixture.summary[c.slug] = await get(`/api/v1/summary?target=project&project=${enc(c.slug)}`);
 }
 fixture.postBySlug = {};
 fixture.tldr = {};

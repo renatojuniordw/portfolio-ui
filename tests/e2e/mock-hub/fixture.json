@@ -2792,42 +2792,6 @@
    "videos": []
   }
  },
- "decisions": {
-  "radar-unificando": [],
-  "pdf-unificando": [],
-  "med-unificando": [],
-  "prompts": [],
-  "refina": [],
-  "unificando-automacao": [],
-  "unificando-vitrine": [],
-  "mariaclarasantos": [],
-  "mundo-do-chocolate": [],
-  "aventura-nicolas-eloa": [],
-  "previando": [],
-  "oferticando": [],
-  "seu-barraco-esperto": [],
-  "ariano-suassuna": [],
-  "sheik": [],
-  "sistema-18ia": []
- },
- "summary": {
-  "radar-unificando": null,
-  "pdf-unificando": null,
-  "med-unificando": null,
-  "prompts": null,
-  "refina": null,
-  "unificando-automacao": null,
-  "unificando-vitrine": null,
-  "mariaclarasantos": null,
-  "mundo-do-chocolate": null,
-  "aventura-nicolas-eloa": null,
-  "previando": null,
-  "oferticando": null,
-  "seu-barraco-esperto": null,
-  "ariano-suassuna": null,
-  "sheik": null,
-  "sistema-18ia": null
- },
  "postBySlug": {
   "dois-links-de-internet-em-casa": {
    "slug": "dois-links-de-internet-em-casa",

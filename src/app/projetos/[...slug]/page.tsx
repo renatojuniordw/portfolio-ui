@@ -4,7 +4,6 @@ import { buildMetadata } from "@/lib/seo";
 import { getCasePaths, getProjectCaseByPath } from "@/lib/project-cases";
 import { getProjects } from "@/lib/projects";
 import { ProjectTemplate } from "@/components/layout/ProjectTemplate";
-import { ProjectHubInsights } from "@/components/projects/ProjectHubInsights";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string[] }>;
@@ -44,7 +43,6 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     <ProjectTemplate
       project={project}
       nextProject={next && next.id !== project.slug ? next : null}
-      hubInsights={<ProjectHubInsights slug={project.slug} />}
     />
   );
 }

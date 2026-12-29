@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getHubDecisions, getHubTldr } from "../hub/data";
+import { getHubCategories, getHubTldr } from "../hub/data";
 
 describe("hub data", () => {
   beforeEach(() => vi.stubEnv("HUB_API_URL", "http://hub.test"));
@@ -10,7 +10,7 @@ describe("hub data", () => {
 
   it("hub fora do ar devolve fallback em vez de lançar", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
-    expect(await getHubDecisions("x")).toEqual([]);
+    expect(await getHubCategories()).toEqual([]);
   });
 });
 
