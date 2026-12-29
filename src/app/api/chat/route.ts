@@ -1,5 +1,6 @@
 import { CHAT_LIMITS } from "@/lib/hub/types";
 import { HubError, hubRequest } from "@/lib/hub/client";
+import { visitorHeaders } from "@/lib/hub/visitor";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,11 +35,7 @@ export async function POST(req: Request) {
   if (!body) return fail(400, "VALIDATION_ERROR", "Pergunta inválida.");
 
   // O rate limit do hub é por IP: repassa o do visitante (o hub precisa de TRUST_PROXY).
-  const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "text/event-stream" };
-  const ip =
-    req.headers.get("x-real-ip") ??
-    req.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
-  if (ip) headers["X-Forwarded-For"] = ip;
+  const headers = { "Content-Type": "application/json", Accept: "text/event-stream", ...visitorHeaders(req) };
 
   let upstream: Response;
   try {

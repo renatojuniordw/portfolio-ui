@@ -1,4 +1,5 @@
 import { HubError, hubJson } from "@/lib/hub/client";
+import { visitorHeaders } from "@/lib/hub/visitor";
 import type { HubSearchHit, SearchResult } from "@/lib/hub/types";
 import { getProjects, type Project } from "@/lib/projects";
 
@@ -55,11 +56,7 @@ export async function GET(req: Request) {
   else query.set("surface", "portfolio");
 
   // O rate limit do hub é por IP: repassa o do visitante.
-  const headers: Record<string, string> = {};
-  const ip =
-    req.headers.get("x-real-ip") ??
-    req.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
-  if (ip) headers["X-Forwarded-For"] = ip;
+  const headers = visitorHeaders(req);
 
   try {
     const { hits } = await hubJson<{ hits: HubSearchHit[] }>(`/api/v1/search?${query}`, {

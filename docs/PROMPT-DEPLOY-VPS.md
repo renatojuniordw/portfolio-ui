@@ -78,6 +78,8 @@ HUB_API_URL=https://api.unificando.com.br
 HUB_TIMEOUT_MS=15000
 ```
 
+O `HUB_API_URL` público vale só para o build. Em execução o compose usa `http://hub-api:11020` pela rede `cortex-unificando-prod_default`, então o cortex precisa estar no ar antes.
+
 Ajuste essas duas linhas se faltarem ou estiverem diferentes. Mantenha `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, se existir. Não apague outras variáveis sem me perguntar. Rode `chmod 600 .env`.
 
 ## Fase 4: build e subida

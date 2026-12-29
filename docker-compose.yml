@@ -23,12 +23,17 @@ services:
       - /app/.next/cache:uid=1001,gid=1001
     environment:
       - NODE_ENV=production
-      # URL do hub (cortex-unificando) acessível pelo container; vazio desativa o chat, a busca do terminal e o selo.
-      - HUB_API_URL=${HUB_API_URL:-}
+      # URL do hub (cortex-unificando) acessível pelo container; HUB_INTERNAL_URL vazia desativa o chat e a busca em execução.
+      # Interna de propósito: pela pública, o nginx do hub troca o IP do visitante pelo do site e todos dividem a mesma cota.
+      - HUB_API_URL=${HUB_INTERNAL_URL-http://hub-api:11020}
       - HUB_TIMEOUT_MS=${HUB_TIMEOUT_MS:-15000}
     networks:
       - portfolio-network
+      - cortex
 
 networks:
   portfolio-network:
     driver: bridge
+  cortex:
+    external: true  # criada pelo compose do cortex-unificando, que precisa estar no ar
+    name: cortex-unificando-prod_default
