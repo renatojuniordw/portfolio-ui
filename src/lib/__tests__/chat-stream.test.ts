@@ -1,3 +1,4 @@
+import { errorText } from "@/lib/chat/messages";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChatRequestError, createSseParser, streamChat, type ChatEvent } from "../chat/stream";
 
@@ -61,5 +62,11 @@ describe("streamChat", () => {
       code: "RATE_LIMITED",
     });
     expect(ChatRequestError).toBeDefined();
+  });
+
+  it("429 mostra o motivo do hub, menos o texto genérico em inglês", () => {
+    const text = (m: string) => errorText(new ChatRequestError(429, "RATE_LIMITED", m));
+    expect(text("Tente amanhã.")).toBe("Tente amanhã.");
+    expect(text("Too many requests")).toContain("Muitas perguntas seguidas");
   });
 });

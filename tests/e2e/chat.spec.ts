@@ -117,7 +117,7 @@ test.describe("ChatWidget (Tinho)", () => {
     await page.route("**/api/chat", (route) =>
       route.fulfill({
         status: 429,
-        json: { success: false, error: { code: "RATE_LIMITED", message: "x" } },
+        json: { success: false, error: { code: "RATE_LIMITED", message: "Você atingiu o limite diário de perguntas. Tente amanhã." } },
       }),
     );
     await page.goto("/");
@@ -126,7 +126,7 @@ test.describe("ChatWidget (Tinho)", () => {
     const composer = dialog.getByRole("textbox", { name: "Sua pergunta" });
     await composer.fill("oi");
     await composer.press("Enter");
-    await expect(dialog.getByRole("log")).toContainText("Muitas perguntas seguidas");
+    await expect(dialog.getByRole("log")).toContainText("limite diário de perguntas");
   });
 
   test("erro permite tentar novamente e limpar conversa", async ({ page }) => {

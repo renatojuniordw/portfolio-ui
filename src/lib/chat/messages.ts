@@ -35,7 +35,11 @@ export function toHistory(messages: Message[]): ChatTurn[] {
 
 export function errorText(e: unknown): string {
   if (e instanceof ChatRequestError) {
-    if (e.status === 429) return "Muitas perguntas seguidas. Tente novamente em instantes.";
+    // O hub diz qual teto barrou (minuto ou dia); "Too many requests" é o limite geral da API, em inglês.
+    if (e.status === 429)
+      return e.message && e.message !== "Too many requests"
+        ? e.message
+        : "Muitas perguntas seguidas. Tente novamente em instantes.";
     if (e.status === 503) return "O assistente está indisponível no momento.";
     if (e.status === 400) return "Pergunta inválida. Tente reformular em menos caracteres.";
   }
