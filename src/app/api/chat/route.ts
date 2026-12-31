@@ -30,7 +30,13 @@ function validate(raw: unknown): { message: string; history: { role: string; con
   return { message: message.trim(), history: clean, page };
 }
 
+const MAX_BODY_BYTES = 32_768;
+
 export async function POST(req: Request) {
+  const contentLength = Number(req.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return fail(413, "PAYLOAD_TOO_LARGE", "Pergunta muito grande.");
+  }
   const body = validate(await req.json().catch(() => null));
   if (!body) return fail(400, "VALIDATION_ERROR", "Pergunta inválida.");
 
@@ -54,9 +60,14 @@ export async function POST(req: Request) {
   if (!upstream.ok) {
     const contentType = upstream.headers.get("content-type") ?? "";
     if (contentType.includes("application/json") && upstream.status < 500) {
+      const retryAfter = upstream.headers.get("retry-after");
       return new Response(upstream.body, {
         status: upstream.status,
-        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+          ...(retryAfter ? { "Retry-After": retryAfter } : {}),
+        },
       });
     }
     return fail(
@@ -66,12 +77,13 @@ export async function POST(req: Request) {
     );
   }
 
+  const requestId = upstream.headers.get("x-request-id")?.trim();
   return new Response(upstream.body, {
     headers: {
       "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "no-store, no-transform",
       "X-Accel-Buffering": "no",
-      "X-Request-Id": upstream.headers.get("x-request-id") ?? "",
+      ...(requestId ? { "X-Request-Id": requestId } : {}),
     },
   });
 }

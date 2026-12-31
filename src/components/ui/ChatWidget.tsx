@@ -50,6 +50,25 @@ export function ChatWidget() {
     inputRef.current?.focus();
   }
 
+  const askRef = React.useRef(ask);
+  const rateRef = React.useRef(chat.rate);
+  React.useEffect(() => {
+    askRef.current = ask;
+    rateRef.current = chat.rate;
+  });
+
+  const handleRetry = React.useCallback((question: string) => {
+    void askRef.current(question);
+  }, []);
+
+  const handleRate = React.useCallback((id: string, rating: 1 | -1) => {
+    void rateRef.current(id, rating);
+  }, []);
+
+  const handleNavigate = React.useCallback(() => {
+    if (isMobile) close();
+  }, [isMobile, close]);
+
   useExternalChatOpen((question) => {
     setOpen(true);
     if (question) void ask(question);
@@ -135,7 +154,8 @@ export function ChatWidget() {
                 <div
                   ref={logRef}
                   role="log"
-                  aria-live="polite"
+                  aria-live={chat.busy ? "off" : "polite"}
+                  aria-busy={chat.busy}
                   aria-relevant="additions text"
                   aria-label="Histórico da conversa com o Tinho"
                   onScroll={handleLogScroll}
@@ -152,13 +172,11 @@ export function ChatWidget() {
                         streaming={chat.busy && index === chat.messages.length - 1 && m.role === "assistant"}
                         sourcesOpen={Boolean(sources.expandedSources[m.id])}
                         highlighted={sources.highlightedSource?.messageId === m.id ? sources.highlightedSource.n : null}
-                        onRetry={(question) => void ask(question)}
-                        onRate={(id, rating) => void chat.rate(id, rating)}
+                        onRetry={handleRetry}
+                        onRate={handleRate}
                         onCite={sources.handleCitationClick}
                         onToggleSources={sources.setSourcesOpen}
-                        onNavigate={() => {
-                          if (isMobile) close();
-                        }}
+                        onNavigate={handleNavigate}
                         announce={announce}
                       />
                     ))

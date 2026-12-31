@@ -86,7 +86,7 @@ export function ProjectTemplate({ project, nextProject }: ProjectTemplateProps) 
     <>
       <div
         aria-hidden="true"
-        className={`reading-progress-bar fixed top-0 left-0 right-0 z-40 h-[2px] origin-left ${ACCENT_BG[accent]}`}
+        className={`reading-progress-bar fixed top-0 left-0 right-0 z-[60] h-[2px] origin-left scale-x-0 motion-reduce:hidden ${ACCENT_BG[accent]}`}
       />
 
       <div className="mx-auto max-w-5xl px-6 pt-24 pb-24">

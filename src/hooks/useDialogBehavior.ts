@@ -43,6 +43,7 @@ export function useDialogBehavior({ open, modal, onClose, dialogRef, initialFocu
         return;
       }
       if (e.key === "Tab" && modal && dialogRef.current) {
+        if (document.querySelector("dialog[open]")) return;
         const focusables = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
           (el) => el.offsetParent !== null,
         );

@@ -1,3 +1,4 @@
+import * as React from "react";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import type { Message } from "@/lib/chat/messages";
 import { ChatMarkdown } from "../ChatMarkdown";
@@ -21,7 +22,7 @@ interface Props extends MessageHandlers {
   highlighted: number | null;
 }
 
-export function ChatMessage({
+export const ChatMessage = React.memo(function ChatMessage({
   message: m,
   busy,
   streaming,
@@ -35,6 +36,7 @@ export function ChatMessage({
   announce,
 }: Props) {
   const isThinking = streaming && !m.text;
+  const handleCiteClick = React.useCallback((n: number) => onCite(m.id, n), [onCite, m.id]);
 
   return (
     <article
@@ -82,7 +84,7 @@ export function ChatMessage({
           <ChatMarkdown
             text={m.text}
             sources={m.sources}
-            onCiteClick={m.sources?.length ? (n) => onCite(m.id, n) : undefined}
+            onCiteClick={m.sources?.length ? handleCiteClick : undefined}
           />
         )}
       </div>
@@ -105,4 +107,4 @@ export function ChatMessage({
       )}
     </article>
   );
-}
+});

@@ -28,8 +28,8 @@ describe("home: projetos selecionados", () => {
     expect(html).toContain("2 cases em destaque, entre 3.");
   });
 
-  it("hub fora do ar: mantém a seção e a âncora, com aviso e link, em vez de sumir", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+  it("sem HUB_API_URL configurado: mantém a seção e a âncora, com aviso e link, em vez de sumir", async () => {
+    vi.stubEnv("HUB_API_URL", "");
     const html = await render();
     expect(html).toContain('id="projetos-selecionados"'); // a ordem herói → projetos → sobre depende dela
     expect(html).toContain("Projetos selecionados");

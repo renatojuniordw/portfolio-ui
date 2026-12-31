@@ -43,13 +43,18 @@ describe("blog com o cortex como fonte única", () => {
     expect((await getPostSummaries())[0].readingTime).toBe("2 min");
   });
 
-  it("hub fora do ar, sem posts ou sem URL: lista vazia e o site não quebra", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
-    expect(await getPostSummaries()).toEqual([]);
-    respond([]);
-    expect(await getPostSummaries()).toEqual([]);
-    vi.stubEnv("HUB_API_URL", "");
-    expect(await getPostSummaries()).toEqual([]);
+  it("sem posts ou sem URL devolve lista vazia; com HUB_API_URL configurado, falha do hub lança para preservar o cache ISR", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+      await expect(getPostSummaries()).rejects.toThrow("Hub indisponível");
+      respond([]);
+      expect(await getPostSummaries()).toEqual([]);
+      vi.stubEnv("HUB_API_URL", "");
+      expect(await getPostSummaries()).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("abre o post do hub com corpo e metadados", async () => {

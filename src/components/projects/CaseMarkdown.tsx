@@ -49,7 +49,7 @@ export function CaseMarkdown({ children, inline = false }: { children: string; i
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         pre: ({ node, ...props }) => (
           <pre
-            className="overflow-x-auto rounded-2xl border border-border bg-surface-1 p-4 font-mono text-sm leading-relaxed text-text"
+            className="overflow-x-auto rounded-2xl border border-border bg-surface-1 p-4 font-mono text-sm leading-relaxed text-text [&_code]:rounded-none [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit"
             {...props}
           />
         ),

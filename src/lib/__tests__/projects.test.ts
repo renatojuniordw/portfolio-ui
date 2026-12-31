@@ -48,10 +48,17 @@ describe("catálogo de projetos (fonte única: hub)", () => {
     expect(pickFeatured(await getProjects()).map((p) => p.id)).toEqual(["a", "c"]);
   });
 
-  it("hub fora do ar: catálogo vazio, sem lançar", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
-    expect(await getProjects()).toEqual([]);
-    expect(pickFeatured(await getProjects())).toEqual([]);
+  it("sem HUB_API_URL devolve catálogo vazio; com HUB_API_URL configurado, falha lança para preservar o ISR", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+      await expect(getProjects()).rejects.toThrow("Hub indisponível");
+      vi.stubEnv("HUB_API_URL", "");
+      expect(await getProjects()).toEqual([]);
+      expect(pickFeatured(await getProjects())).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("DTOs dos cards são serializáveis (sem ReactNode)", async () => {

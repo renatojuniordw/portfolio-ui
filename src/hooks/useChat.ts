@@ -19,6 +19,7 @@ export function useChat(announce: (text: string) => void) {
   const [messages, setMessages] = React.useState<Message[]>(loadStoredMessages);
   const [busy, setBusy] = React.useState(false);
   const abortRef = React.useRef<AbortController | null>(null);
+  const ratingInFlightRef = React.useRef<Set<string>>(new Set());
 
   // Cancela stream em andamento ao desmontar.
   React.useEffect(() => () => abortRef.current?.abort(), []);
@@ -34,7 +35,7 @@ export function useChat(announce: (text: string) => void) {
 
   async function ask(question: string, page?: string) {
     const trimmed = question.trim();
-    if (busy || !canSend(trimmed)) return;
+    if (abortRef.current || !canSend(trimmed)) return;
 
     const history = toHistory(messages);
 
@@ -74,11 +75,13 @@ export function useChat(announce: (text: string) => void) {
         });
         announce("Resposta interrompida.");
       } else {
+        const msg = errorText(e);
         patchById(assistantId, {
-          text: errorText(e),
+          text: msg,
           error: true,
           retryQuestion: trimmed,
         });
+        announce(msg);
       }
     } finally {
       setBusy(false);
@@ -90,14 +93,19 @@ export function useChat(announce: (text: string) => void) {
 
   async function rate(id: string, rating: 1 | -1) {
     const target = messages.find((m) => m.id === id);
-    if (!target?.traceId || target.rating) return;
+    if (!target?.traceId || target.rating || ratingInFlightRef.current.has(id)) return;
+    ratingInFlightRef.current.add(id);
     patchById(id, { rating });
-    const ok = await sendChatFeedback(target.traceId, rating);
-    if (ok) {
-      announce("Obrigado pelo feedback.");
-    } else {
-      patchById(id, { rating: undefined });
-      announce("Não foi possível enviar o feedback.");
+    try {
+      const ok = await sendChatFeedback(target.traceId, rating);
+      if (ok) {
+        announce("Obrigado pelo feedback.");
+      } else {
+        patchById(id, { rating: undefined });
+        announce("Não foi possível enviar o feedback.");
+      }
+    } finally {
+      ratingInFlightRef.current.delete(id);
     }
   }
 

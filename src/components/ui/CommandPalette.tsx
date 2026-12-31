@@ -25,8 +25,8 @@ export function CommandPalette() {
   React.useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey)) return;
-      // Não abre o terminal por cima de outro modal (ex.: menu mobile).
-      if (document.querySelector("dialog[open]:not(#terminal-dialog)")) return;
+      // Não abre o terminal por cima de outro modal (ex.: menu mobile ou chat mobile).
+      if (document.querySelector('dialog[open]:not(#terminal-dialog), [role="dialog"][aria-modal="true"]')) return;
       e.preventDefault();
       setOpen((prev) => !prev);
     }

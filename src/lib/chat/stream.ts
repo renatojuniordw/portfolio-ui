@@ -80,7 +80,7 @@ export async function* streamChat(
     throw new ChatRequestError(res.status, json?.error?.code ?? "CHAT_ERROR", json?.error?.message ?? "Erro no chat.");
   }
 
-  yield { type: "meta", traceId: res.headers.get("x-request-id") };
+  yield { type: "meta", traceId: res.headers.get("x-request-id")?.trim() || null };
 
   const queue: ChatEvent[] = [];
   const push = createSseParser((event, data) => {

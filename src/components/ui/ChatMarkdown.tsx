@@ -52,7 +52,7 @@ function CodeBlock({ children }: { children?: React.ReactNode }) {
       </button>
       <pre
         ref={preRef}
-        className="overflow-x-auto rounded-lg border border-border bg-surface-2 px-3 pt-9 pb-3 font-mono text-xs leading-relaxed text-text"
+        className="overflow-x-auto rounded-lg border border-border bg-surface-2 px-3 pt-9 pb-3 font-mono text-xs leading-relaxed text-text [&_code]:rounded-none [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-xs"
       >
         {children}
       </pre>

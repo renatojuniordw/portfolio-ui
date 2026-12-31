@@ -15,21 +15,36 @@ import type {
 
 const REVALIDATE = 300;
 
+function isHubRequired(): boolean {
+  return process.env.REQUIRE_HUB === "1" || process.env.REQUIRE_HUB === "true";
+}
+
 async function safe<T>(fallback: T, load: () => Promise<T>): Promise<T> {
   if (!isHubConfigured()) return fallback;
   try {
     return await load();
-  } catch {
+  } catch (err) {
+    console.error("[hub] fallback used:", err instanceof Error ? err.message : err);
     return fallback;
   }
 }
 
 /**
- * Conteúdo sem o qual a página sai vazia. Com `REQUIRE_HUB` (só no build do deploy) a falha
- * derruba o build, em vez de gravar a página vazia na imagem.
+ * Conteúdo sem o qual a página sai vazia.
+ * - Com `REQUIRE_HUB=1|true` (build de deploy), falha mesmo sem `HUB_API_URL`.
+ * - Sem `HUB_API_URL`, devolve o fallback (dev/CI sem hub).
+ * - Com `HUB_API_URL` configurado em runtime, relança o erro para o Next manter a última
+ *   página válida no ISR em vez de gravar página vazia em cache por 5 min.
  */
 async function essential<T>(fallback: T, load: () => Promise<T>): Promise<T> {
-  return process.env.REQUIRE_HUB ? load() : safe(fallback, load);
+  if (isHubRequired()) return load();
+  if (!isHubConfigured()) return fallback;
+  try {
+    return await load();
+  } catch (err) {
+    console.error("[hub] essential load failed:", err instanceof Error ? err.message : err);
+    throw err;
+  }
 }
 
 export const getHubCases = () =>
@@ -100,5 +115,6 @@ export const getHubReadmeCompare = (a: string, b: string) =>
         )
       ).id;
     const [idA, idB] = await Promise.all([id(a), id(b)]);
-    return hubJson(`/api/v1/compare?idA=${idA}&idB=${idB}`, { next: { revalidate: REVALIDATE } });
+    const params = new URLSearchParams({ idA, idB });
+    return hubJson(`/api/v1/compare?${params}`, { next: { revalidate: REVALIDATE } });
   });

@@ -4,7 +4,12 @@ import type { HubCase, HubCaseCard } from "@/lib/hub/types";
 
 /** Rotas sob /projetos de todos os cases do hub (ex.: ["unificando", "radar"]). */
 export async function getCasePaths(): Promise<string[][]> {
-  return (await getHubCases()).map((c) => c.path.split("/"));
+  try {
+    return (await getHubCases()).map((c) => c.path.split("/"));
+  } catch (err) {
+    if (process.env.REQUIRE_HUB === "1" || process.env.REQUIRE_HUB === "true") throw err;
+    return [];
+  }
 }
 
 /**
