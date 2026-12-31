@@ -89,6 +89,10 @@ Sugestão para uma rota nova é uma linha em `ROUTE_PROMPTS` (`src/lib/chat/prom
 - **Relacionados** (`getRelatedPosts`): pontua por tags em comum normalizadas, desempata por data e slug, até dois. Sem nenhuma tag em comum, mostra os mais recentes como "Outros artigos".
 - **Compartilhar**: `wa.me/?text=` sem destinatário e LinkedIn (`src/lib/share.ts`). O contato pessoal continua em `SOCIALS.personal.whatsapp`.
 
+## Segurança
+
+Resumo em [SEGURANCA.md](SEGURANCA.md). Regra prática: todo `href` ou `src` que vem do hub passa por `src/lib/safe-url.ts` (`safeHref`, `safeInstagramUrl`); markdown nunca renderiza HTML bruto (sem `rehype-raw`).
+
 ## Tema
 
 - next-themes aplica `.dark` no `<html>`; o padrão é claro, preferências salvas continuam valendo.

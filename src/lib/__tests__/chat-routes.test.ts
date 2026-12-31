@@ -63,6 +63,23 @@ describe("POST /api/chat", () => {
     expect(limited.status).toBe(429);
     expect(limited.headers.get("retry-after")).toBe("60");
   });
+
+  it("repassa só code/message do erro do hub, sem campos internos", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        Response.json(
+          { success: false, error: { code: "BAD", message: "Ruim", stack: "at hub.js:1" }, debug: { db: "postgres://x" } },
+          { status: 400 },
+        ),
+      ),
+    );
+    const res = await postChat(
+      new Request("http://local/api/chat", { method: "POST", body: JSON.stringify({ message: "Olá" }) }),
+    );
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ success: false, error: { code: "BAD", message: "Ruim" } });
+  });
 });
 
 describe("POST /api/chat/feedback", () => {

@@ -80,6 +80,9 @@ O CI (`.github/workflows/ci.yml`) roda em pull requests e na `main`: lint, Vites
 | Google Analytics (`G-2WSFGQCP27`) | Script carregado após a hidratação da página (`afterInteractive`) | Nada no site depende dele |
 | Embeds do Instagram | Galeria do case Seu Barraco Esperto | O restante do case continua legível |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Opcional: meta de verificação do Search Console | Sem a variável, a meta não é emitida |
+| `GITHUB_TOKEN` (só servidor, opcional) | Sobe o limite da API do GitHub nos números da home | Sem o token, vale o limite anônimo |
+| `TRUSTED_IP_HEADER` (só servidor) | Header de IP do visitante que só o seu proxy escreve; usado no rate limit do hub | Sem ele, `cf-connecting-ip`, `x-real-ip` e `x-forwarded-for` são aceitos como vêm (veja [docs/SEGURANCA.md](docs/SEGURANCA.md)) |
+| `REQUIRE_HUB` (`1`/`true`) | Faz o build/SSR falhar se o hub estiver fora, em vez de usar fallback | Sem a variável, o site sobe com listas vazias |
 
 `HUB_API_URL` (só no servidor) é necessária para o site mostrar projetos e artigos, inclusive durante o build. `HUB_TIMEOUT_MS` é opcional (padrão 15000). Não há segredos versionados no repositório.
 
@@ -95,5 +98,6 @@ O CI (`.github/workflows/ci.yml`) roda em pull requests e na `main`: lint, Vites
 
 - [docs/PROMPT-DEPLOY-VPS.md](docs/PROMPT-DEPLOY-VPS.md): roteiro de atualização em produção (o cortex sobe antes).
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): rotas, fronteiras server/client, dados, tema, movimento, acessibilidade, offline e checklist de publicação.
+- [docs/SEGURANCA.md](docs/SEGURANCA.md): modelo de ameaça do frontend, CSP em modo report-only, validação de URLs e pendências da auditoria.
 - [docs/design-system.md](docs/design-system.md): tokens, contraste, componentes e padrões de interação.
 - [docs/RELATORIO-DE-IMPLEMENTACAO.md](docs/RELATORIO-DE-IMPLEMENTACAO.md): o que foi feito em cada item do plano de melhorias, com testes e pendências.
