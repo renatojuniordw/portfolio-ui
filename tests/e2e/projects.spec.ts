@@ -48,7 +48,7 @@ test.describe("filtros de projetos", () => {
     await expect(page.getByRole("heading", { name: "Unificando", level: 2 })).toBeVisible();
     await page.goto("/projetos?area=frontend&utm=x");
     await expect(page.getByRole("button", { name: "Front-end" })).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: "IA" }).click();
+    await page.getByRole("group", { name: "Filtrar projetos por área" }).getByRole("button", { name: "IA" }).click();
     await expect(page).toHaveURL(/utm=x/);
   });
 
