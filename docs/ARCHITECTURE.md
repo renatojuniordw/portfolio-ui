@@ -11,13 +11,14 @@ Portfólio de Renato Bezerra em Next.js 16 (App Router), React 19, TypeScript, T
 | `/projetos/[...slug]` | `src/app/projetos/[...slug]/page.tsx` | SSG + ISR 5 min (`dynamicParams = true`: case novo é gerado sob demanda) | Estudo de caso (ex.: `/projetos/unificando/radar`) |
 | `/projetos/unificando` | `next.config.ts` | Redirect 308 | → `/projetos/unificando/automacao` |
 | `/unificando` | `src/app/unificando/page.tsx` | Estática | Laboratório de produtos |
-| `/blog` | `src/app/blog/page.tsx` | Estática | Listagem com busca local (`?q=`), filtro por categoria (`?categoria=`) e séries |
+| `/blog` | `src/app/blog/page.tsx` | Estática | Listagem com busca local (`?q=`), filtro por tópico (`?categoria=ia\|desenvolvimento\|homelab`, com contagem de artigos por tópico; `src/lib/blog-topics.ts`) e séries |
 | `/blog/[slug]` | `src/app/blog/[slug]/page.tsx` | SSG + ISR 5 min (`dynamicParams = true`) | Artigo com sumário, cópia de código, compartilhamento e relacionados |
 | `/curriculo`, `/certificacoes` | `src/app/*/page.tsx` | ISR 5 min | Experiência (`/api/v1/profile`), formação e certificações (`/api/v1/education`) do hub |
 | `/contato` | `src/app/contato/page.tsx` | Estática | |
 | `/links` | `src/app/links/page.tsx` | Estática, `noindex` | "Link na bio", sem cabeçalho/rodapé globais |
 | `/treino` | `src/app/treino/page.tsx` | Estática, `noindex` | Ficha de treino pessoal (PWA próprio, sem chrome/analytics/chat) |
 | `/mcp`, `/privacidade` | `src/app/*/page.tsx` | Estáticas | Servidor MCP do Cortex; política de privacidade |
+| `/Profile.pdf` | `src/app/Profile.pdf/route.ts` | Dinâmica | Currículo em PDF gerado pelo hub (`/api/v1/profile/cv.pdf`); 503 em texto se o hub estiver fora |
 | `/llms.txt` | `src/app/llms.txt/route.ts` | ISR 5 min | Resumo do site para agentes |
 | `/api/chat`, `/api/chat/feedback` | `src/app/api/chat/**/route.ts` | Dinâmicas | Proxy do chat (SSE) e da avaliação para o hub |
 | `/api/health` | `src/app/api/health/route.ts` | Dinâmica | Healthcheck leve do container Docker |
@@ -28,7 +29,7 @@ Portfólio de Renato Bezerra em Next.js 16 (App Router), React 19, TypeScript, T
 
 Rotas desconhecidas de projetos e artigos retornam 404.
 
-**Build e servidor.** `output: "standalone"` empacota um servidor Node (`.next/standalone/server.js`); não é exportação estática. Ele serve as páginas pré-renderizadas, revalida por ISR o que vem do hub (5 min) e do GitHub (1 h, `src/lib/github.ts`) e atende as rotas `/api/*`. O Docker copia `public/` e `.next/static` para junto do servidor; `npm run start:standalone` faz o mesmo localmente.
+**Build e servidor.** `output: "standalone"` empacota um servidor Node (`.next/standalone/server.js`); não é exportação estática. Ele serve as páginas pré-renderizadas, revalida por ISR o que vem do hub (5 min) e do GitHub (1 h, `src/lib/github.ts`); `expireTime: 3600` em `next.config.ts` limita o stale-while-revalidate das páginas ISR a 1 h (o padrão do Next é 1 ano) e atende as rotas `/api/*`. O Docker copia `public/` e `.next/static` para junto do servidor; `npm run start:standalone` faz o mesmo localmente.
 
 ## Fronteiras server/client
 
@@ -72,7 +73,7 @@ O navegador só fala com `/api/chat`; o Route Handler valida o corpo, repassa o 
 | Visual | `src/components/ui/chat/` |
 | Regras puras, sessionStorage, sugestões por rota, SSE | `src/lib/chat/` |
 
-Sugestão para uma rota nova é uma linha em `ROUTE_PROMPTS` (`src/lib/chat/prompts.ts`). Testes: `src/lib/chat/messages.test.ts` e `tests/e2e/chat.spec.ts`.
+As citações `[n]` da resposta são renumeradas pela ordem de aparição e só as fontes citadas são listadas (`renumberCitations`, `src/lib/chat/sources.ts`). Sugestão para uma rota nova é uma linha em `ROUTE_PROMPTS` (`src/lib/chat/prompts.ts`). Testes: `src/lib/chat/messages.test.ts` e `tests/e2e/chat.spec.ts`.
 
 ## Adicionar conteúdo
 
@@ -117,7 +118,7 @@ Resumo em [SEGURANCA.md](SEGURANCA.md). Regra prática: todo `href` ou `src` que
 
 ## Offline (service worker)
 
-Contrato: sem rede, qualquer navegação recebe `/offline.html` (página própria, sem fontes ou scripts externos, com "Tentar novamente"). Foto e `Profile.pdf` já acessados ficam em cache. **Não** há navegação offline pelas páginas já visitadas, de propósito, para não misturar HTML/RSC de releases diferentes.
+Contrato: sem rede, qualquer navegação recebe `/offline.html` (página própria, sem fontes ou scripts externos, com "Tentar novamente"). Foto e `/Profile.pdf` (rota que proxia o hub, não é mais arquivo em `public/`) já acessados ficam em cache. **Não** há navegação offline pelas páginas já visitadas, de propósito, para não misturar HTML/RSC de releases diferentes.
 
 Política (`public/sw.js`):
 

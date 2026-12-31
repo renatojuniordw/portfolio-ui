@@ -1,6 +1,6 @@
 # Portfólio — Renato Bezerra
 
-Portfólio pessoal de Renato Bezerra, Engenheiro de Software: home, catálogo de projetos com estudos de caso, blog técnico em Markdown, currículo, certificações, contato, a página "link na bio" (`/links`) e o chat de IA "Tinho". Projetos, artigos, busca e chat vêm do hub de conhecimento (`cortex-unificando`).
+Portfólio pessoal de Renato Bezerra, Engenheiro de Software: home, catálogo de projetos com estudos de caso, blog técnico em Markdown, currículo, certificações, contato, a página "link na bio" (`/links`) e o chat de IA "Tinho". Projetos, artigos, currículo em PDF (`/Profile.pdf`), busca e chat vêm do hub de conhecimento (`cortex-unificando`).
 
 Publicado em <https://renatobezerra.com.br>.
 
@@ -74,7 +74,7 @@ O CI (`.github/workflows/ci.yml`) roda em pull requests e na `main`: lint, Vites
 
 | Item | Uso | Se falhar |
 | --- | --- | --- |
-| Hub `cortex-unificando` (`HUB_API_URL`) | Projetos, artigos, perfil e experiência, formação e certificações, ferramentas, TL;DR, busca do terminal, chat e selo de status | Listas de projetos, artigos, formação e certificações ficam vazias; chat e busca avisam indisponibilidade; o selo some |
+| Hub `cortex-unificando` (`HUB_API_URL`) | Projetos, artigos, perfil e experiência, formação e certificações, ferramentas, TL;DR, currículo em PDF, busca do terminal, chat e selo de status | Listas de projetos, artigos, formação e certificações ficam vazias; chat e busca avisam indisponibilidade; o selo some |
 | Google Fonts (Inter, Space Grotesk) via `next/font` | Baixadas no **build** | O build falha; tente de novo com rede |
 | API pública do GitHub | Números da seção "Código Aberto" na home (revalida a cada hora, timeout de 8 s) | A seção mostra "temporariamente indisponíveis" e mantém o link para o perfil |
 | Google Analytics (`G-2WSFGQCP27`) | Script carregado após a hidratação da página (`afterInteractive`) | Nada no site depende dele |
