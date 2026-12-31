@@ -19,9 +19,15 @@ describe("buildMetadata", () => {
     expect(metadata.title).toContain("Engenheiro de Software");
   });
 
-  it("define canonical e og:url a partir do path", () => {
+  it("define canonical e og:url a partir do path e omite canonical quando path não é informado", () => {
     const metadata = buildMetadata({ title: "X", path: "/blog" });
     expect(metadata.alternates?.canonical).toContain("/blog");
     expect(metadata.openGraph?.url).toContain("/blog");
+
+    const rootMeta = buildMetadata({ description: "Global" });
+    expect(rootMeta.alternates?.canonical).toBeUndefined();
+
+    const homeMeta = buildMetadata({ path: "/" });
+    expect(homeMeta.alternates?.canonical).toBe("https://renatobezerra.com.br");
   });
 });

@@ -93,10 +93,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
-  const posts = await getPostSummaries();
+  const [posts, rawTldr] = await Promise.all([getPostSummaries(), getHubTldr(slug)]);
   const related = await getRelatedPostsSmart(slug, 2, posts);
   const headings = extractHeadings(post.content);
-  const tldr = (await getHubTldr(slug))?.split("\n").map((l) => l.replace(/^[-*•]\s+|\*\*|`/g, "").trim()).filter(Boolean) ?? [];
+  const tldr = rawTldr?.split("\n").map((l) => l.replace(/^[-*•]\s+|\*\*|`/g, "").trim()).filter(Boolean) ?? [];
 
   const breadcrumbs = [
     { name: "Home", item: "/" },

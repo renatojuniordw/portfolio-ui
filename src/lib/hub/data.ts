@@ -1,5 +1,6 @@
 // Leituras do cortex para Server Components. Toda função devolve um fallback
 // (null/[]) se o hub estiver fora do ar: o site nunca quebra por causa dele.
+import { cache } from "react";
 import { HubError, hubJson, isHubConfigured } from "./client";
 import type {
   HubCaseCard,
@@ -47,30 +48,36 @@ async function essential<T>(fallback: T, load: () => Promise<T>): Promise<T> {
   }
 }
 
-export const getHubCases = () =>
-  essential<HubCaseCard[]>([], () => hubJson("/api/v1/cases?pageSize=100", { next: { revalidate: REVALIDATE } }));
+export const getHubCases = cache(() =>
+  essential<HubCaseCard[]>([], () => hubJson("/api/v1/cases?pageSize=100", { next: { revalidate: REVALIDATE } })),
+);
 
 /** Formação e certificações (`src/content/education.md` no cortex). */
-export const getHubEducation = () =>
+export const getHubEducation = cache(() =>
   essential<HubEducation>({ educations: [], certificationsIntro: null, certifications: [] }, () =>
     hubJson("/api/v1/education", { next: { revalidate: REVALIDATE } }),
-  );
+  ),
+);
 
 /** Resumo, cargo atual e experiência (`src/content/profile.md` no cortex). */
-export const getHubProfile = () =>
-  essential<HubProfile | null>(null, () => hubJson("/api/v1/profile", { next: { revalidate: REVALIDATE } }));
+export const getHubProfile = cache(() =>
+  essential<HubProfile | null>(null, () => hubJson("/api/v1/profile", { next: { revalidate: REVALIDATE } })),
+);
 
-export const getHubMcpTools = () =>
-  essential<HubMcpTool[]>([], () => hubJson("/api/v1/mcp/tools", { next: { revalidate: REVALIDATE } }));
+export const getHubMcpTools = cache(() =>
+  essential<HubMcpTool[]>([], () => hubJson("/api/v1/mcp/tools", { next: { revalidate: REVALIDATE } })),
+);
 
-export const getHubCategories = () =>
-  safe<HubCategory[]>([], () => hubJson("/api/v1/categories", { next: { revalidate: REVALIDATE } }));
+export const getHubCategories = cache(() =>
+  safe<HubCategory[]>([], () => hubJson("/api/v1/categories", { next: { revalidate: REVALIDATE } })),
+);
 
-export const getHubPosts = () =>
-  essential<HubPost[]>([], () => hubJson("/api/v1/posts?pageSize=100", { next: { revalidate: REVALIDATE } }));
+export const getHubPosts = cache(() =>
+  essential<HubPost[]>([], () => hubJson("/api/v1/posts?pageSize=100", { next: { revalidate: REVALIDATE } })),
+);
 
 /** `null` só quando o post não existe: falha do hub lança, senão o 404 ficaria em cache no ISR. */
-export async function getHubPost(slug: string): Promise<HubPostDetail | null> {
+export const getHubPost = cache(async (slug: string): Promise<HubPostDetail | null> => {
   if (!isHubConfigured()) return null;
   try {
     return await hubJson<HubPostDetail>(`/api/v1/posts/${encodeURIComponent(slug)}`, {
@@ -80,16 +87,17 @@ export async function getHubPost(slug: string): Promise<HubPostDetail | null> {
     if (e instanceof HubError && e.status === 404) return null;
     throw e;
   }
-}
+});
 
 /** 3 tópicos do post, gerados pelo hub (1ª chamada gera; as seguintes vêm do cache dele). */
-export const getHubTldr = (slug: string) =>
+export const getHubTldr = cache((slug: string) =>
   safe<string | null>(null, async () => {
     const { tldr } = await hubJson<{ tldr: string }>(`/api/v1/posts/${encodeURIComponent(slug)}/tldr`, {
       next: { revalidate: REVALIDATE },
     });
     return tldr;
-  });
+  }),
+);
 
 // --- Públicas, derivadas da busca/compare do hub. ---
 

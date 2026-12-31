@@ -6,10 +6,12 @@ import { toString } from "mdast-util-to-string";
 import type { Heading, Root } from "mdast";
 import type { PostHeading } from "@/types/blog";
 
+const markdownProcessor = unified().use(remarkParse).use(remarkGfm);
+
 export function slugify(text: string): string {
   const slug = text
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, "")
     .trim()
@@ -48,15 +50,15 @@ export function remarkHeadingIds() {
 
 /** Headings h2/h3 do artigo, com os mesmos IDs usados na renderização. */
 export function extractHeadings(markdown: string): PostHeading[] {
-  const processor = unified().use(remarkParse).use(remarkGfm);
-  const tree = processor.parse(markdown);
+  const tree = markdownProcessor.parse(markdown);
   remarkHeadingIds()(tree);
   const headings: PostHeading[] = [];
   visit(tree, "heading", (node: Heading) => {
     if (node.depth < 2 || node.depth > 3) return;
+    const text = toString(node);
     headings.push({
-      id: String(node.data?.hProperties?.id),
-      text: toString(node),
+      id: String(node.data?.hProperties?.id ?? slugify(text)),
+      text,
       depth: node.depth,
     });
   });

@@ -19,7 +19,7 @@ interface SeoProps {
 export function buildMetadata({
   title,
   description,
-  path = "",
+  path,
   ogImage = DEFAULT_OG_IMAGE,
   noIndex = false,
   keywords,
@@ -35,7 +35,8 @@ export function buildMetadata({
 
   const fullDescription = description || `${PROFILE.name}. ${PROFILE.title}. ${PROFILE.location}.`;
 
-  const url = `${SITE_URL}${path}`;
+  const normalizedPath = path === "/" ? "" : path;
+  const url = normalizedPath !== undefined ? `${SITE_URL}${normalizedPath}` : SITE_URL;
 
   return {
     title: fullTitle,
@@ -43,7 +44,7 @@ export function buildMetadata({
     keywords: keywords?.join(", "),
     authors: [{ name: PROFILE.name, url: SITE_URL }],
     alternates: {
-      canonical: url,
+      ...(normalizedPath !== undefined ? { canonical: url } : {}),
       types: { "application/rss+xml": "/feed.xml" },
     },
     metadataBase: new URL(SITE_URL),

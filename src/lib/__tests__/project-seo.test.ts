@@ -30,6 +30,7 @@ describe("SEO do case", () => {
       name: "Diego Sheik: Mídia Kit",
       description: "Descrição",
       url: projectPageUrl("sheik"),
+      mainEntityOfPage: projectPageUrl("sheik"),
     });
     expect(projectPageUrl("unificando/radar")).toBe("https://renatobezerra.com.br/projetos/unificando/radar");
   });

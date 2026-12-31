@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { buildMetadata } from "@/lib/seo";
 import { personJsonLd, websiteJsonLd } from "@/lib/structured-data";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -19,6 +20,7 @@ export const generateMetadata = () =>
   buildMetadata({
     title: `${PROFILE.name} | Engenheiro de Software · IA Aplicada & Automação`,
     description: `Portfólio de ${PROFILE.name}, Engenheiro de Software com +${getYearsOfExperience()} anos de experiência. Atuação atual em IA aplicada à engenharia de software e automação — agentes, RAG, n8n — sobre uma base sólida de front-end (React, Angular, Next.js) e arquitetura (FIAP). Experiência no setor petrolífero, startups e produtos próprios.`,
+    path: "/",
     keywords: [
       "Renato Bezerra", "Engenheiro de Software", "IA aplicada", "IA Generativa",
       "Automação com IA", "RAG", "Agentes de IA", "Arquitetura de Software",
@@ -28,9 +30,12 @@ export const generateMetadata = () =>
   });
 
 export default async function Home() {
-  const recentPosts = (await getPostSummaries()).slice(0, 2);
-
-  const [{ educations }, profile] = await Promise.all([getHubEducation(), getHubProfile()]);
+  const [posts, { educations }, profile] = await Promise.all([
+    getPostSummaries(),
+    getHubEducation(),
+    getHubProfile(),
+  ]);
+  const recentPosts = posts.slice(0, 2);
 
   return (
     <div className="w-full bg-bg text-text relative transition-colors duration-300">
@@ -41,7 +46,13 @@ export default async function Home() {
       <FeaturedProjectsSection />
       <AboutSection />
       <DifferentialsSection />
-      <ToolsSection footerSlot={<GitHubSection embedded />} />
+      <ToolsSection
+        footerSlot={
+          <Suspense fallback={null}>
+            <GitHubSection embedded />
+          </Suspense>
+        }
+      />
       <ArticlesSection posts={recentPosts} />
       <ContactSection />
     </div>

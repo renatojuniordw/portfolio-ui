@@ -12,7 +12,9 @@ interface Particle {
 const DESKTOP_COUNT = 55;
 const MOBILE_COUNT = 20;
 const LINK_DISTANCE = 90;
+const LINK_DISTANCE_SQ = LINK_DISTANCE * LINK_DISTANCE;
 const CURSOR_RADIUS = 110;
+const CURSOR_RADIUS_SQ = CURSOR_RADIUS * CURSOR_RADIUS;
 
 export function ParticleField({ className }: { className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,6 +50,7 @@ export function ParticleField({ className }: { className?: string }) {
 
     let width = 0;
     let height = 0;
+    let containerRect: DOMRect | null = null;
     let particles: Particle[] = [];
     const mouse = { x: -9999, y: -9999 };
     let rafId = 0;
@@ -64,9 +67,14 @@ export function ParticleField({ className }: { className?: string }) {
     }
 
     function resize() {
-      if (!canvas || !container) return;
-      width = canvas.width = container.clientWidth;
-      height = canvas.height = container.clientHeight;
+      if (!canvas || !container || !ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = container.clientWidth;
+      height = container.clientHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      containerRect = null;
       seedParticles(interactive ? DESKTOP_COUNT : MOBILE_COUNT);
     }
 
@@ -74,17 +82,18 @@ export function ParticleField({ className }: { className?: string }) {
       if (!ctx) return;
       ctx.clearRect(0, 0, width, height);
 
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 0.6;
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const a = particles[i];
           const b = particles[j];
           const dx = a.x - b.x;
           const dy = a.y - b.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < LINK_DISTANCE) {
-            ctx.strokeStyle = accent;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < LINK_DISTANCE_SQ) {
+            const dist = Math.sqrt(distSq);
             ctx.globalAlpha = 1 - dist / LINK_DISTANCE;
-            ctx.lineWidth = 0.6;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -112,8 +121,9 @@ export function ParticleField({ className }: { className?: string }) {
 
         const dx = p.x - mouse.x;
         const dy = p.y - mouse.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < CURSOR_RADIUS) {
+        const distSq = dx * dx + dy * dy;
+        if (distSq < CURSOR_RADIUS_SQ) {
+          const dist = Math.sqrt(distSq);
           const force = (CURSOR_RADIUS - dist) / CURSOR_RADIUS;
           p.x += (dx / (dist || 1)) * force * 4;
           p.y += (dy / (dist || 1)) * force * 4;
@@ -134,13 +144,18 @@ export function ParticleField({ className }: { className?: string }) {
       rafId = 0;
     }
 
+    function handleMouseEnter() {
+      containerRect = container!.getBoundingClientRect();
+    }
+
     function handleMouseMove(e: MouseEvent) {
-      const rect = container!.getBoundingClientRect();
+      const rect = containerRect ?? (containerRect = container!.getBoundingClientRect());
       mouse.x = e.clientX - rect.left;
       mouse.y = e.clientY - rect.top;
     }
 
     function handleMouseLeave() {
+      containerRect = null;
       mouse.x = -9999;
       mouse.y = -9999;
     }
@@ -166,6 +181,7 @@ export function ParticleField({ className }: { className?: string }) {
     });
 
     if (interactive) {
+      container.addEventListener("mouseenter", handleMouseEnter);
       container.addEventListener("mousemove", handleMouseMove);
       container.addEventListener("mouseleave", handleMouseLeave);
       document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -180,6 +196,7 @@ export function ParticleField({ className }: { className?: string }) {
       themeObserver.disconnect();
       intersectionObserver.disconnect();
       stop();
+      container.removeEventListener("mouseenter", handleMouseEnter);
       container.removeEventListener("mousemove", handleMouseMove);
       container.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("visibilitychange", handleVisibilityChange);

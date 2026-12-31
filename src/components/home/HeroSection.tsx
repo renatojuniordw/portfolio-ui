@@ -3,7 +3,6 @@ import { ArrowRight, Github, Linkedin } from "lucide-react";
 import { PROFILE, SOCIALS, getYearsOfExperience } from "@/lib/constants";
 import { DynamicParticleField as ParticleField } from "@/components/fx/DynamicParticleField";
 import { MagneticButton } from "@/components/fx/MagneticButton";
-import { ParallaxSection } from "@/components/fx/ParallaxSection";
 
 export function HeroSection() {
   const anos = getYearsOfExperience();
@@ -101,24 +100,19 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Foto: abaixo do conteúdo em telas estreitas, com proporção reservada. */}
-      <ParallaxSection
-        speed={0.1}
-        className="relative z-0 w-full px-6 pb-12 sm:px-12 lg:w-[45%] lg:px-0 lg:pb-0 xl:w-[50%]"
-      >
+      {/* Foto: abaixo do conteúdo em telas estreitas, com proporção reservada (LCP puro em SSR). */}
+      <div className="relative z-0 w-full px-6 pb-12 sm:px-12 lg:w-[45%] lg:px-0 lg:pb-0 xl:w-[50%]">
         <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-[2rem] bg-surface-2 lg:aspect-auto lg:h-dvh lg:max-w-none lg:rounded-none">
           <Image
             src="/RenatoBezerra.avif"
             alt={PROFILE.fullName || "Renato Bezerra"}
             fill
             priority
-            placeholder="blur"
-            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
             className="object-cover object-[center_20%] grayscale hover:grayscale-0 transition-[filter] duration-1000 ease-in-out"
             sizes="(max-width: 1024px) 28rem, 50vw"
           />
         </div>
-      </ParallaxSection>
+      </div>
     </section>
   );
 }

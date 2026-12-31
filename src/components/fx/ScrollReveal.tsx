@@ -40,14 +40,23 @@ export const ScrollReveal = memo(function ScrollReveal({
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (el.getBoundingClientRect().top < window.innerHeight) return;
 
-    el.classList.add("reveal-pending");
+    let initialized = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        el.classList.remove("reveal-pending");
-        observer.disconnect();
+        if (entry.isIntersecting) {
+          el.classList.remove("reveal-pending");
+          observer.disconnect();
+          return;
+        }
+        if (!initialized) {
+          initialized = true;
+          if (entry.boundingClientRect.top >= window.innerHeight) {
+            el.classList.add("reveal-pending");
+          } else {
+            observer.disconnect();
+          }
+        }
       },
       { threshold },
     );

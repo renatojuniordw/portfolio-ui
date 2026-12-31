@@ -4,10 +4,12 @@ import { getProjects } from "@/lib/projects";
 import { getPostSummaries } from "@/lib/blog";
 import { isIsoDate } from "@/lib/dates";
 
+export const revalidate = 300;
+
 /**
  * `lastModified` só é informado quando há data editorial conhecida (data do
  * artigo). Páginas e cases sem data registrada omitem o campo em vez de
- * receber a data do build. /links (noindex) fica fora de propósito.
+ * receber a data do build. /links e /treino (noindex) ficam fora de propósito.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SOCIALS.personal.site;
@@ -25,19 +27,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/privacidade", priority: 0.2, changeFreq: "monthly" },
   ];
 
+  const [posts, projects] = await Promise.all([getPostSummaries(), getProjects()]);
+
   return [
     ...staticRoutes.map((r) => ({
       url: `${baseUrl}${r.path}`,
       changeFrequency: r.changeFreq,
       priority: r.priority,
     })),
-    ...(await getPostSummaries()).map((post) => ({
+    ...posts.map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,
       ...(isIsoDate(post.date) ? { lastModified: post.date } : {}),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...(await getProjects()).map((project) => ({
+    ...projects.map((project) => ({
       url: `${baseUrl}${project.link}`,
       changeFrequency: "monthly" as const,
       priority: 0.8,

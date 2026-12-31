@@ -67,7 +67,7 @@ Corrigir os bugs reais e vulnerabilidades levantados na auditoria multi-especial
 
 > Objetivo: eliminar waterfalls de SSR, reduzir JS no caminho crítico e garantir SEO/JSON-LD 100% válidos.
 
-- [ ] **T2.1 — Corrigir Canonical global e Schemas JSON-LD**
+- [x] **T2.1 — Corrigir Canonical global e Schemas JSON-LD**
   - **Agent / Skills:** `seo-specialist` (`seo-fundamentals`, `geo-fundamentals`)
   - **Dependencies:** Fase 1 concluída
   - **INPUT → OUTPUT → VERIFY:**
@@ -75,7 +75,7 @@ Corrigir os bugs reais e vulnerabilidades levantados na auditoria multi-especial
     - *Output:* Emitir `alternates.canonical` apenas quando `path !== undefined` (passando `path: "/"` na Home); adicionar `image`, `publisher`, `mainEntityOfPage` e guard `isIsoDate()` em `articleJsonLd`; corrigir `serviceJsonLd` (`"Worldwide"` sem `@type: "Country"`); adicionar `image` e omitir `alumniOf: []` em `personJsonLd`; passar `image` e `mainEntityOfPage` em `projectJsonLdData`.
     - *Verify:* `npm test` (`seo.test.ts`, `structured-data.test.ts`, `project-seo.test.ts` atualizados).
 
-- [ ] **T2.2 — Remover waterfalls de servidor, deduplicar com `React.cache()` e streamar `GitHubSection`**
+- [x] **T2.2 — Remover waterfalls de servidor, deduplicar com `React.cache()` e streamar `GitHubSection`**
   - **Agent / Skills:** `performance-optimizer` (`nextjs-react-expert`)
   - **Dependencies:** T1.2
   - **INPUT → OUTPUT → VERIFY:**
@@ -83,7 +83,7 @@ Corrigir os bugs reais e vulnerabilidades levantados na auditoria multi-especial
     - *Output:* Paralelizar `Promise.all` em todas essas rotas; adicionar `revalidate = 300` em `sitemap.ts`; envolver leituras do hub em `React.cache()`; envolver `GitHubSection` em `<Suspense>`; adicionar `User-Agent`, `Accept` e suporte opcional a `GITHUB_TOKEN` em `github.ts`.
     - *Verify:* `npm test` + `npm run build` sem erros.
 
-- [ ] **T2.3 — Otimizar LCP, bundle de animações e efeitos client-side**
+- [x] **T2.3 — Otimizar LCP, bundle de animações e efeitos client-side**
   - **Agent / Skills:** `performance-optimizer` + `frontend-specialist` (`nextjs-react-expert`, `tailwind-patterns`)
   - **Dependencies:** T2.2
   - **INPUT → OUTPUT → VERIFY:**

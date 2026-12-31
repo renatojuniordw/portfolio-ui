@@ -1,7 +1,9 @@
 import { SOCIALS } from "@/lib/constants";
 import type { HubCase } from "@/lib/hub/types";
 
-type Page = Pick<HubCase, "path" | "group" | "shortName" | "title" | "seoDescription" | "liveUrl" | "githubUrl">;
+type Page = Pick<HubCase, "path" | "group" | "shortName" | "title" | "seoDescription" | "liveUrl" | "githubUrl"> & {
+  thumbnail?: HubCase["thumbnail"];
+};
 
 export function projectPageUrl(path: string) {
   return `${SOCIALS.personal.site}/projetos/${path}`;
@@ -19,9 +21,12 @@ export function projectBreadcrumbs(c: Pick<HubCase, "path" | "group" | "shortNam
 
 /** Dados do JSON-LD: aponta para o produto no ar, depois o repositório, depois a própria página. */
 export function projectJsonLdData(c: Page) {
+  const pageUrl = projectPageUrl(c.path);
   return {
     name: c.title,
     description: c.seoDescription,
-    url: c.liveUrl ?? c.githubUrl ?? projectPageUrl(c.path),
+    url: c.liveUrl ?? c.githubUrl ?? pageUrl,
+    mainEntityOfPage: pageUrl,
+    ...(c.thumbnail?.src ? { image: `${SOCIALS.personal.site}${c.thumbnail.src}` } : {}),
   };
 }

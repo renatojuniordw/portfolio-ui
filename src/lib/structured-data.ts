@@ -1,4 +1,5 @@
 import { SOCIALS, PROFILE } from "./constants";
+import { isIsoDate } from "./dates";
 
 const SITE_URL = SOCIALS.personal.site;
 
@@ -18,6 +19,7 @@ export function personJsonLd(educations: { institution: string }[], summary?: st
     alternateName: [PROFILE.name, PROFILE.handle],
     jobTitle: PROFILE.title,
     url: SITE_URL,
+    image: `${SITE_URL}/RenatoBezerra.avif`,
     sameAs: [
       SOCIALS.personal.linkedin,
       SOCIALS.personal.github,
@@ -31,10 +33,14 @@ export function personJsonLd(educations: { institution: string }[], summary?: st
     },
     description: summary?.slice(0, 300) ?? PROFILE.title,
     knowsAbout: SKILLS,
-    alumniOf: educations.map((edu) => ({
-      "@type": "EducationalOrganization",
-      name: edu.institution,
-    })),
+    ...(educations.length > 0
+      ? {
+          alumniOf: educations.map((edu) => ({
+            "@type": "EducationalOrganization",
+            name: edu.institution,
+          })),
+        }
+      : {}),
     workLocation: {
       "@type": "Place",
       address: {
@@ -80,10 +86,7 @@ export function serviceJsonLd() {
       name: PROFILE.name,
       url: SITE_URL,
     },
-    areaServed: [
-      { "@type": "Country", name: "Brasil" },
-      { "@type": "Country", name: "Worldwide" },
-    ],
+    areaServed: [{ "@type": "Country", name: "Brasil" }, "Worldwide"],
     description:
       "Engenharia de software com IA aplicada e automação (LLMs, RAG, n8n, agentes), arquitetura e front-end (React, Angular, Next.js) para produtos digitais de alta performance.",
   };
@@ -94,6 +97,7 @@ export function projectJsonLd(project: {
   description: string;
   url: string;
   image?: string;
+  mainEntityOfPage?: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -101,7 +105,10 @@ export function projectJsonLd(project: {
     name: project.name,
     description: project.description,
     url: project.url,
-    image: project.image,
+    ...(project.image ? { image: project.image } : {}),
+    ...(project.mainEntityOfPage
+      ? { mainEntityOfPage: { "@type": "WebPage", "@id": project.mainEntityOfPage } }
+      : {}),
     author: {
       "@type": "Person",
       name: PROFILE.name,
@@ -128,17 +135,27 @@ export function articleJsonLd(article: {
   url: string;
   publishedTime: string;
   modifiedTime?: string;
+  image?: string;
   tags: string[];
 }) {
+  const validPublished = isIsoDate(article.publishedTime) ? article.publishedTime : undefined;
+  const validModified = article.modifiedTime && isIsoDate(article.modifiedTime) ? article.modifiedTime : validPublished;
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title,
     description: article.description,
     url: article.url,
-    datePublished: article.publishedTime,
-    ...(article.modifiedTime ? { dateModified: article.modifiedTime } : { dateModified: article.publishedTime }),
+    mainEntityOfPage: { "@type": "WebPage", "@id": article.url },
+    image: article.image ?? `${SITE_URL}/og-image.jpg`,
+    ...(validPublished ? { datePublished: validPublished } : {}),
+    ...(validModified ? { dateModified: validModified } : {}),
     author: {
+      "@type": "Person",
+      name: PROFILE.name,
+      url: SITE_URL,
+    },
+    publisher: {
       "@type": "Person",
       name: PROFILE.name,
       url: SITE_URL,

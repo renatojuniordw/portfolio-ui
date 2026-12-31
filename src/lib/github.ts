@@ -29,22 +29,27 @@ const GH_TIMEOUT = 8_000;
 export async function fetchGitHubStats(): Promise<GitHubStats | null> {
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), GH_TIMEOUT);
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "renato-portfolio",
+    ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
+  };
   try {
     const [userRes, reposRes] = await Promise.all([
       fetch("https://api.github.com/users/renatojuniordw", {
+        headers,
         signal: ac.signal,
         next: { revalidate: 3600 },
       }),
       fetch(`https://api.github.com/users/renatojuniordw/repos?per_page=${GITHUB_REPO_SAMPLE}&sort=updated`, {
+        headers,
         signal: ac.signal,
         next: { revalidate: 3600 },
       }),
     ]);
 
     if (!userRes.ok || !reposRes.ok) {
-      if (process.env.NODE_ENV === "development") {
-        console.warn(`[GitHub API] HTTP ${userRes.status} / ${reposRes.status}`);
-      }
+      console.warn(`[GitHub API] HTTP ${userRes.status} / ${reposRes.status}`);
       return null;
     }
 

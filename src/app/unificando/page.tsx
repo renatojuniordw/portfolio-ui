@@ -38,13 +38,16 @@ export async function generateMetadata() {
 }
 
 export default async function UnificandoPage() {
-  const health = await getHubHealth();
   const breadcrumbs = [
     { name: "Home", item: "/" },
     { name: "Unificando", item: "/unificando" },
   ];
 
-  const [allProjects, categories] = await Promise.all([getProjects(), getHubCategories()]);
+  const [health, allProjects, categories] = await Promise.all([
+    getHubHealth(),
+    getProjects(),
+    getHubCategories(),
+  ]);
   const tools = allProjects.filter((project) => project.group === "unificando");
   const disabled = tools.filter((t) => t.status === "desativado").length;
   const topCategories = categories

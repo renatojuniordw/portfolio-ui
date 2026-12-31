@@ -1,14 +1,25 @@
 import type { BlogPost, BlogPostSummary } from "@/types/blog";
 import type { HubPost } from "./hub/types";
+import { isIsoDate } from "./dates";
 import { normalizeText } from "./search";
 import { getHubPost, getHubPosts, getHubSimilarPostSlugs } from "./hub/data";
 
 function estimateReadingTime(content: string): string {
+  const trimmed = content.trim();
+  if (!trimmed) return "1 min";
   const wordsPerMinute = 200;
-  const words = content.split(/\s+/).length;
+  const words = trimmed.split(/\s+/).length;
   const minutes = Math.ceil(words / wordsPerMinute);
   return `${minutes} min`;
 }
+
+function normalizeDate(raw?: string | null): string {
+  const date = raw?.slice(0, 10) ?? "";
+  return isIsoDate(date) ? date : "";
+}
+
+const compareDesc = (a: string, b: string) => (a < b ? 1 : a > b ? -1 : 0);
+const compareAsc = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 const grouping = ({ topic, series, seriesOrder }: HubPost) => ({
   topic: topic ?? undefined,
@@ -26,7 +37,7 @@ export async function getPostSummaries(): Promise<BlogPostSummary[]> {
     slug: hub.slug,
     title: hub.title || hub.slug,
     description: hub.summary || "",
-    date: hub.date?.slice(0, 10) || "",
+    date: normalizeDate(hub.date),
     tags: hub.tags,
     readingTime: hub.readingTime || estimateReadingTime(hub.summary),
     ...grouping(hub),
@@ -41,7 +52,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     slug,
     title: hub.title || slug,
     description: hub.summary || "",
-    date: hub.date?.slice(0, 10) || "",
+    date: normalizeDate(hub.date),
     tags: hub.tags,
     content: hub.content,
     readingTime: hub.readingTime || estimateReadingTime(hub.content),
@@ -78,15 +89,15 @@ export function getRelatedPosts(slug: string, count = 2, posts: BlogPostSummary[
         b.series - a.series ||
         b.topic - a.topic ||
         b.shared - a.shared ||
-        b.post.date.localeCompare(a.post.date) ||
-        a.post.slug.localeCompare(b.post.slug),
+        compareDesc(a.post.date, b.post.date) ||
+        compareAsc(a.post.slug, b.post.slug),
     );
 
   if (scored.length > 0) {
     return { kind: "related", posts: scored.slice(0, count).map(({ post }) => post) };
   }
   const recent = [...others].sort(
-    (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
+    (a, b) => compareDesc(a.date, b.date) || compareAsc(a.slug, b.slug),
   );
   return { kind: "recent", posts: recent.slice(0, count) };
 }
