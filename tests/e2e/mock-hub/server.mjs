@@ -57,6 +57,10 @@ createServer((req, res) => {
   const [, , kind, id, sub] = seg;
   if (kind === "categories") return ok(res, fx.categories);
   if (kind === "education") return ok(res, fx.education);
+  if (kind === "profile" && id === "cv.pdf") {
+    res.writeHead(200, { "Content-Type": "application/pdf" });
+    return res.end("%PDF-1.4\n%%EOF\n");
+  }
   if (kind === "profile") return ok(res, fx.profile);
   if (kind === "mcp") return ok(res, fx.mcpTools);
   if (kind === "cases") return id ? (fx.caseBySlug[id] ? ok(res, fx.caseBySlug[id]) : notFound(res)) : ok(res, fx.cases);
