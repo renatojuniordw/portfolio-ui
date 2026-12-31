@@ -29,6 +29,8 @@ services:
       # Interna de propósito: pela pública, o nginx do hub troca o IP do visitante pelo do site e todos dividem a mesma cota.
       - HUB_API_URL=${HUB_INTERNAL_URL-http://hub-api:11020}
       - HUB_TIMEOUT_MS=${HUB_TIMEOUT_MS:-15000}
+      - TRUSTED_IP_HEADER=${TRUSTED_IP_HEADER:-}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
     networks:
       - portfolio-network
       - cortex
