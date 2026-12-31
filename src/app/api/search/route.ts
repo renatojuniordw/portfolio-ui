@@ -21,6 +21,7 @@ function plainText(markdown: string): string {
     .replace(/!?\[([^\]]*)\]\([^)]*\)?/g, "$1") // links e imagens
     .replace(/^\s*(#{1,6}|>|[-*+])\s+/gm, "") // títulos, citações e listas
     .replace(/\*\*|`|\|/g, " ")
+    .replace(/(^|[\s(])([*_])(\S(?:.*?\S)?)\2(?=[\s).,;:!?]|$)/gm, "$1$3") // *itálico* e _itálico_
     .replace(/\s+/g, " ")
     .replace(/ ([,.;:!?])/g, "$1")
     .trim();
@@ -74,7 +75,9 @@ export async function GET(req: Request) {
       seen.add(key);
       const slug = blogSlug(hit);
       const href = hrefFor(hit, slug, projects);
-      if (!href) continue;
+      // README e case do mesmo projeto levam à mesma página: fica o melhor
+      if (!href || seen.has(href)) continue;
+      seen.add(href);
       results.push({
         path: hit.path,
         slug,

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import type { Message } from "@/lib/chat/messages";
+import { renumberCitations } from "@/lib/chat/sources";
 import { ChatMarkdown } from "../ChatMarkdown";
 import { ChatSources } from "./ChatSources";
 import { MessageActions } from "./MessageActions";
@@ -36,6 +37,10 @@ export const ChatMessage = React.memo(function ChatMessage({
   announce,
 }: Props) {
   const isThinking = streaming && !m.text;
+  const shown = React.useMemo(
+    () => (m.sources?.length ? { ...m, ...renumberCitations(m.text, m.sources) } : m),
+    [m],
+  );
   const handleCiteClick = React.useCallback((n: number) => onCite(m.id, n), [onCite, m.id]);
 
   return (
@@ -82,8 +87,8 @@ export const ChatMessage = React.memo(function ChatMessage({
           </div>
         ) : (
           <ChatMarkdown
-            text={m.text}
-            sources={m.sources}
+            text={shown.text}
+            sources={shown.sources}
             onCiteClick={m.sources?.length ? handleCiteClick : undefined}
           />
         )}
@@ -93,7 +98,7 @@ export const ChatMessage = React.memo(function ChatMessage({
       {m.sources && m.sources.length > 0 && !streaming && (
         <ChatSources
           messageId={m.id}
-          sources={m.sources}
+          sources={shown.sources!}
           open={sourcesOpen}
           highlighted={highlighted}
           onToggle={(open) => onToggleSources(m.id, open)}
@@ -103,7 +108,7 @@ export const ChatMessage = React.memo(function ChatMessage({
 
       {/* Ações da resposta (copiar + avaliação) */}
       {m.role === "assistant" && !m.error && m.text && !streaming && (
-        <MessageActions message={m} onRate={(rating) => onRate(m.id, rating)} announce={announce} />
+        <MessageActions message={shown} onRate={(rating) => onRate(m.id, rating)} announce={announce} />
       )}
     </article>
   );

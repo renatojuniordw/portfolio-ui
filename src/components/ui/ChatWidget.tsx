@@ -159,7 +159,9 @@ export function ChatWidget() {
                   aria-relevant="additions text"
                   aria-label="Histórico da conversa com o Tinho"
                   onScroll={handleLogScroll}
-                  className="h-full space-y-4 overflow-y-auto px-4 py-4"
+                  // rolável por teclado; o contorno vai para dentro, senão o painel o corta
+                  tabIndex={0}
+                  className="focus-visible:-outline-offset-2 h-full space-y-4 overflow-y-auto px-4 py-4"
                 >
                   {chat.messages.length === 0 ? (
                     <ChatEmptyState prompts={suggestedPrompts} onPick={(prompt) => void ask(prompt)} />

@@ -32,6 +32,24 @@ export function citedSources(text: string, sources: ChatSource[]): ChatSource[] 
   return sources.filter((s) => cited.has(s.n));
 }
 
+/**
+ * O hub numera por posição do trecho recuperado ([21] com uma fonte só): na tela vira 1, 2, 3.
+ * Só exibição; o histórico enviado de volta ao hub leva o texto original.
+ */
+export function renumberCitations(text: string, sources: ChatSource[]) {
+  const order: number[] = [];
+  const renumbered = text.replace(/\[(\d+)\]/g, (match, raw) => {
+    const n = Number(raw);
+    if (!sources.some((s) => s.n === n)) return match;
+    if (!order.includes(n)) order.push(n);
+    return `[${order.indexOf(n) + 1}]`;
+  });
+  return {
+    text: renumbered,
+    sources: order.map((n, i) => ({ ...sources.find((s) => s.n === n)!, n: i + 1 })),
+  };
+}
+
 /** O heading vem como "Título > Seção > Subseção": mostra só o último nível, sem repetir o título. */
 export function sourceLabel(s: ChatSource): string {
   const last = s.heading?.split(">").pop()?.trim();

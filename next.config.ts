@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   turbopack: { root: path.join(__dirname) },
   poweredByHeader: false,
   compress: true,
+  // stale-while-revalidate das páginas ISR: o padrão do Next é 1 ano
+  expireTime: 3600,
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },
