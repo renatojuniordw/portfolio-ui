@@ -198,6 +198,9 @@ function BlogListing({
               className="min-h-11 rounded-full border border-border px-5 text-sm font-medium text-text-secondary hover:border-text hover:text-text aria-pressed:border-text aria-pressed:bg-text aria-pressed:text-bg"
             >
               {name}
+              <span className="ml-2 font-mono text-xs tabular-nums opacity-70">
+                {slug ? posts.filter((p) => p.topic === slug).length : posts.length}
+              </span>
             </button>
           ))}
         </div>
