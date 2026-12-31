@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cn, EASE_OUT } from "../utils";
+import { cn } from "../utils";
 
 describe("cn", () => {
   it("concatena classes simples", () => {
@@ -12,11 +12,5 @@ describe("cn", () => {
 
   it("resolve conflitos do Tailwind via twMerge", () => {
     expect(cn("p-4", "p-8")).toBe("p-8");
-  });
-});
-
-describe("EASE_OUT", () => {
-  it("é uma tupla cubic-bezier", () => {
-    expect(EASE_OUT).toEqual([0.16, 1, 0.3, 1]);
   });
 });

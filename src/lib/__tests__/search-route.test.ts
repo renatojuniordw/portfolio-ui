@@ -83,4 +83,16 @@ describe("/api/search", () => {
     await call("q=x&kind=blog-post");
     expect(hubJson).toHaveBeenCalledTimes(1);
   });
+
+  it("rejeita consulta vazia ou acima do limite e retorna 503 quando o hub falha", async () => {
+    const empty = await call("q=");
+    expect(empty.status).toBe(400);
+
+    const tooLong = await call(`q=${"a".repeat(501)}`);
+    expect(tooLong.status).toBe(400);
+
+    hubJson.mockRejectedValueOnce(new Error("hub down"));
+    const failed = await call("q=teste");
+    expect(failed.status).toBe(503);
+  });
 });

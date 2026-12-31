@@ -8,6 +8,8 @@ const ROUTES = [
   "/blog/prompt-injection-defesa-na-pratica",
   "/contato",
   "/curriculo",
+  "/mcp",
+  "/privacidade",
   "/links",
 ];
 const WIDTHS = [320, 375, 768, 1024, 1440];

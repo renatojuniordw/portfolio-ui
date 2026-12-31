@@ -33,13 +33,14 @@ async function safe<T>(fallback: T, load: () => Promise<T>): Promise<T> {
 /**
  * Conteúdo sem o qual a página sai vazia.
  * - Com `REQUIRE_HUB=1|true` (build de deploy), falha mesmo sem `HUB_API_URL`.
- * - Sem `HUB_API_URL`, devolve o fallback (dev/CI sem hub).
- * - Com `HUB_API_URL` configurado em runtime, relança o erro para o Next manter a última
- *   página válida no ISR em vez de gravar página vazia em cache por 5 min.
+ * - Sem `HUB_API_URL`, ou durante `next build` sem `REQUIRE_HUB`, devolve o fallback.
+ * - Em runtime (revalidação ISR) com `HUB_API_URL` configurado, relança o erro para o Next
+ *   manter a última página válida em cache em vez de gravar página vazia por 5 min.
  */
 async function essential<T>(fallback: T, load: () => Promise<T>): Promise<T> {
   if (isHubRequired()) return load();
   if (!isHubConfigured()) return fallback;
+  if (process.env.NEXT_PHASE === "phase-production-build") return safe(fallback, load);
   try {
     return await load();
   } catch (err) {

@@ -11,15 +11,17 @@ Portfólio de Renato Bezerra em Next.js 16 (App Router), React 19, TypeScript, T
 | `/projetos/[...slug]` | `src/app/projetos/[...slug]/page.tsx` | SSG + ISR 5 min (`dynamicParams = true`: case novo é gerado sob demanda) | Estudo de caso (ex.: `/projetos/unificando/radar`) |
 | `/projetos/unificando` | `next.config.ts` | Redirect 308 | → `/projetos/unificando/automacao` |
 | `/unificando` | `src/app/unificando/page.tsx` | Estática | Laboratório de produtos |
-| `/blog` | `src/app/blog/page.tsx` | Estática | Listagem com busca local (`?q=`) |
+| `/blog` | `src/app/blog/page.tsx` | Estática | Listagem com busca local (`?q=`), filtro por categoria (`?categoria=`) e séries |
 | `/blog/[slug]` | `src/app/blog/[slug]/page.tsx` | SSG + ISR 5 min (`dynamicParams = true`) | Artigo com sumário, cópia de código, compartilhamento e relacionados |
 | `/curriculo`, `/certificacoes` | `src/app/*/page.tsx` | ISR 5 min | Experiência (`/api/v1/profile`), formação e certificações (`/api/v1/education`) do hub |
 | `/contato` | `src/app/contato/page.tsx` | Estática | |
 | `/links` | `src/app/links/page.tsx` | Estática, `noindex` | "Link na bio", sem cabeçalho/rodapé globais |
+| `/treino` | `src/app/treino/page.tsx` | Estática, `noindex` | Ficha de treino pessoal (PWA próprio, sem chrome/analytics/chat) |
 | `/projetos/comparar` | `src/app/projetos/comparar/page.tsx` | ISR 5 min | Compara o README de dois projetos (`/api/v1/compare`). A rota do hub é pública só para READMEs de projetos públicos |
 | `/mcp`, `/privacidade` | `src/app/*/page.tsx` | Estáticas | Servidor MCP do Cortex; política de privacidade |
 | `/llms.txt` | `src/app/llms.txt/route.ts` | ISR 5 min | Resumo do site para agentes |
 | `/api/chat`, `/api/chat/feedback` | `src/app/api/chat/**/route.ts` | Dinâmicas | Proxy do chat (SSE) e da avaliação para o hub |
+| `/api/health` | `src/app/api/health/route.ts` | Dinâmica | Healthcheck leve do container Docker |
 | `/api/profile` | `src/app/api/profile/route.ts` | Dinâmica | Resumo para o `cat sobre.md` do terminal |
 | `/api/search` | `src/app/api/search/route.ts` | Dinâmica | Proxy da busca do terminal; só devolve posts e cases públicos |
 | `/feed.xml` | `src/app/feed.xml/route.ts` | ISR 5 min | RSS do blog a partir do cortex |
@@ -52,7 +54,7 @@ Rotas desconhecidas de projetos e artigos retornam 404.
 
 ### Projetos: fonte única no cortex
 
-Nenhum texto de projeto vive neste repositório. Cada projeto é **um arquivo de case** em `knowledge/portfolio-ui/src/content/projects/<slug>.md` no repositório do cortex, num [padrão único](../../cortex-unificando/docs/PROJECT-CASES.md) (frontmatter estruturado + Markdown). O hub valida, ingere e serve em `/api/v1/cases`; o site, o `sitemap.xml` e o `/llms.txt` leem dali, e o mesmo texto fica disponível para MCP e agentes. Com o hub fora do ar, a lista de projetos fica vazia (o hub guarda cache de 5 min).
+Nenhum texto de projeto vive neste repositório. Cada projeto é **um arquivo de case** em `knowledge/portfolio-ui/src/content/projects/<slug>.md` no repositório do cortex, seguindo o padrão `docs/PROJECT-CASES.md` do `cortex-unificando` (frontmatter estruturado + Markdown). O hub valida, ingere e serve em `/api/v1/cases`; o site, o `sitemap.xml` e o `/llms.txt` leem dali, e o mesmo texto fica disponível para MCP e agentes. Com o hub fora do ar, a lista de projetos fica vazia (o hub guarda cache de 5 min).
 
 - **Card (`ProjectCard`):** `id` (slug), `title`, `category`, `description`, `accent`, `techs`, `areas`, `group`, `thumbnail`, `status` e `featured`, todos do case/projeto no hub.
 - **Página:** `ProjectTemplate` segue visão geral → participação (`role`) → desafio/solução/resultado → funcionalidades → seções extras → stack e cartões laterais. O texto longo é Markdown (`CaseMarkdown`). `role` só é preenchido com informação explícita; não invente função, período, status ou métricas.
@@ -75,7 +77,7 @@ Sugestão para uma rota nova é uma linha em `ROUTE_PROMPTS` (`src/lib/chat/prom
 
 ## Adicionar conteúdo
 
-**Projeto:** siga [PROJECT-CASES.md](../../cortex-unificando/docs/PROJECT-CASES.md) no cortex (registrar no `REGISTRY` + criar o arquivo de case + `hub ingest --project portfolio-ui`). Rotas, catálogo, filtros, sitemap, `llms.txt` e destaques se atualizam sozinhos, sem deploy do front (revalidação de 5 min). Só o thumbnail fica aqui: captura real (página pública do produto, sem login e sem dados pessoais) em `public/projetos/`, com `alt` e `source` no case. Nunca imagem gerada simulando interface.
+**Projeto:** siga `docs/PROJECT-CASES.md` no repositório `cortex-unificando` (registrar no `REGISTRY` + criar o arquivo de case + `hub ingest --project portfolio-ui`). Rotas, catálogo, filtros, sitemap, `llms.txt` e destaques se atualizam sozinhos, sem deploy do front (revalidação de 5 min). Só o thumbnail fica aqui: captura real (página pública do produto, sem login e sem dados pessoais) em `public/projetos/`, com `alt` e `source` no case. Nunca imagem gerada simulando interface.
 
 **Artigo:** arquivo em `knowledge/portfolio-ui/src/content/blog/` **no repositório do cortex** (fonte única; ingerido com `hub ingest --project portfolio-ui`), com frontmatter `title`, `description`, `date: "AAAA-MM-DD"` (entre aspas, para não virar objeto Date), `tags`. Headings `##`/`###` alimentam o sumário (a partir de 3). A data é formatada em UTC para não mudar de dia com o fuso.
 
@@ -126,9 +128,9 @@ Validar uma atualização: `npm run test:e2e -- --project=offline` (instalação
 
 ## SEO
 
-- `buildMetadata()` (`src/lib/seo.ts`): título, descrição, canonical, Open Graph, Twitter, robots. `noIndex` em `/links`.
+- `buildMetadata()` (`src/lib/seo.ts`): título, descrição, canonical (emitida quando `path` é informado), Open Graph, Twitter, robots. `noIndex` em `/links` e `/treino`.
 - JSON-LD: Person e WebSite na home; BreadcrumbList nas páginas; CreativeWork nos cases; Article nos posts; Organization/Service onde aplicável. Não há FAQPage (não existe FAQ visível).
-- Sitemap: páginas, artigos (com `lastModified` = data do artigo) e cases; sem data inventada para o que não tem data editorial; `/links` fica de fora.
+- Sitemap: páginas, artigos (com `lastModified` = data do artigo) e cases (revalida a cada 5 min); sem data inventada para o que não tem data editorial; `/links` e `/treino` ficam de fora.
 - `/llms.txt` resume o site para agentes. É uma rota (`src/app/llms.txt/route.ts`, revalida a cada 5 min): a parte fixa (identidade, páginas, redes, contato) fica em `src/lib/llms.ts`; as seções "Projetos" e "Artigos" vêm do cortex, então projeto ou artigo novo entra sozinho.
 
 ## Checklist de publicação

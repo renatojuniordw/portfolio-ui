@@ -46,6 +46,6 @@ EXPOSE 3100
 ENV PORT=3100
 ENV HOSTNAME="0.0.0.0"
 
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -qO- http://127.0.0.1:3100/ >/dev/null || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -qO- http://127.0.0.1:3100/api/health >/dev/null || exit 1
 
 CMD ["node", "server.js"]

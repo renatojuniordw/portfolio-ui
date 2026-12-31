@@ -10,6 +10,8 @@ const ROUTES = [
   { path: "/contato", h1: "Vamos Conversar?" },
   { path: "/certificacoes", h1: "Certificações" },
   { path: "/unificando", h1: "Unificando" },
+  { path: "/mcp", h1: /Conhecimento para agentes/ },
+  { path: "/privacidade", h1: "Privacidade" },
   { path: "/links", h1: "Renato Bezerra" },
 ];
 

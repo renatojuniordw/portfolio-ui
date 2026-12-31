@@ -5,8 +5,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
-
 export function downloadPDF(url: string, filename: string) {
   try {
     const link = document.createElement("a");

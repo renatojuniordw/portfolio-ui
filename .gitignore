@@ -135,17 +135,16 @@ npm-debug.log*
 
 # Agents
 .agents
+.claude
 
 # OpenCode / Superpowers
 .superpowers
+refactor-state.md
 
 .DS_Store
 # Playwright
 /test-results/
 /playwright-report/
 /playwright/.cache/
-# Gerado pelo Next a cada build
-next-env.d.ts
-
 # Gerado pelo Next a cada build
 next-env.d.ts
