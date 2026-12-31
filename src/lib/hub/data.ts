@@ -5,7 +5,6 @@ import { HubError, hubJson, isHubConfigured } from "./client";
 import type {
   HubCaseCard,
   HubCategory,
-  HubCompare,
   HubEducation,
   HubMcpTool,
   HubProfile,
@@ -100,7 +99,7 @@ export const getHubTldr = cache((slug: string) =>
   }),
 );
 
-// --- Públicas, derivadas da busca/compare do hub. ---
+// --- Públicas, derivadas da busca do hub. ---
 
 /** Posts parecidos por embedding (o hub já guarda cache da busca); exclui o próprio e devolve slugs únicos. */
 export const getHubSimilarPostSlugs = (slug: string, query: string, count = 2) =>
@@ -111,19 +110,4 @@ export const getHubSimilarPostSlugs = (slug: string, query: string, count = 2) =
     });
     const slugs = hits.map((h) => h.path.split("/").pop()?.replace(/\.md$/, "") ?? "");
     return [...new Set(slugs)].filter((s) => s && s !== slug).slice(0, count);
-  });
-
-/** Compara os READMEs de dois projetos; `null` se algum não tem README ingerido ou o hub está fora. */
-export const getHubReadmeCompare = (a: string, b: string) =>
-  safe<HubCompare | null>(null, async () => {
-    const id = async (slug: string) =>
-      (
-        await hubJson<{ id: string }>(
-          `/api/v1/projects/${encodeURIComponent(slug)}/documents/by-path?path=README.md`,
-          { next: { revalidate: REVALIDATE } },
-        )
-      ).id;
-    const [idA, idB] = await Promise.all([id(a), id(b)]);
-    const params = new URLSearchParams({ idA, idB });
-    return hubJson(`/api/v1/compare?${params}`, { next: { revalidate: REVALIDATE } });
   });

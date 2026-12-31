@@ -99,7 +99,7 @@ Se o build falhar, não derrube o container atual: mostre o erro e pare. `HUB_UN
 Aguarde o container ficar `healthy` e rode:
 
 ```bash
-for p in / /projetos /projetos/comparar /projetos/cortex-unificando /blog /curriculo /certificacoes /contato /sitemap.xml /llms.txt /feed.xml; do
+for p in / /projetos /projetos/cortex-unificando /blog /curriculo /certificacoes /contato /sitemap.xml /llms.txt /feed.xml; do
   printf '%s ' "$p"; curl -s -o /dev/null -w '%{http_code}\n' "https://renatobezerra.com.br$p"
 done
 curl -s 'https://renatobezerra.com.br/api/search?q=chatbot' | head -c 400; echo

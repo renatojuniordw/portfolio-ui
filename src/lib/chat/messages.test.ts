@@ -42,8 +42,4 @@ describe("fontes e sugestões do chat", () => {
       "/projetos/unificando/pdf",
     );
   });
-
-  it("não sugere perguntas de um projeto na comparação", () => {
-    expect(getSuggestedPrompts("/projetos/comparar")).not.toContain("Explique a arquitetura deste projeto");
-  });
 });

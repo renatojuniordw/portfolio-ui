@@ -66,5 +66,5 @@ createServer((req, res) => {
     return sub === "tldr" ? ok(res, { tldr: fx.tldr[id] ?? "" }) : ok(res, fx.postBySlug[id]);
   }
   if (kind === "search") return ok(res, { hits: search(url.searchParams) });
-  return notFound(res); // documents/by-path e compare: a página mostra "sem README indexado"
+  return notFound(res); // rota não mockada
 }).listen(port, "127.0.0.1", () => console.log(`mock-hub em http://127.0.0.1:${port}`));

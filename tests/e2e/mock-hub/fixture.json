@@ -3389,10 +3389,6 @@
    "description": "Resumo contextual de um projeto: visão geral, contagens, categorias dominantes, decisões recentes."
   },
   {
-   "name": "comparar_documentos",
-   "description": "Compara dois documentos indexados: sobreposição de headings e conteúdo, similaridade e seções comuns."
-  },
-  {
    "name": "exportar_contexto_llm",
    "description": "Pacote de contexto pronto para LLM: visão geral, arquitetura, design system (com fallback para ui-unificando), componentes reutilizáveis, exemplos, decisões prévias, convenções e fontes — com citações e orçamento de tokens."
   },

@@ -165,14 +165,6 @@ export interface SearchResult {
   projectSlug: string;
 }
 
-export interface HubCompare {
-  a: { path: string; title: string; projectSlug: string; tokens: number; headings: string[] };
-  b: { path: string; title: string; projectSlug: string; tokens: number; headings: string[] };
-  similarity: { headingOverlap: number; contentOverlap: number; combined: number };
-  commonSections: { heading: string; aSnippet: string; bSnippet: string }[];
-  duplicated: boolean;
-}
-
 export interface HubEducation {
   educations: { institution: string; degree: string; period: string; inProgress: boolean }[];
   certificationsIntro: string | null;

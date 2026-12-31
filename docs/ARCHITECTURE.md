@@ -17,7 +17,6 @@ Portfólio de Renato Bezerra em Next.js 16 (App Router), React 19, TypeScript, T
 | `/contato` | `src/app/contato/page.tsx` | Estática | |
 | `/links` | `src/app/links/page.tsx` | Estática, `noindex` | "Link na bio", sem cabeçalho/rodapé globais |
 | `/treino` | `src/app/treino/page.tsx` | Estática, `noindex` | Ficha de treino pessoal (PWA próprio, sem chrome/analytics/chat) |
-| `/projetos/comparar` | `src/app/projetos/comparar/page.tsx` | ISR 5 min | Compara o README de dois projetos (`/api/v1/compare`). A rota do hub é pública só para READMEs de projetos públicos |
 | `/mcp`, `/privacidade` | `src/app/*/page.tsx` | Estáticas | Servidor MCP do Cortex; política de privacidade |
 | `/llms.txt` | `src/app/llms.txt/route.ts` | ISR 5 min | Resumo do site para agentes |
 | `/api/chat`, `/api/chat/feedback` | `src/app/api/chat/**/route.ts` | Dinâmicas | Proxy do chat (SSE) e da avaliação para o hub |
