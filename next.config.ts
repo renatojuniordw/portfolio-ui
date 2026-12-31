@@ -1,6 +1,20 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://images.unsplash.com https://www.google-analytics.com https://www.googletagmanager.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+  "frame-src https://www.instagram.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   output: "standalone",
   // Há um package-lock.json solto em ~/Developer; sem fixar a raiz, o Next a infere
@@ -17,7 +31,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
-  // shortcut: sem CSP, o GA e os scripts inline do layout exigiriam nonce. Upgrade: CSP com nonce via proxy.
+  // shortcut: CSP só em Report-Only e com 'unsafe-inline' (GA e scripts inline do layout pedem nonce). Upgrade: nonce via proxy e CSP enforcing.
   // X-Frame-Options, nosniff, Referrer-Policy e HSTS vêm do proxy de produção; repetir aqui duplica.
   async headers() {
     return [
@@ -25,6 +39,7 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY },
         ],
       },
     ];

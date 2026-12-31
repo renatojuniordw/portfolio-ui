@@ -43,7 +43,7 @@ const full = hubCase("full", {
     },
     { icon: null, title: "Card 2", body: null, link: { href: "https://e.dev", label: "Ext" }, links: [] },
   ],
-  videos: ["https://youtu.be/abc"],
+  videos: ["https://www.instagram.com/reel/abc/"],
 });
 
 const render = (p = full, n: Project | null = next) =>

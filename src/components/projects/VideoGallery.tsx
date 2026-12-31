@@ -1,12 +1,14 @@
 "use client";
 
 import { useIsClient } from "@/hooks/useIsClient";
+import { safeInstagramUrl } from "@/lib/safe-url";
 
 /** Posts do Instagram incorporados (`videos` no arquivo do case). */
 export function VideoGallery({ urls }: { urls: string[] }) {
   const isMounted = useIsClient();
 
-  if (urls.length === 0) return null;
+  const safeUrls = urls.map(safeInstagramUrl).filter((u): u is string => u !== null);
+  if (safeUrls.length === 0) return null;
 
   return (
     <div className="space-y-4">
@@ -14,7 +16,7 @@ export function VideoGallery({ urls }: { urls: string[] }) {
         Vídeos &amp; Reels
       </span>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {urls.map((url, i) => (
+        {safeUrls.map((url, i) => (
           <div
             key={url}
             className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-border bg-surface-1"
@@ -24,6 +26,7 @@ export function VideoGallery({ urls }: { urls: string[] }) {
                 src={`${url}${url.endsWith("/") ? "" : "/"}embed/`}
                 className="h-full w-full border-0"
                 allow="encrypted-media"
+                referrerPolicy="no-referrer"
                 loading="lazy"
                 title={`Demonstração ${i + 1}`}
               />

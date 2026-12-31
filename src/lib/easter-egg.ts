@@ -53,7 +53,7 @@ export function initEasterEgg() {
         "%c\n🚀 Boa escolha! Redirecionando para o LinkedIn...\n",
         "color: #16A34A; font-family: monospace; font-size: 14px;",
       );
-      window.open("https://linkedin.com/in/renato-bezerra", "_blank");
+      window.open("https://linkedin.com/in/renato-bezerra", "_blank", "noopener,noreferrer");
     },
   };
 }

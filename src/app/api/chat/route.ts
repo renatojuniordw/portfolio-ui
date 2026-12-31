@@ -61,7 +61,11 @@ export async function POST(req: Request) {
     const contentType = upstream.headers.get("content-type") ?? "";
     if (contentType.includes("application/json") && upstream.status < 500) {
       const retryAfter = upstream.headers.get("retry-after");
-      return new Response(upstream.body, {
+      // Repassa só code/message (strings curtas); o resto do corpo do hub não sai daqui.
+      const err = ((await upstream.json().catch(() => null)) as { error?: { code?: unknown; message?: unknown } } | null)?.error;
+      const code = typeof err?.code === "string" ? err.code.slice(0, 64) : "HUB_ERROR";
+      const message = typeof err?.message === "string" ? err.message.slice(0, 200) : "Não foi possível responder agora.";
+      return new Response(JSON.stringify({ success: false, error: { code, message } }), {
         status: upstream.status,
         headers: {
           "Content-Type": "application/json",

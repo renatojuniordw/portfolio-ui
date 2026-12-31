@@ -14,6 +14,7 @@ import { CaseMarkdown } from "@/components/projects/CaseMarkdown";
 import { CaseFooter } from "@/components/projects/CaseFooter";
 import { CaseSections } from "@/components/projects/CaseSections";
 import { CaseSidebar } from "@/components/projects/CaseSidebar";
+import { safeHref } from "@/lib/safe-url";
 import type { HubCase } from "@/lib/hub/types";
 import type { Project } from "@/lib/projects";
 import { PROJECT_AREAS } from "@/lib/project-areas";
@@ -161,27 +162,27 @@ export function ProjectTemplate({ project, nextProject }: ProjectTemplateProps) 
 
               {(githubUrl || liveUrl) && (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center shrink-0">
-                  {liveUrl && (
+                  {safeHref(liveUrl) && (
                     <Button
                       size="lg"
                       className="h-12 w-full sm:w-auto rounded-full bg-text px-6 text-sm font-medium text-bg whitespace-nowrap transition-all hover:opacity-90 active:scale-[0.98]"
                       asChild
                     >
-                      <a href={liveUrl} target="_blank" rel="noopener noreferrer">
+                      <a href={safeHref(liveUrl)} target="_blank" rel="noopener noreferrer">
                         Acessar projeto
                         <span className="sr-only"> {project.cardTitle} (abre em nova aba)</span>
                         <ExternalLink className="ml-2" size={16} aria-hidden="true" />
                       </a>
                     </Button>
                   )}
-                  {githubUrl && (
+                  {safeHref(githubUrl) && (
                     <Button
                       size="lg"
                       variant="outline"
                       className="h-12 w-full sm:w-auto rounded-full border-border px-6 text-sm font-medium text-text whitespace-nowrap transition-all hover:border-text hover:bg-transparent active:scale-[0.98]"
                       asChild
                     >
-                      <a href={githubUrl} target="_blank" rel="noopener noreferrer">
+                      <a href={safeHref(githubUrl)} target="_blank" rel="noopener noreferrer">
                         <Github className="mr-2" size={16} aria-hidden="true" />
                         GitHub
                         <span className="sr-only"> (abre em nova aba)</span>

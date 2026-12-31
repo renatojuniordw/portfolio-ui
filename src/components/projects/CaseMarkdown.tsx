@@ -1,5 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { safeHref } from "@/lib/safe-url";
 
 const isExternal = (href?: string) => /^https?:\/\//.test(href ?? "");
 
@@ -13,7 +14,9 @@ export function CaseMarkdown({ children, inline = false }: { children: string; i
       remarkPlugins={[remarkGfm]}
       components={{
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        a: ({ node, href, children, ...props }) => (
+        a: ({ node, href: rawHref, children, ...props }) => {
+          const href = safeHref(rawHref);
+          return (
           <a
             href={href}
             {...props}
@@ -23,7 +26,8 @@ export function CaseMarkdown({ children, inline = false }: { children: string; i
             {children}
             {isExternal(href) && <span className="sr-only"> (abre em nova aba)</span>}
           </a>
-        ),
+          );
+        },
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         p: ({ node, ...props }) => (inline ? <>{props.children}</> : <p {...props} />),
         // eslint-disable-next-line @typescript-eslint/no-unused-vars

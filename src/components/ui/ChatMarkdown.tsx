@@ -3,6 +3,7 @@
 import * as React from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { safeHref as safeHrefFn } from "@/lib/safe-url";
 import { Check, Copy } from "lucide-react";
 import type { ChatSource } from "@/lib/hub/types";
 import { sourceLabel } from "@/lib/chat/sources";
@@ -142,7 +143,7 @@ function buildComponents(sources?: ChatSource[], onCiteClick?: (n: number) => vo
     ),
     hr: () => <hr className="my-3 border-border" />,
     a: ({ href, children }) => {
-      const safeHref = href && /^(https?:|mailto:|\/(?!\/)|#)/i.test(href) ? href : undefined;
+      const safeHref = safeHrefFn(href);
       const isExternal = safeHref ? /^https?:/i.test(safeHref) : false;
       return (
         <a

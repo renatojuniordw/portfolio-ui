@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, Calendar, Linkedin, MessageCircle } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { safeHref } from "@/lib/safe-url";
 import rehypeHighlight from "rehype-highlight";
 import { Tag } from "@/components/ui/Tag";
 import { CodeBlock } from "@/components/blog/CodeBlock";
@@ -200,7 +201,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 pre: ({ node, ...props }) => <CodeBlock {...props} />,
                 // Links externos abrem em nova guia; internos (/blog/...) e âncoras seguem na mesma.
                 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                a: ({ node, href, children, ...props }) => {
+                a: ({ node, href: rawHref, children, ...props }) => {
+                  const href = safeHref(rawHref);
                   const isExternal = /^https?:\/\//.test(href ?? "");
                   return (
                     <a

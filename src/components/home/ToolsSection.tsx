@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Github, Package, Puzzle } from "lucide-react";
 import { ScrollReveal } from "@/components/fx/ScrollReveal";
 import { getHubCases } from "@/lib/hub/data";
+import { safeHref } from "@/lib/safe-url";
 
 /** Cards vêm do bloco `tool` dos cases no cortex, na ordem de `tool.order`. */
 async function getTools() {
@@ -118,9 +119,9 @@ export async function ToolsSection({ footerSlot }: { footerSlot?: ReactNode }) {
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </a>
                   )}
-                  {tool.githubUrl && (
+                  {safeHref(tool.githubUrl) && (
                     <a
-                      href={tool.githubUrl}
+                      href={safeHref(tool.githubUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text transition-colors"
